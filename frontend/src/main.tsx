@@ -72,7 +72,8 @@ function App() {
             intro="Nhận ra xu hướng theo ngày, tuần, tháng thay vì đánh giá từng chỉ số riêng lẻ."
             items={['Nhập đường huyết thủ công kèm đơn vị và thời điểm đo',
               'Biểu đồ xu hướng, thời gian trong khoảng mục tiêu (TIR)',
-              'Phát hiện hạ/tăng đường huyết lặp lại',
+              'Phát hiện hạ/tăng đường huyết lặp lại và mẫu bất thường (ML)',
+              'Dự báo đường huyết 30–60 phút khi có dữ liệu CGM (DL)',
               'Diễn biến HbA1c theo thời gian',
               'Phân biệt dữ liệu máy đo/CGM với xét nghiệm phòng thí nghiệm']} />
         )}

@@ -8,6 +8,8 @@ const PARTS: [string, string][] = [
   ['Clinical Verifier', 'Kiểm tra kết luận thiếu căn cứ hoặc khuyến nghị nguy hiểm.'],
   ['Patient Memory', 'Ghi nhớ hồ sơ có sự đồng ý, phân biệt dữ kiện và giả thuyết.'],
   ['Knowledge Engine', 'Kho tri thức kiểm duyệt, đồ thị tri thức và luật y khoa.'],
+  ['Mô hình dự đoán (ML)', 'Ước tính nguy cơ mắc đái tháo đường type 2, phát hiện bất thường — agent gọi như công cụ.'],
+  ['Dự báo đường huyết (DL)', 'LSTM/TCN dự báo 30–60 phút từ dữ liệu CGM, ưu tiên phát hiện hạ đường huyết.'],
 ];
 
 export function About({ health }: { health: HealthStatus | null }) {
@@ -16,7 +18,7 @@ export function About({ health }: { health: HealthStatus | null }) {
       <p className="eyebrow">Giới thiệu</p>
       <h1>Diabetes Clinical Intelligence System</h1>
       <p className="lead">
-        Trợ lý AI chuyên về đái tháo đường, suy luận dựa trên ngữ cảnh, dữ liệu người dùng và quy tắc y khoa.
+        Trợ lý AI chuyên về đái tháo đường, kết hợp suy luận của LLM, dự đoán của mô hình ML/DL và quy tắc y khoa.
         Hệ thống không phải bác sĩ, không kê đơn và không thay đổi điều trị.
       </p>
       <div className="grid">

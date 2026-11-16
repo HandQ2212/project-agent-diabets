@@ -1,11 +1,11 @@
 # DCIS — Diabetes Clinical Intelligence System
 
-Trợ lý AI chuyên về đái tháo đường: tiếp nhận thông tin, hỏi thêm khi cần, suy luận dựa trên ngữ cảnh,
-dữ liệu người dùng và quy tắc y khoa. **Không phải bác sĩ, không kê đơn, không thay đổi điều trị.**
+Trợ lý AI chuyên về đái tháo đường theo kiến trúc hybrid: LLM + agent để suy luận và hỏi thêm, mô hình ML/DL
+tự huấn luyện để dự đoán nguy cơ và phân tích xu hướng, tri thức + luật y khoa để kiểm soát an toàn. **Không phải bác sĩ, không kê đơn, không thay đổi điều trị.**
 
 > **Trạng thái nhánh `feature/dcis-rebuild`:** hạ tầng web chạy được; phần AI đang được xây lại từ đầu.
-> Chat hiện trả lời bằng engine giả lập. Xem [REBUILD.md](REBUILD.md) (đã giữ/bỏ gì, giao thức, lộ trình) và
-> [BIG_UPDATE.md](BIG_UPDATE.md) (thiết kế hệ thống).
+> Chat hiện trả lời bằng engine giả lập. Xem [REBUILD.md](REBUILD.md) (đã giữ/bỏ gì, giao thức, lộ trình) và thiết kế:
+> [agent](docs/design/01_AGENT_DCIS.md), [ML/DL](docs/design/02_ML_DL.md).
 
 Không nhập dữ liệu sức khỏe thật hoặc thông tin nhận dạng cá nhân.
 

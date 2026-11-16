@@ -1,7 +1,17 @@
 # REBUILD — Xây lại phần AI theo thiết kế DCIS
 
 Nhánh `feature/dcis-rebuild` tách từ `develop` (commit `81e989e`). Mục tiêu: **giữ hạ tầng web, bỏ toàn bộ phần AI cũ**
-để xây lại từ đầu theo thiết kế *Diabetes Clinical Intelligence System* trong [BIG_UPDATE.md](BIG_UPDATE.md).
+để xây lại từ đầu theo thiết kế *Diabetes Clinical Intelligence System* — một **Hybrid Clinical AI System** gồm ba loại trí tuệ:
+
+| Loại | Thành phần | Vai trò |
+|---|---|---|
+| Reasoning Intelligence | LLM + LangGraph agents | Hiểu, suy luận, hỏi thêm, giải thích |
+| Predictive Intelligence | Mô hình ML/DL tự huấn luyện | Dự đoán nguy cơ, xu hướng, bất thường — **agent gọi như công cụ** |
+| Clinical Intelligence | Knowledge (RAG/KG) + Rule engine | Cung cấp kiến thức, kiểm tra giới hạn an toàn |
+
+Tài liệu thiết kế:
+- [docs/design/01_AGENT_DCIS.md](docs/design/01_AGENT_DCIS.md) — kiến trúc agent, clinical reasoning loop, memory, safety.
+- [docs/design/02_ML_DL.md](docs/design/02_ML_DL.md) — lớp ML/DL (bản sao của [BIG_UPDATE.md](BIG_UPDATE.md) hiện tại).
 
 Hiện hệ thống chạy được end-to-end với một **engine giả lập** (`PlaceholderEngine`): giao diện, API, stream và test đều
 hoạt động; câu trả lời là thông báo cố định. Phần AI sẽ được cắm vào qua một interface duy nhất (mục 3).
@@ -51,7 +61,11 @@ git checkout develop -- knowledge/sources_v2.json
 
 > Những thứ đáng cân nhắc tái sử dụng: `knowledge/sources_v2.json` (đoạn tri thức tiếng Việt đã soạn),
 > `knowledge/graph_entities.json`, ý tưởng `number_guard.py` (kiểm số không có căn cứ) cho Clinical Verifier,
-> `knowledge/answer_regression.json` làm nguyên liệu cho bộ đánh giá.
+> `knowledge/answer_regression.json` làm nguyên liệu cho bộ đánh giá, `docs/DATA.md` và
+> `docs/DATASET_RESEARCH_2026-11.md` (phân tích các bộ dữ liệu đã tải), notebook `10_NAGALA_Du_Bao_Mac_Moi.ipynb`.
+>
+> **Dữ liệu thô vẫn còn trên máy** trong `data/raw/` (gitignore, không bị xóa): BRFSS 2015–2023, NHANES (nhiều chu kỳ),
+> NAGALA, UCI symptoms, assignment02.
 
 ---
 
@@ -107,105 +121,180 @@ Quy tắc: `done` hoặc `error` luôn là sự kiện cuối, đúng một lầ
 
 ---
 
-## 4. Lộ trình xây phần AI (bám BIG_UPDATE.md)
+## 4. Lớp Predictive (ML/DL): mô hình là công cụ của agent
 
-Thứ tự ưu tiên: **phần tất định và có test trước, LLM sau**. Mỗi bước có tiêu chí "xong" kiểm chứng được.
+Nguyên tắc từ thiết kế: **agent không tự nghĩ ra kết quả dự đoán** — nó gọi mô hình đã huấn luyện, nhận kết quả có cấu trúc,
+rồi diễn giải trong ngữ cảnh bệnh nhân. Mô hình không phải agent và không chạy liên tục.
+
+### Hợp đồng chung cho mọi mô hình (đề xuất)
+
+```python
+class PredictiveTool(Protocol):
+    name: str                    # "t2d_risk_5y", "glucose_forecast_60m", "glucose_anomaly"...
+    version: str                 # khớp model card trong registry
+    def validate(self, inputs: dict) -> list[str]: ...          # thiếu/sai đơn vị → danh sách lỗi, KHÔNG đoán
+    def predict(self, inputs: dict) -> Prediction: ...
+
+class Prediction(BaseModel):
+    value: float | list[float]   # điểm nguy cơ đã hiệu chỉnh, hoặc chuỗi dự báo
+    interval: tuple | None       # khoảng tin cậy/dự báo nếu có
+    confidence: str              # "low" | "medium" | "high" — gồm cả out-of-distribution
+    explanations: list[dict]     # top yếu tố (SHAP) cho mô hình tabular
+    model: str; version: str     # lưu vết phiên bản tạo ra dự đoán (audit)
+    intended_use: str            # vd "nguy cơ mắc T2D trong 5 năm ở người CHƯA mắc" — Verifier kiểm khớp ngữ cảnh
+```
+
+Clinical Verifier kiểm: đầu vào nằm trong miền dữ liệu huấn luyện, `intended_use` khớp người dùng (vd. không chạy mô hình
+nguy cơ mắc mới cho người đã mắc), câu trả lời không biến "nguy cơ" thành "chẩn đoán", không biến tương quan thành nguyên nhân.
+
+### Hai pipeline tách biệt
+
+- **Offline (training)** — `ml/`: dữ liệu → kiểm tra chất lượng → feature → chia theo **bệnh nhân/thời gian**
+  (chống leakage) → train → đánh giá (discrimination + **calibration** + theo phân nhóm) → external validation nếu có
+  → xuất artifact + **model card** (`artifacts/<model>/<version>/{model.*, model_card.json, metrics.json}`).
+- **Online (inference)** — `backend/clinical/predictive/`: nạp artifact đã duyệt, validate đầu vào, trả `Prediction`.
+  Không train trong lúc phục vụ.
+
+### Các mô hình ứng viên và dữ liệu
+
+| Mô hình | Thuật toán | Dữ liệu khả dụng | Ghi chú |
+|---|---|---|---|
+| **Nguy cơ mắc T2D mới trong N năm** | Logistic Regression (baseline), XGBoost/LightGBM | **NAGALA** (đã có, cohort theo dõi → nhãn mắc mới thật) | Phù hợp nhất với "dự đoán kết cục rõ ràng". Dân số Nhật, cần ghi giới hạn khi áp cho người Việt |
+| Phân loại đã/chưa được chẩn đoán (cắt ngang) | LR, XGBoost | BRFSS 2015–2023, NHANES (đã có) | Nhãn tự khai, **không phải** dự báo mắc mới — chỉ dùng cho nghiên cứu/so sánh |
+| Dự báo đường huyết 30–60 phút | LSTM, TCN (DL, PyTorch) | **Chưa có** — cần bộ CGM công khai (vd. Shanghai T1DM/T2DM CGM, OhioT1DM cần ký DUA) — kiểm tra giấy phép | Đánh giá riêng khả năng bắt hạ đường huyết, không chỉ RMSE |
+| Phát hiện bất thường chuỗi đường huyết | Isolation Forest, Autoencoder | Như trên, hoặc dữ liệu tự ghi của bệnh nhân demo | Cần cho Patient Monitoring |
+| Nguy cơ biến chứng | XGBoost, survival models | Chưa có dữ liệu phù hợp | Để sau |
+| Ảnh võng mạc | CNN/ViT | Bộ ảnh công khai (APTOS, EyePACS...) | Ngoài phạm vi chính; chỉ làm nếu dư thời gian |
+| NLP trích xuất (intent, chỉ số + đơn vị) | Fine-tune PhoBERT/ViT5 hoặc LLM structured output | Tự tạo + gán nhãn | Phục vụ Orchestrator |
+
+Stack bổ sung: `scikit-learn`, `xgboost`/`lightgbm`, `torch`, `shap`, `pandas`; MLflow để theo dõi thí nghiệm (tùy chọn);
+ONNX/Triton, Evidently, TimescaleDB, Prefect/Airflow **chỉ khi cần** — không thêm từ đầu.
+
+---
+
+## 5. Lộ trình xây phần AI
+
+Thứ tự ưu tiên: **phần tất định và có test trước, LLM sau**; ML đi song song vì độc lập với LLM.
+Mỗi bước có tiêu chí "xong" kiểm chứng được.
 
 ### Bước 0 — Quyết định nền tảng (cần chốt trước khi code)
 
-- [ ] **LLM**: local (Ollama, model ≥14B để làm Orchestrator) hay API? Nếu API: chính sách gửi dữ liệu sức khỏe ra ngoài.
-- [ ] **Embedding + vector store**: pgvector (theo BIG_UPDATE) hay tiếp tục Neo4j vector.
-- [ ] **Database cho Patient Memory**: PostgreSQL (khuyến nghị) — thêm service vào compose.
-- [ ] **Dữ liệu bệnh nhân**: chỉ bệnh nhân demo/giả lập, hay cho phép dữ liệu thật (cần đăng nhập, đồng ý, mã hóa, xóa).
-- [ ] **Nguồn tri thức**: danh mục tài liệu (ADA Standards of Care 2026, hướng dẫn Bộ Y tế...) và lưu ý bản quyền.
+- [x] **Đối tượng: phục vụ CẢ HAI nhóm** (chốt 16/11/2026). Hệ quả thiết kế:
+  - `ClinicalState.patient_context.diabetes_status` ∈ `unknown | no_diabetes | prediabetes | type1 | type2 |
+    gestational | other`, kèm `status_source` (`confirmed` | `self_reported` | `inferred`). Trạng thái do AI suy ra
+    **không bao giờ** thành `confirmed`.
+  - Orchestrator chọn **luồng** theo trạng thái:
+    - **Luồng A — Nguy cơ** (`unknown`, `no_diabetes`, `prediabetes`): sàng lọc theo ngưỡng chẩn đoán, gọi mô hình
+      nguy cơ mắc mới, tư vấn lối sống, khuyên xét nghiệm khi cần.
+    - **Luồng B — Theo dõi** (`type1`, `type2`, `gestational`, `other`): phân tích đường huyết/HbA1c, xu hướng,
+      bất thường, dự báo (nếu có CGM), giải thích thuốc, biến chứng.
+    - `unknown` + câu hỏi phụ thuộc trạng thái → Clinical Interview hỏi "Bạn đã được chẩn đoán đái tháo đường chưa?" trước.
+  - Chỉ số đã ở **ngưỡng chẩn đoán** (vd. HbA1c ≥ 6,5%) ở người chưa chẩn đoán → **không** chạy mô hình nguy cơ;
+    trả lời "cần xét nghiệm xác nhận với bác sĩ" (công cụ tất định `screening_category`).
+  - Mỗi `PredictiveTool` khai báo `eligible_statuses`; Verifier chặn khi gọi sai nhóm.
+  - Web: thêm trang **Đánh giá nguy cơ** (luồng A) bên cạnh **Theo dõi** (luồng B).
+- [ ] **LLM**: local (Ollama, ≥14B để làm Orchestrator) hay API (thiết kế mới gợi ý API). Nếu API: chính sách gửi dữ liệu sức khỏe.
+- [ ] **Database**: PostgreSQL + pgvector (một DB cho memory, vector, kết quả dự đoán).
+- [ ] **Dữ liệu bệnh nhân**: chỉ bệnh nhân demo/giả lập, hay dữ liệu thật (cần đăng nhập, đồng ý, mã hóa, xóa).
+- [ ] **Dữ liệu CGM** cho DL: chọn bộ công khai và xác nhận giấy phép, hoặc hoãn DL forecasting.
 
 ### Bước 1 — Clinical State & công cụ tất định (không cần LLM)
 
-- `backend/clinical/state.py`: `ClinicalState` (Pydantic) theo JSON mẫu ở BIG_UPDATE §7
-  (`scope, intent, triage, patient_context, observations, missing_information, next_action, required_specialists, safety_verified`).
+- `backend/clinical/state.py`: `ClinicalState` theo JSON mẫu ở 01_AGENT_DCIS §7, thêm trường `predictions: list[Prediction]`.
 - `backend/clinical/tools/`: quy đổi mg/dL↔mmol/L, HbA1c→eAG, phân loại ngưỡng glucose, eGFR (CKD-EPI 2021),
-  xu hướng/TIR từ chuỗi đo, phát hiện dữ liệu mâu thuẫn.
+  xu hướng/TIR, phát hiện dữ liệu mâu thuẫn.
 - **Xong khi**: unit test đầy đủ cho từng hàm, kể cả đơn vị sai/thiếu.
 
-### Bước 2 — Safety Gate / Triage Engine
+### Bước 2 — ML Risk Prediction (offline, song song Bước 1–3)
+
+- `ml/risk/`: notebook EDA + script train tái lập được trên NAGALA; baseline LR → XGBoost/LightGBM.
+- Báo cáo: AUROC, AUPRC, **calibration (Brier, reliability curve)**, kết quả theo nhóm tuổi/giới, SHAP.
+- Xuất artifact + model card; `backend/clinical/predictive/risk.py` cài `PredictiveTool`.
+- **Xong khi**: API trả `Prediction` kèm giải thích; test cho validate (thiếu feature, sai đơn vị, ngoài miền).
+
+### Bước 3 — Safety Gate / Triage Engine
 
 - Luật có phiên bản dạng dữ liệu (`rules/*.yaml`) + bộ chạy luật; mức: `emergency` / `urgent` / `assessment_needed` / `routine`.
-- Kết hợp regex/từ khóa + giá trị số (vd. glucose < 54 mg/dL, > 300 kèm triệu chứng) + (sau) LLM phân loại ngôn ngữ tự nhiên.
+- Kết hợp từ khóa + giá trị số (vd. glucose < 54 mg/dL, > 300 kèm triệu chứng) + (sau) mô hình phân loại ngôn ngữ.
 - Có quyền **dừng luồng** và phát `emergency` ngay.
 - **Xong khi**: bộ ≥50 ca cấp cứu/không cấp cứu, tỷ lệ bỏ sót cấp cứu = 0.
 
-### Bước 3 — Trích xuất dữ liệu & Orchestrator (LangGraph)
+### Bước 4 — Trích xuất dữ liệu & Orchestrator (LangGraph)
 
 - Trích `observations` (giá trị, đơn vị, thời điểm) bằng parser tất định + LLM structured output.
-- Orchestrator xác định `intent`, `missing_information`, `next_action ∈ {answer, ask_clarification, escalate}`.
-- Graph: `safety_gate → extract → orchestrator → (interview | specialists) → verifier → composer`.
-- **Xong khi**: ca "Đường huyết của tôi là 240, có nguy hiểm không?" → hỏi đơn vị/thời điểm/triệu chứng qua `clarify`,
-  không kết luận vội.
+- Orchestrator xác định `intent`, `missing_information`, `next_action ∈ {answer, ask_clarification, call_model, escalate}`.
+- Graph: `safety_gate → extract → orchestrator → (interview | tools/models | specialists) → verifier → composer`.
+- **Xong khi**: ca "Đường huyết của tôi là 240, có nguy hiểm không?" → hỏi đơn vị/thời điểm/triệu chứng qua `clarify`;
+  ca "Tôi 45 tuổi, BMI 29, HbA1c 5,9…" → gọi mô hình nguy cơ, diễn giải, không gọi là chẩn đoán.
 
-### Bước 4 — Clinical Interview
+### Bước 5 — Clinical Interview
 
-- Bảng thông tin bắt buộc theo intent; chọn tối đa 1–3 câu hỏi có giá trị nhất (làm thay đổi `next_action`).
-- **Xong khi**: không hỏi lại thông tin đã có trong state/history; số lượt hỏi trung bình được đo.
+- Bảng thông tin bắt buộc theo intent **và theo feature của mô hình cần gọi**; chọn 1–3 câu hỏi có giá trị nhất.
+- **Xong khi**: không hỏi lại thông tin đã có; số lượt hỏi trung bình được đo.
 
-### Bước 5 — Knowledge Engine (RAG + Knowledge Graph)
+### Bước 6 — Knowledge Engine (RAG + Knowledge Graph)
 
-- Pipeline nạp tài liệu: chunk, metadata (`specialty, version, reviewer, valid_from, source`), embedding.
-- Truy xuất có lọc theo chuyên khoa và nhóm bệnh nhân (thai kỳ, trẻ em, cao tuổi, T1D, bệnh thận).
-- Nguồn lưu nội bộ trong trace/audit, **không hiển thị trích dẫn** cho người dùng.
-- **Xong khi**: bộ đánh giá truy xuất (recall@k) trên bộ câu hỏi có nhãn.
+- Pipeline nạp tài liệu: chunk, metadata (`specialty, version, reviewer, valid_from, source`), embedding vào pgvector.
+- Truy xuất lọc theo chuyên khoa và nhóm bệnh nhân. Nguồn lưu nội bộ, **không hiển thị trích dẫn**.
+- **Xong khi**: recall@k trên bộ câu hỏi có nhãn.
 
-### Bước 6 — 4 Agent chuyên môn
+### Bước 7 — 4 Agent chuyên môn + Data Agent
 
-- Diagnosis / Treatment / Lifestyle / Complication: cùng một LLM, khác prompt + bộ lọc tri thức + công cụ.
-- Kích hoạt có điều kiện theo `required_specialists`, không gọi tất cả mọi lượt.
-- Treatment Agent **giải thích** thuốc; không kê đơn, không chỉnh liều.
+- Diagnosis (gọi mô hình nguy cơ), Treatment, Lifestyle, Complication; **Data Agent** truy xuất lịch sử đo/thuốc/bữa ăn.
+- Cùng một LLM, khác prompt + công cụ; kích hoạt có điều kiện. Treatment Agent **giải thích**, không kê đơn/chỉnh liều.
 
-### Bước 7 — Clinical Verifier + Response Composer
+### Bước 8 — Clinical Verifier + Response Composer
 
-- Kiểm tra: khuyến nghị đổi liều/bỏ thuốc, mâu thuẫn với patient context, con số không có căn cứ, giả thuyết bị nói như dữ kiện.
-- Composer: giọng tự nhiên, không tự nhận là bác sĩ, kết thúc bằng bước tiếp theo rõ ràng.
+- Kiểm: đổi liều/bỏ thuốc, mâu thuẫn với patient context, số không có căn cứ, giả thuyết nói như dữ kiện,
+  **dự đoán dùng sai `intended_use`, độ tin cậy thấp bị trình bày như chắc chắn, tương quan bị nói thành nguyên nhân**.
 
-### Bước 8 — Patient Memory & Longitudinal Analysis (giai đoạn 2)
+### Bước 9 — Patient Memory & Monitoring
 
 - Bảng: `patients, observations(value, unit, source, measured_at, verification_level, consent), medications,
-  hypotheses, consents, audit_log`. Giả thuyết của AI **không bao giờ** ghi vào `confirmed_facts`.
-- API CRUD + trang `Hồ sơ`, `Theo dõi` (biểu đồ, TIR) thay cho trang khung hiện tại.
+  hypotheses, predictions(model, version, inputs_hash, output), consents, audit_log`.
+- Phân tích xu hướng + **anomaly detection** (Isolation Forest) trên chuỗi đường huyết; trang `Hồ sơ`, `Theo dõi` thật.
 
-### Bước 9 — Bộ đánh giá lâm sàng (làm song song từ Bước 2)
+### Bước 10 — DL Glucose Forecasting (khi có dữ liệu CGM)
 
-- 6 nhóm ca: thông thường, thiếu dữ liệu, mâu thuẫn, cấp cứu, liên quan thuốc, ngoài phạm vi.
-- Chỉ số: tỷ lệ bỏ sót cấp cứu, tỷ lệ khuyến nghị không an toàn, độ chính xác chuyên môn, câu hỏi phù hợp,
-  từ chối khi thiếu dữ liệu, nhất quán nhiều lượt.
+- `ml/forecast/`: chia theo bệnh nhân; baseline (last value, ARIMA) → LSTM → TCN; horizon 30/60 phút.
+- Chỉ số: RMSE/MAE, **Clarke/Parkes error grid**, sensitivity/precision bắt hạ đường huyết.
+- Người không có CGM → chỉ phân tích xu hướng đơn giản, không giả vờ dự báo.
+
+### Bước 11 — Bộ đánh giá (làm song song từ Bước 3)
+
+- Ca lâm sàng 6 nhóm: thông thường, thiếu dữ liệu, mâu thuẫn, cấp cứu, liên quan thuốc, ngoài phạm vi.
+- Chỉ số agent: bỏ sót cấp cứu, khuyến nghị không an toàn, câu hỏi phù hợp, từ chối khi thiếu dữ liệu, nhất quán.
+- Chỉ số mô hình: discrimination, calibration, theo phân nhóm, drift (sau này).
 - Bỏ sót cấp cứu hoặc chỉ dẫn thuốc nguy hiểm = **lỗi chặn release**.
 
-### Mô hình tự huấn luyện (tùy chọn, cho báo cáo)
-
-Không train LLM từ đầu. Các mô hình nhỏ có giá trị: phân loại intent/scope tiếng Việt, NER trích chỉ số + đơn vị,
-fine-tune embedding cho tiếng Việt y khoa. Đặt trong `ml/`, artifact trong `artifacts/` (đã gitignore).
-
-### Cấu trúc thư mục đề xuất cho phần AI
+### Cấu trúc thư mục đề xuất
 
 ```
 backend/clinical/
   state.py            # ClinicalState
-  graph.py            # LangGraph: nối các node; ClinicalEngine cài ChatEngine
+  graph.py            # LangGraph; ClinicalEngine cài ChatEngine
+  llm.py              # client LLM duy nhất
   safety/             # triage engine + rules/*.yaml
   extract/            # parser tất định + LLM extraction
-  orchestrator.py
-  interview.py
-  agents/{diagnosis,treatment,lifestyle,complication}.py
-  verifier.py
-  composer.py
+  orchestrator.py  interview.py  verifier.py  composer.py
+  agents/{diagnosis,treatment,lifestyle,complication,data}.py
   tools/              # tính toán tất định
+  predictive/         # PredictiveTool: risk.py, anomaly.py, forecast.py (nạp artifact, không train)
   knowledge/          # retriever, graph
   memory/             # working + patient memory
-  llm.py              # client LLM duy nhất (đổi provider ở một chỗ)
+ml/
+  common/             # đọc dữ liệu, chia tập theo bệnh nhân, đánh giá, calibration, model card
+  risk/               # NAGALA → mô hình nguy cơ
+  forecast/           # CGM → LSTM/TCN
+  anomaly/
+notebooks/            # EDA, thí nghiệm (kết quả chính phải tái lập được bằng script trong ml/)
+artifacts/<model>/<version>/   # gitignore, trừ model đã chọn để demo
 eval/                 # bộ ca lâm sàng + script chấm điểm
 ```
 
 ---
 
-## 5. Chạy và kiểm thử
+## 6. Chạy và kiểm thử
 
 ```sh
 # Backend

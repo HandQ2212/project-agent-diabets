@@ -1,346 +1,246 @@
-Mình đề xuất xây dựng một hệ thống **Diabetes Clinical Intelligence System (DCIS)** — một hệ thống AI chuyên sâu về bệnh Đái tháo đường, có khả năng tiếp nhận thông tin, suy luận lâm sàng, đặt câu hỏi, phân tích tình trạng và đưa ra hướng xử lý theo cách tư duy của bác sĩ chuyên khoa Nội tiết.
+Nếu tích hợp **Machine Learning (ML) và Deep Learning (DL)** vào hệ thống AI Agent chuyên về Đái tháo đường mà chúng ta vừa thiết kế, mình đề xuất nâng cấp nó thành một **Hybrid Clinical AI System**.
 
-Điểm khác biệt là hệ thống không đơn thuần lấy kiến thức từ tài liệu rồi trả lời, mà phải có khả năng **tư duy dựa trên ngữ cảnh, giả thuyết, dữ liệu bệnh nhân và các quy tắc y khoa**.
+Trong đó:
 
-Bạn có thể thiết kế nó để giao tiếp tự nhiên như bác sĩ, không cần hiển thị trích dẫn hoặc tài liệu tham khảo trong mỗi câu trả lời. Tuy nhiên, hệ thống vẫn phải dựa trên kiến thức y khoa được kiểm chứng ở bên trong và không tự nhận mình là bác sĩ thật.
+- **LLM + AI Agent:** Đóng vai trò bộ não suy luận, hiểu bệnh nhân, đặt câu hỏi và giải thích.
+- **ML:** Phân tích chỉ số sức khỏe, dự đoán nguy cơ, nhận diện xu hướng và các yếu tố liên quan.
+- **DL:** Xử lý dữ liệu phức tạp như chuỗi đường huyết liên tục, ảnh y khoa và các dữ liệu nhiều chiều.
+- **Medical Knowledge + Rules:** Cung cấp kiến thức y khoa và kiểm tra các giới hạn an toàn.
 
-# **1. Hệ thống cần có những năng lực gì?**
+Điểm cốt lõi là **AI Agent không tự nghĩ ra kết quả dự đoán mà gọi các mô hình ML/DL đã được huấn luyện như những công cụ chuyên môn.**
 
-**Tư duy lâm sàng (Clinical Reasoning)**
+# **1. Kiến trúc khi tích hợp ML/DL**
 
-Không chỉ tìm câu trả lời có sẵn. AI cần liên kết triệu chứng, bệnh sử, thuốc, xét nghiệm và các yếu tố nguy cơ để đưa ra những khả năng cần xem xét, biết khi nào chưa đủ dữ liệu để kết luận.
+**Patient Input**
 
-**Khai thác bệnh sử (Clinical Interview)**
+Câu hỏi, tiền sử, xét nghiệm, CGM, dữ liệu sức khỏe
 
-Biết hỏi thêm những câu thật sự quan trọng, thay vì yêu cầu người dùng điền một biểu mẫu dài ngay từ đầu.
+**Clinical Data Processing + Safety Triage**
 
-**Trí nhớ bệnh nhân (Patient Memory)**
+Chuẩn hóa, kiểm tra dữ liệu, phát hiện tình huống khẩn cấp
 
-Ghi nhớ có sự đồng ý các thông tin như loại đái tháo đường, thuốc đang sử dụng, HbA1c, đường huyết và lịch sử sức khỏe, đồng thời phân biệt dữ liệu đã xác minh với lời kể của người dùng.
+**Clinical Orchestrator (LLM)**
 
-**Phân tích và theo dõi (Longitudinal Analysis)**
+Chọn công cụ và chuyên gia AI phù hợp với từng câu hỏi
 
-Nhận ra xu hướng đường huyết theo ngày, tuần, tháng; phát hiện những thay đổi đáng chú ý thay vì đánh giá từng chỉ số độc lập.
-
-**Đánh giá nguy cơ và tự kiểm tra**
-
-Phân biệt câu hỏi thông thường với dấu hiệu cần cấp cứu, kiểm tra tính nhất quán của kết luận và không đưa ra quyết định điều trị nguy hiểm khi thiếu thông tin.
-
-# **2. Kiến trúc tổng thể đề xuất**
-
-Mình khuyên dùng kiến trúc **Hybrid Multi-Agent + Clinical Reasoning Engine + Medical Rules + Long-Term Memory**.
-
-Nghĩa là phối hợp khả năng suy luận linh hoạt của LLM với các thành phần xử lý dữ liệu và luật y khoa có thể kiểm thử độc lập, thay vì để mọi quyết định phụ thuộc hoàn toàn vào LLM.
-
-KIẾN TRÚC LOGIC
-
-**Bệnh nhân / Người dùng**
-
-Câu hỏi, triệu chứng, xét nghiệm, lịch sử sức khỏe
-
-**Input & Clinical Safety Gate**
-
-Xác định phạm vi Đái tháo đường, chuẩn hóa dữ liệu, kiểm tra tình huống khẩn cấp
-
-**Clinical Orchestrator**
-
-Điều phối suy luận, chọn chuyên môn cần thiết, xác định thông tin còn thiếu
+**AI Agent Layer**
 
 Diagnosis Agent
 
-Đánh giá chẩn đoán
-
 Treatment Agent
-
-Kiến thức điều trị
 
 Lifestyle Agent
 
-Dinh dưỡng, vận động
-
 Complication Agent
 
-Nguy cơ và biến chứng
+**ML/DL Model Layer**
 
-Clinical Memory
+Risk Prediction
 
-Knowledge Base
+Glucose Forecasting
 
-Rule Engine
+Anomaly Detection
 
-**Clinical Verifier + Response Composer**
-
-Kiểm tra an toàn, sự phù hợp với bệnh nhân và tạo câu trả lời tự nhiên
-
-**Phản hồi cho người dùng**
-
-Giải thích, hỏi thêm, khuyến nghị bước tiếp theo hoặc chuyển cấp cứu
-
-Lưu ý: các agent trên là những **vai trò logic**, không nhất thiết phải gọi 4–8 mô hình AI cho mọi câu hỏi. Orchestrator chỉ kích hoạt những thành phần thực sự cần thiết. Những tình huống nguy hiểm phải được xử lý ngay qua Safety Gate, không chờ toàn bộ hệ thống suy luận xong.
-
-# **3. Thiết kế các AI Agent chuyên môn**
-
-Mình đề xuất 7 agent chính, trong đó 4 agent trực tiếp đảm nhiệm các nhóm kiến thức về Đái tháo đường.
-
-| Agent                        | Nhiệm vụ           | Cách hoạt động                                                                    |
-| ---------------------------- | ------------------ | --------------------------------------------------------------------------------- |
-| **1. Clinical Orchestrator** | Bộ não điều phối   | Xác định mục tiêu, chọn agent, tổng hợp kết quả                                   |
-| **2. Clinical Interview**    | Khai thác bệnh sử  | Hỏi những thông tin quan trọng còn thiếu                                          |
-| **3. Diagnosis Agent**       | Đánh giá chẩn đoán | Phân tích triệu chứng, chỉ số, khả năng mắc bệnh và các điểm chưa chắc chắn       |
-| **4. Treatment Agent**       | Kiến thức điều trị | Giải thích thuốc, cơ chế, nguy cơ, tương tác và lưu ý điều trị                    |
-| **5. Lifestyle Agent**       | Lối sống           | Dinh dưỡng, vận động, giấc ngủ, kiểm soát cân nặng                                |
-| **6. Complication Agent**    | Biến chứng         | Phân tích những dấu hiệu liên quan đến thận, mắt, thần kinh, tim mạch và bàn chân |
-| **7. Clinical Verifier**     | Kiểm định          | Phát hiện kết luận thiếu căn cứ, mâu thuẫn hoặc khuyến nghị nguy hiểm             |
-
-Bên cạnh các agent này là hai thành phần độc lập rất quan trọng:
-
-- **Triage Engine:** Đánh giá mức độ khẩn cấp bằng các quy tắc y khoa đã kiểm thử, kết hợp AI để hiểu ngôn ngữ tự nhiên.
-- **Medical Knowledge Engine:** Cung cấp kiến thức chuyên môn cho các agent, có quản lý phiên bản và người thẩm định.
-
-Với thai kỳ, trẻ em, người cao tuổi, đái tháo đường type 1 hoặc những bệnh nhân có bệnh thận, hệ thống cần có các nhánh chuyên môn riêng. Không nên sử dụng một bộ quy tắc giống nhau cho tất cả.
-
-# **4. Xây dựng khả năng suy luận giống bác sĩ**
-
-Đây là phần tạo nên giá trị thực sự của hệ thống.
-
-Một chatbot bình thường nhận câu hỏi rồi sinh câu trả lời. Hệ thống của bạn nên sử dụng một **Clinical Reasoning Loop**:
-
-1. **Nhận diện vấn đề:** Người dùng đang hỏi về chẩn đoán, theo dõi đường huyết, thuốc hay biến chứng?
-2. **Đọc ngữ cảnh bệnh nhân:** Người này đã mắc bệnh chưa, loại nào, đang dùng thuốc gì, có bệnh đi kèm không?
-3. **Đánh giá dữ liệu:** Triệu chứng và xét nghiệm nào đã có, dữ liệu nào thiếu hoặc không đáng tin cậy?
-4. **Xây dựng giả thuyết:** Có những khả năng giải thích nào cần xem xét? Khả năng nào cần ưu tiên loại trừ vì nguy hiểm?
-5. **Chọn hành động:** Trả lời ngay, hỏi thêm, đề xuất trao đổi với bác sĩ về xét nghiệm, hay hướng dẫn tìm chăm sóc khẩn cấp?
-6. **Kiểm chứng:** Câu trả lời có phù hợp với thông tin bệnh nhân, kiến thức y khoa và các giới hạn an toàn không?
-7. **Phản hồi và cập nhật:** Giao tiếp tự nhiên, ghi nhận dữ liệu mới nếu người dùng đồng ý.
-
-## **Ví dụ cách AI xử lý**
-
-Người dùng hỏi:
-
-> Đường huyết của tôi là 240, có nguy hiểm không?
-
-**Chatbot thông thường** có thể giải thích một mức đường huyết cao rồi đưa ra lời khuyên chung.
-
-**Hệ thống DCIS** sẽ nhận ra rằng chưa đủ thông tin để đánh giá chính xác.
-
-Xử lý bên trongPhản hồi người dùng
-
-**Clinical Orchestrator**
-
-Đang đánh giá
-
-| Vấn đề           | Đánh giá đường huyết                                      |
-| ---------------- | --------------------------------------------------------- |
-| Thông tin có sẵn | Giá trị 240, chưa có đơn vị                               |
-| Thông tin thiếu  | Đơn vị đo, thời điểm đo, triệu chứng, loại đái tháo đường |
-| Ưu tiên          | Sàng lọc dấu hiệu cấp cứu trước                           |
-| Hành động        | Hỏi thêm có chọn lọc, không kết luận vội                  |
-
-Điều quan trọng là AI **không hỏi tất cả thông tin có thể hỏi**. Nó cần xác định câu hỏi nào làm thay đổi đáng kể quyết định tiếp theo.
-
-# **5. Xây dựng Medical Memory — trí nhớ của bác sĩ**
-
-Để tránh việc mỗi cuộc hội thoại đều bắt đầu từ con số 0, hệ thống cần quản lý hồ sơ bệnh nhân.
-
-Mình đề xuất chia trí nhớ thành ba tầng.
-
-| Tầng                      | Dữ liệu                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------- |
-| Working Memory            | Câu hỏi hiện tại, thông tin vừa cung cấp, vấn đề đang đánh giá                  |
-| Patient Long-Term Memory  | Tiền sử, thuốc, xét nghiệm, các lần đo đường huyết, diễn biến theo thời gian    |
-| Clinical Knowledge Memory | Kiến thức đái tháo đường, quy trình đánh giá, chống chỉ định và quy tắc an toàn |
-
-Một điểm rất quan trọng: **không được biến suy đoán của AI thành dữ kiện y tế đã xác nhận**.
-
-Ví dụ, nếu AI cho rằng bệnh nhân có khả năng mắc đái tháo đường type 2, hồ sơ phải ghi nhận đó là một *giả thuyết*, chứ không phải chẩn đoán.
-
-Dữ liệu y tế nên có thêm nguồn gốc, thời gian ghi nhận, đơn vị đo, mức độ xác minh và trạng thái đồng ý lưu trữ.
-
-## **Dữ liệu nên hỗ trợ**
-
-- **Hồ sơ nền:** Tuổi, tiền sử bệnh, loại đái tháo đường đã được xác nhận, thai kỳ nếu có liên quan.
-- **Xét nghiệm:** HbA1c, glucose lúc đói, OGTT, chức năng thận, albumin niệu và những kết quả có liên quan.
-- **Dữ liệu liên tục:** Đường huyết từ máy đo hoặc CGM, bao gồm thời gian và xu hướng.
-- **Điều trị:** Thuốc đang sử dụng, thuốc được bác sĩ kê, các phản ứng bất lợi đã ghi nhận.
-- **Hành vi:** Bữa ăn, vận động, giấc ngủ và những thay đổi lối sống mà người dùng chọn theo dõi.
-
-Có thể hỗ trợ nhập thủ công, file xét nghiệm hoặc dữ liệu từ thiết bị sức khỏe. Tuy nhiên cần phân biệt dữ liệu từ cảm biến với kết quả xét nghiệm phòng thí nghiệm.
-
-# **6. Medical Knowledge Engine — kho kiến thức chuyên khoa**
-
-Mình không khuyên cho AI truy cập Internet rồi tự tổng hợp kiến thức y khoa trong lúc đang trả lời người bệnh.
-
-Thay vào đó, nên xây dựng một kho kiến thức có kiểm soát, dùng các hướng dẫn chuyên môn hiện hành, được bác sĩ thẩm định. Chẳng hạn, bộ ADA Standards of Care 2026 có các nhóm chuyên môn từ chẩn đoán, điều trị, công nghệ đến thai kỳ và biến chứng.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://professional.diabetes.org\&sz=32)
-
-ADA Clinical Guidelines
-
-
-
-Cấu trúc có thể gồm:
-
-**Medical Knowledge Graph**
-
-Biểu diễn các mối liên hệ như bệnh — triệu chứng — xét nghiệm — thuốc — nguy cơ — biến chứng.
-
-**Medical RAG**
-
-Truy xuất những đoạn kiến thức đã kiểm duyệt phù hợp với ca đang được xem xét. Nguồn và phiên bản được lưu nội bộ, không cần hiển thị trích dẫn cho người dùng.
-
-**Deterministic Medical Tools**
-
-Các hàm kiểm tra đơn vị, tính toán chỉ số, phân tích xu hướng, phát hiện ngưỡng cảnh báo và kiểm tra các điều kiện có thể biểu diễn thành quy tắc.
-
-Đây là cách kết hợp ba khả năng khác nhau:
-
-**LLM để hiểu và suy luận; Knowledge Engine để cung cấp kiến thức; Rule Engine để kiểm soát các điều kiện có thể kiểm chứng.**
-
-Không nên kỳ vọng chỉ fine-tune một model là có thể tạo ra một hệ thống đủ an toàn cho mọi tình huống y tế.
-
-# **7. Lựa chọn công nghệ**
-
-Mình đề xuất stack ban đầu như sau:
-
-| Thành phần                | Công nghệ                                             |
-| ------------------------- | ----------------------------------------------------- |
-| Backend                   | Python + FastAPI                                      |
-| Multi-Agent Orchestration | LangGraph                                             |
-| Clinical Reasoning        | Một LLM mạnh làm Orchestrator                         |
-| Specialist Agents         | LLM được điều phối theo từng tác vụ                   |
-| Database                  | PostgreSQL                                            |
-| Vector Search             | pgvector                                              |
-| Knowledge Graph           | Neo4j (tùy chọn ở giai đoạn sau)                      |
-| Medical Rule Engine       | Python, quy tắc versioned và bộ kiểm thử              |
-| Memory                    | PostgreSQL + bộ nhớ hội thoại có cấu trúc             |
-| Cache / Queue             | Redis                                                 |
-| Frontend                  | Web hoặc ứng dụng mobile                              |
-| Monitoring                | OpenTelemetry, audit logs, hệ thống đánh giá lâm sàng |
-
-Không cần một model riêng cho mỗi agent. Giai đoạn đầu, một model mạnh có thể thực hiện nhiều vai trò dựa trên công cụ, prompt và trạng thái khác nhau. Chỉ tách model khi có bằng chứng rằng việc đó cải thiện chất lượng, tốc độ hoặc chi phí.
-
-## **Thiết kế trạng thái suy luận**
-
-Ví dụ một cấu trúc dữ liệu chung mà Orchestrator và các agent cùng sử dụng:
-
-```
-{
-  "scope": "diabetes",
-  "intent": "glucose_assessment",
-  "triage": {
-    "level": "assessment_needed",
-    "red_flags": []
-  },
-  "patient_context": {
-    "diabetes_type": "unknown",
-    "medications": [],
-    "confirmed_facts": []
-  },
-  "observations": [
-    {
-      "type": "blood_glucose",
-      "value": 240,
-      "unit": "unknown",
-      "timing": "unknown"
-    }
-  ],
-  "missing_information": [
-    "glucose_unit",
-    "meal_timing",
-    "current_symptoms"
-  ],
-  "next_action": "ask_clarification",
-  "required_specialists": [
-    "diagnosis"
-  ],
-  "safety_verified": false
-}
-```
-
-Đối với các tình huống nguy hiểm, Safety Gate phải có quyền dừng luồng thông thường để trả về hướng dẫn cấp cứu. Clinical Verifier không chỉ kiểm tra câu chữ mà phải kiểm tra nội dung có thể gây hại, ví dụ tự ý thay đổi liều insulin hoặc bỏ thuốc.
-
-# **8. Xây dựng theo từng giai đoạn**
-
-## **01**
-
-**MVP — Diabetes Clinical Chat**
-
-Xây Scope Gate, Triage Engine, Orchestrator, 4 agent chuyên môn, kho kiến thức kiểm duyệt và Clinical Verifier. Bắt đầu bằng câu hỏi văn bản và hồ sơ phiên làm việc. Không tự kê đơn hoặc thay đổi điều trị.
-
-## **02**
-
-**Patient-Aware Intelligence**
-
-Bổ sung hồ sơ bệnh nhân, trí nhớ dài hạn có đồng ý, đọc kết quả xét nghiệm, phân tích HbA1c và đường huyết theo thời gian. Tăng khả năng nhận biết dữ liệu thiếu và dữ liệu mâu thuẫn.
-
-## **03**
-
-**Advanced Clinical Intelligence**
-
-Tích hợp thiết bị CGM, hỗ trợ nhiều nhóm bệnh nhân, cá nhân hóa giải thích và theo dõi mục tiêu do bác sĩ thiết lập. Bổ sung cơ chế chuyển ca cho nhân viên y tế.
-
-## **04**
-
-**Clinical Validation & Deployment**
-
-Kiểm thử với ca lâm sàng do chuyên gia đánh giá, thử nghiệm trong môi trường có giám sát, đánh giá bảo mật và các yêu cầu pháp lý trước khi cung cấp cho người bệnh thực tế.
-
-# **9. Làm thế nào biết hệ thống thực sự thông minh?**
-
-Không nên đánh giá chủ yếu bằng việc câu trả lời có tự nhiên hay giống bác sĩ hay không. Phải đánh giá được **chất lượng quyết định**.
-
-Mình đề xuất xây dựng bộ kiểm thử tình huống gồm ca thông thường, ca thiếu dữ liệu, ca có thông tin mâu thuẫn, ca có nguy cơ cấp cứu, ca liên quan đến thuốc và ca nằm ngoài phạm vi Đái tháo đường.
-
-Các chỉ tiêu quan trọng là mức độ bỏ sót tình huống nguy hiểm, độ chính xác của thông tin chuyên môn, khả năng đặt câu hỏi phù hợp, tỷ lệ đưa ra khuyến nghị không an toàn, khả năng từ chối kết luận khi thiếu dữ liệu và sự nhất quán qua nhiều lượt trò chuyện.
-
-Khi thử nghiệm, những lỗi như bỏ sót cấp cứu hoặc đưa ra chỉ dẫn dùng thuốc nguy hiểm phải được coi là lỗi nghiêm trọng và cần sửa trước khi triển khai.
-
-## **Đề xuất kiến trúc cuối cùng**
-
-**Diabetes Clinical Cognitive Engine**
-
-7 thành phần AI logic + 3 hệ thống nền tảng
-
-Orchestrator
-
-Điều phối suy luận
-
-Clinical Interview
-
-Khai thác bệnh sử
-
-Diagnosis
-
-Đánh giá chẩn đoán
-
-Treatment
-
-Kiến thức điều trị
-
-Lifestyle
-
-Dinh dưỡng, vận động
-
-Complications
-
-Nguy cơ, biến chứng
-
-Clinical Verifier
-
-Kiểm tra kết luận
-
-Safety Gate
-
-Phân loại nguy cơ
+Medical Image AI
 
 Patient Memory
 
-Bộ nhớ bệnh nhân
+Medical Knowledge / RAG
 
-Knowledge Engine
+**Clinical Verifier**
 
-Tri thức và quy tắc
+Kiểm tra kết quả dự đoán, độ tin cậy và an toàn lâm sàng
 
-**Quan điểm thiết kế mình ưu tiên:** Đừng cố tạo 10 agent cùng tranh luận với nhau để trông giống một bộ não. Hãy tạo một vòng lặp lâm sàng thông minh, có trạng thái rõ ràng, có thể sử dụng công cụ, biết hỏi thêm, biết dừng khi thiếu thông tin và có cơ chế kiểm tra độc lập.
+**Clinical Response**
 
-Đối với dự án này, mình sẽ chọn **một Orchestrator mạnh + các agent chuyên môn được kích hoạt có điều kiện + hệ thống luật y khoa + bộ nhớ bệnh nhân** làm kiến trúc cốt lõi. Đây là nền tảng hợp lý để phát triển từ một trợ lý chuyên về Đái tháo đường thành hệ thống hỗ trợ quyết định lâm sàng, trong khi vẫn giữ các quyết định chẩn đoán và điều trị quan trọng dưới sự giám sát của nhân viên y tế.
+Phản hồi tự nhiên như tư vấn của bác sĩ chuyên khoa
+
+Các mô hình ML/DL hoạt động như **những công cụ mà agent có thể gọi**, không phải những agent độc lập cần chạy liên tục.
+
+# **2. Nên áp dụng ML/DL vào những chức năng nào?**
+
+| Chức năng                                 | Thuật toán đề xuất                     | Mục đích                                                      |
+| ----------------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| Dự đoán nguy cơ mắc Đái tháo đường type 2 | Logistic Regression, XGBoost, LightGBM | Ước tính nguy cơ dựa trên các yếu tố sức khỏe                 |
+| Dự đoán xu hướng đường huyết              | LSTM, TCN, Transformer                 | Dự báo đường huyết trong khoảng thời gian ngắn từ dữ liệu CGM |
+| Phát hiện bất thường                      | Isolation Forest, Autoencoder          | Phát hiện mẫu dữ liệu khác thường cần kiểm tra                |
+| Đánh giá nguy cơ biến chứng               | XGBoost, CatBoost, Survival Models     | Ước tính nguy cơ trong một khoảng thời gian xác định          |
+| Phân tích ảnh võng mạc                    | CNN, Vision Transformer                | Hỗ trợ sàng lọc tổn thương võng mạc do Đái tháo đường         |
+| Phân nhóm bệnh nhân                       | K-Means, Gaussian Mixture              | Khám phá các nhóm có đặc điểm tương đồng                      |
+| Phân tích hồ sơ y tế và văn bản           | LLM, Medical NLP                       | Trích xuất triệu chứng, chỉ số, thuốc và ngữ cảnh             |
+
+Không nên triển khai tất cả ngay. Mức độ phù hợp phụ thuộc rất nhiều vào dữ liệu huấn luyện có thể thu thập được.
+
+## **A. ML — Dự đoán nguy cơ Đái tháo đường**
+
+Đây là bài toán tương đối hợp lý để bắt đầu.
+
+VÍ DỤ PIPELINE ML
+
+Features
+
+Tuổi, BMI, HbA1c, tiền sử...
+
+XGBoost
+
+Mô hình đã huấn luyện
+
+Risk Score
+
+Nguy cơ theo thời hạn
+
+Ví dụ các feature:
+
+```
+patient_features = {    "age": 45,    "bmi": 29.2,    "family_history": True,    "fasting_glucose": 108,    "hba1c": 5.9,    "physical_activity": "low"}
+```
+
+Model phải được huấn luyện trên dữ liệu có nhãn phù hợp để dự đoán một kết cục rõ ràng, chẳng hạn **nguy cơ phát triển Đái tháo đường type 2 trong 5 năm**.
+
+Sau khi ML trả kết quả, Diagnosis Agent sẽ diễn giải kết quả đó trong bối cảnh bệnh nhân, giải thích các yếu tố liên quan và đề xuất bước đánh giá tiếp theo.
+
+Cần phân biệt: dự đoán nguy cơ mắc bệnh không đồng nghĩa với xác nhận bệnh nhân đã mắc Đái tháo đường.
+
+## **B. DL — Dự đoán đường huyết theo thời gian**
+
+Đây là tính năng có khả năng tạo khác biệt rõ rệt nếu hệ thống có dữ liệu CGM.
+
+Ví dụ người dùng có dữ liệu đường huyết liên tục và thông tin hoạt động, bữa ăn, insulin (nếu có).
+
+Minh họa chuỗi đường huyết
+
+Đường huyết đã đoDự đoán của DL
+
+60 mg/dL105 mg/dL150 mg/dL195 mg/dL240 mg/dL12:0012:1512:3012:4513:0013:1513:3013:4514:00
+
+Dữ liệu giả lập để minh họa nguyên lý, không phải kết quả từ mô hình đã huấn luyện.
+
+Ví dụ minh họa: các điểm sau 13:00 thể hiện dự báo giả định trong tương lai.
+
+Có thể áp dụng:
+
+- **LSTM:** Học quan hệ theo thời gian giữa những lần đo.
+- **TCN:** Mô hình tích chập theo chuỗi thời gian, có thể hiệu quả và dễ tối ưu.
+- **Temporal Fusion Transformer:** Phù hợp để nghiên cứu bài toán dự báo nhiều biến nếu có đủ dữ liệu.
+
+Các mô hình này có thể dự báo đường huyết 30–60 phút tiếp theo. Tuy nhiên, mô hình cần được đánh giá đặc biệt nghiêm ngặt đối với khả năng phát hiện hạ đường huyết, không chỉ dựa trên sai số trung bình. Dự báo không được coi là phép đo thực tế hoặc căn cứ duy nhất để điều chỉnh insulin.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://diabetesjournals.org\&sz=32)
+
+Diabetes Journals+1
+
+
+
+Nếu người dùng không có CGM mà chỉ nhập vài chỉ số đường huyết mỗi tuần, hệ thống nên chuyển sang phân tích xu hướng đơn giản, không giả vờ có thể dự báo liên tục với độ chính xác tương tự.
+
+# **3. AI Agent sử dụng kết quả ML/DL như thế nào?**
+
+Lấy một trường hợp:
+
+> Tôi đang mắc Đái tháo đường type 2. Gần đây đường huyết của tôi thường tăng cao sau bữa tối. Nguyên nhân do đâu?
+
+Quy trình:
+
+1. **Orchestrator:** Xác định đây là câu hỏi về xu hướng đường huyết sau ăn.
+2. **Data Agent:** Truy xuất đường huyết sau ăn, nhật ký bữa tối, thuốc và thông tin vận động có sẵn.
+3. **ML/DL Models:** Phân tích xem hiện tượng tăng đường huyết lặp lại thường xuyên ra sao và có mẫu dữ liệu nào đáng chú ý.
+4. **Diagnosis + Lifestyle Agents:** Đánh giá những nguyên nhân có thể liên quan như lượng carbohydrate, thời điểm dùng thuốc, hoạt động sau ăn và các yếu tố khác.
+5. **Clinical Verifier:** Phân biệt tương quan do mô hình phát hiện với nguyên nhân đã được xác nhận, kiểm tra khuyến nghị an toàn.
+6. **Response Composer:** Trình bày kết quả rõ ràng, dễ hiểu và hỏi thêm nếu thiếu thông tin quan trọng.
+
+Một phản hồi phù hợp có thể là:
+
+> Các lần đo gần đây của bạn cho thấy đường huyết thường tăng sau bữa tối. Một số yếu tố cần xem xét là thành phần bữa ăn, thời điểm dùng thuốc và mức vận động buổi tối. Tuy nhiên, hiện chưa đủ dữ liệu để xác định nguyên nhân chính. Bạn có thể cho biết thường ăn gì vào bữa tối và đang sử dụng thuốc nào không?
+
+Như vậy, ML cung cấp phân tích định lượng, còn LLM chịu trách nhiệm suy luận có ngữ cảnh và giao tiếp.
+
+# **4. Cách huấn luyện và vận hành các mô hình**
+
+Mình khuyên tách thành hai pipeline độc lập.
+
+**Offline — Model Training Pipeline**
+
+Dữ liệu nghiên cứu được cấp quyền → Kiểm tra chất lượng → Xây dựng feature → Chia tập theo bệnh nhân/thời gian → Train ML/DL → Kiểm định → Model Registry.
+
+**Online — Clinical Inference Pipeline**
+
+Dữ liệu bệnh nhân → Kiểm tra đầu vào → Gọi model đã duyệt → Nhận dự đoán kèm độ tin cậy và phiên bản → Clinical Verifier → Agent phản hồi.
+
+Với training, cần quan tâm các vấn đề sau:
+
+| Hạng mục            | Yêu cầu                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| Chất lượng dữ liệu  | Xử lý missing values, đơn vị đo, giá trị bất thường                                |
+| Tránh data leakage  | Không để cùng bệnh nhân xuất hiện ở tập train và test độc lập                      |
+| External validation | Kiểm thử trên dữ liệu khác nguồn, khác nhóm bệnh nhân                              |
+| Model calibration   | Xác suất dự đoán phải phản ánh nguy cơ thực tế                                     |
+| Explainability      | Có thể xem yếu tố nào ảnh hưởng đến kết quả, chẳng hạn dùng SHAP                   |
+| Model monitoring    | Theo dõi suy giảm chất lượng, thay đổi phân phối dữ liệu và sai lệch giữa các nhóm |
+
+Với dữ liệu sức khỏe, cũng cần phân quyền, mã hóa, kiểm soát đồng ý sử dụng và lưu vết những phiên bản model đã tạo ra mỗi dự đoán.
+
+Hệ thống nên kiểm định kết quả trên bộ ca lâm sàng được chuyên gia đánh giá trước khi sử dụng thực tế. Những chức năng dự đoán phục vụ quyết định y khoa có thể chịu yêu cầu pháp lý riêng tùy quốc gia và mục đích sử dụng.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.fda.gov\&sz=32)
+
+FDA
+
+
+
+# **5. Stack công nghệ đề xuất**
+
+| Layer                  | Công nghệ                                          |
+| ---------------------- | -------------------------------------------------- |
+| LLM / Agent            | LangGraph + LLM API                                |
+| ML Training            | Scikit-learn, XGBoost, LightGBM                    |
+| Deep Learning          | PyTorch                                            |
+| Time Series            | PyTorch + LSTM/TCN                                 |
+| Feature Engineering    | Pandas, NumPy                                      |
+| Model Serving          | FastAPI, ONNX Runtime hoặc Triton khi cần          |
+| Database               | PostgreSQL + TimescaleDB nếu dữ liệu thời gian lớn |
+| Vector Database        | pgvector                                           |
+| Experiments / Registry | MLflow                                             |
+| Workflow Training      | Prefect hoặc Airflow khi cần                       |
+| Monitoring             | Evidently + hệ thống log/audit                     |
+
+Không nhất thiết cần GPU server riêng để chạy MVP. Những model ML tabular như XGBoost có thể chạy CPU rất tốt. GPU chủ yếu hữu ích khi huấn luyện hoặc phục vụ mô hình DL lớn.
+
+# **6. Lộ trình mình khuyên triển khai**
+
+## **01**
+
+**Đầu tiên: ML Risk Prediction**
+
+Xây dựng và đánh giá Logistic Regression + XGBoost trên một bộ dữ liệu có nhãn phù hợp. Tích hợp API dự đoán vào Diagnosis Agent. Đây là hướng có thể prototype nhanh nhất.
+
+## **02**
+
+**Tiếp theo: Patient Monitoring**
+
+Lưu lịch sử đường huyết, thuốc, HbA1c và bổ sung phân tích xu hướng, bất thường. Giai đoạn này chưa cần DL phức tạp.
+
+## **03**
+
+**Sau đó: Deep Learning Forecasting**
+
+Khi có dữ liệu CGM đủ lớn và đáng tin cậy, nghiên cứu LSTM/TCN để dự báo đường huyết và đánh giá nguy cơ hạ đường huyết.
+
+## **04**
+
+**Cuối cùng: Personalized Clinical Intelligence**
+
+Tích hợp thêm mô hình nguy cơ biến chứng, phân tích diễn biến dài hạn và cá nhân hóa. Những khuyến nghị điều trị quan trọng cần được bác sĩ giám sát.
+
+## **Kết luận**
+
+Mình sẽ không xây dựng một hệ thống chỉ có nhiều AI Agent, mà chia thành ba loại trí tuệ:
+
+**1. Reasoning Intelligence (LLM):** Hiểu, suy luận, đặt câu hỏi và giải thích như một trợ lý bác sĩ.
+
+**2. Predictive Intelligence (ML/DL):** Dự đoán nguy cơ, phân tích xu hướng và phát hiện mẫu dữ liệu phức tạp.
+
+**3. Clinical Intelligence (Knowledge + Rules):** Kiểm tra tính hợp lệ, áp dụng kiến thức chuyên môn và ngăn những quyết định nguy hiểm.
+
+Đây là kiến trúc có chiều sâu về cả AI Engineering lẫn Machine Learning, phù hợp để phát triển thành một đề tài nghiên cứu thực sự.
+
+**Một câu hỏi quan trọng để lựa chọn mô hình:** Bạn muốn hệ thống chủ yếu phục vụ **người chưa mắc bệnh để dự đoán nguy cơ Đái tháo đường**, hay phục vụ **người đã mắc bệnh để phân tích, theo dõi và tư vấn sức khỏe**? Hai hướng này có yêu cầu dữ liệu, mô hình ML/DL và cách xây dựng agent khá khác nhau.
