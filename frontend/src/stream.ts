@@ -1,29 +1,39 @@
 /**
- * Đọc luồng NDJSON của `/api/chat/stream`. Cùng một code cho v1 (cả câu trả lời ~1 s trước `done`) và
- * v2 theo câu (REQ-DA-03), không cờ phiên bản. Sự kiện có `type` lạ (vd `stage`) hoặc sai kiểu → bỏ qua.
+ * Đọc luồng NDJSON của `/api/chat/stream` (giao thức v1, xem REBUILD.md).
+ * Sự kiện có `type` lạ hoặc sai kiểu bị bỏ qua để backend có thể thêm sự kiện mới mà không làm hỏng UI.
  */
-import type { Source } from './types.ts';
-
 export type StreamEvent =
   | { type: 'delta'; text: string }
-  | { type: 'done'; sources: Source[]; trace: string[] }
+  | { type: 'clarify'; questions: string[] }
+  | { type: 'emergency'; text: string }
+  | { type: 'done'; trace: string[] }
   | { type: 'error' };
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 /** Chuẩn hoá một object JSON thành sự kiện UI hiểu; null = bỏ qua. */
 export function toStreamEvent(raw: unknown): StreamEvent | null {
   if (!raw || typeof raw !== 'object') return null;
   const e = raw as Record<string, unknown>;
-  if (e.type === 'delta') return typeof e.text === 'string' ? { type: 'delta', text: e.text } : null;
-  if (e.type === 'done') {
-    const sources = Array.isArray(e.sources) ? (e.sources as Source[]).filter(s => s && typeof s === 'object') : [];
-    const trace = Array.isArray(e.trace) ? (e.trace as unknown[]).filter((x): x is string => typeof x === 'string') : [];
-    return { type: 'done', sources, trace };
+  switch (e.type) {
+    case 'delta':
+      return typeof e.text === 'string' ? { type: 'delta', text: e.text } : null;
+    case 'emergency':
+      return typeof e.text === 'string' ? { type: 'emergency', text: e.text } : null;
+    case 'clarify': {
+      const questions = strings(e.questions);
+      return questions.length ? { type: 'clarify', questions } : null;
+    }
+    case 'done':
+      return { type: 'done', trace: strings(e.trace) };
+    case 'error':
+      return { type: 'error' };
+    default:
+      return null;
   }
-  if (e.type === 'error') return { type: 'error' };
-  return null;
 }
 
-/** Bộ đệm dòng: nhận từng mẩu text, trả các sự kiện đã đủ dòng. JSON hỏng ném SyntaxError (→ ERR_SERVER). */
+/** Bộ đệm dòng: nhận từng mẩu text, trả các sự kiện đã đủ dòng. JSON hỏng ném SyntaxError. */
 export class NdjsonEventReader {
   private buffer = '';
 

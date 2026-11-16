@@ -8,6 +8,3 @@ frontend/
 __pycache__/
 .pytest_cache/
 *.pyc
-IMG_7908.jpeg
-
-.cloudflared/
