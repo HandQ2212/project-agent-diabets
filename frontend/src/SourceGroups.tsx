@@ -81,8 +81,11 @@ export function SourceGroups({ sources, turnIndex, facts, webOpen }: Props) {
 export function revealSource(turnIndex: number, n: number): boolean {
   const el = document.getElementById(sourceDomId(turnIndex, n));
   if (!el) return false;
-  const details = el.closest('details');
-  if (details && !details.open) details.open = true;
+  let parent: HTMLElement | null = el.parentElement;
+  while (parent) {
+    if (parent instanceof HTMLDetailsElement) parent.open = true;
+    parent = parent.parentElement;
+  }
   el.focus({ preventScroll: true });
   el.scrollIntoView({ block: 'nearest' });
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

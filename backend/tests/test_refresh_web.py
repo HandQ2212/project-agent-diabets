@@ -32,7 +32,7 @@ def test_unreviewed_web_source_is_not_summarized_by_llm(monkeypatch):
     monkeypatch.setattr('backend.app.rag.httpx.post', forbidden)
     result = answer('Triệu chứng là gì?', [{'title': 'CDC', 'url': 'https://www.cdc.gov/', 'text': 'Unreviewed', 'review_status': 'unreviewed_web'}])
     assert 'chưa được kiểm duyệt' in result
-    assert '[1]' in result
+    assert 'chưa thể tổng hợp' in result
 
 
 def test_topic_boost_requires_combined_diabetes_question_and_manual_summary():

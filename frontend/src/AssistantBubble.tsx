@@ -63,7 +63,12 @@ export function AssistantBubble({ turn, index, streaming, canRetry, onRetry, onA
           </div>
         )}
         {finished && !!turn.trace?.length && <OutcomeSummary outcome={outcome} onOpenTrace={openTrace} onGoData={onGoData} />}
-        {showSources && <SourceGroups sources={sources} turnIndex={index} facts={outcome.facts} webOpen={kind === 'links-only'} />}
+        {showSources && sources.length > 0 && (
+          <details className="chat-source-details" open={kind === 'links-only' || undefined}>
+            <summary>Xem tài liệu tham khảo ({sources.length})</summary>
+            <SourceGroups sources={sources} turnIndex={index} facts={outcome.facts} webOpen={kind === 'links-only'} />
+          </details>
+        )}
         {finished && !!turn.trace?.length && <TraceTimeline ref={traceRef} trace={turn.trace} outcome={outcome} defaultOpen={false} onGoData={onGoData} />}
         {disclaimer && <small className="chat-disclaimer">{t('chat.disclaimer')}</small>}
         {streaming && turn.content !== '' && <small className="chat-writing" aria-hidden="true">{t('pending.writing')}</small>}
