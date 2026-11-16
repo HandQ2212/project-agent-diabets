@@ -9,6 +9,8 @@ Nhánh `feature/dcis-rebuild` tách từ `develop` (commit `81e989e`). Mục ti�
 | Predictive Intelligence | Mô hình ML/DL tự huấn luyện | Dự đoán nguy cơ, xu hướng, bất thường — **agent gọi như công cụ** |
 | Clinical Intelligence | Knowledge (RAG/KG) + Rule engine | Cung cấp kiến thức, kiểm tra giới hạn an toàn |
 
+Bối cảnh để tiếp tục ở phiên chat khác: [docs/HANDOFF.md](docs/HANDOFF.md).
+
 Tài liệu thiết kế:
 - [docs/design/01_AGENT_DCIS.md](docs/design/01_AGENT_DCIS.md) — kiến trúc agent, clinical reasoning loop, memory, safety.
 - [docs/design/02_ML_DL.md](docs/design/02_ML_DL.md) — lớp ML/DL (bản sao của [BIG_UPDATE.md](BIG_UPDATE.md) hiện tại).
