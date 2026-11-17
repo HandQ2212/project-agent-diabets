@@ -23,7 +23,7 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   2. `05d9571` — thiết kế hybrid LLM + ML/DL, chốt phục vụ cả hai nhóm.
   3. `995d7d8` — Bước 1: ClinicalState + công cụ lâm sàng tất định.
   4. `2755b87` — HANDOFF.
-  5. Bước 2 — mô hình nguy cơ T2D 5 năm (survival) + `PredictiveTool` (commit sau `2755b87`).
+  5. Bước 2 — mô hình nguy cơ T2D 5 năm (survival) + `PredictiveTool` (`06ab6df`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
