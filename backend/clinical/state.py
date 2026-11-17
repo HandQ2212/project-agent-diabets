@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from backend.clinical.predictive.base import Prediction
+
 DiabetesStatus = Literal['unknown', 'no_diabetes', 'prediabetes', 'type1', 'type2', 'gestational', 'other']
 StatusSource = Literal['confirmed', 'self_reported', 'inferred']
 Pathway = Literal['risk', 'monitoring', 'undetermined']
@@ -85,7 +87,7 @@ class ClinicalState(BaseModel):
     missing_information: list[str] = Field(default_factory=list)
     next_action: NextAction | None = None
     required_specialists: list[Specialist] = Field(default_factory=list)
-    predictions: list[dict] = Field(default_factory=list)   # thay bằng Prediction ở Bước 2
+    predictions: list[Prediction] = Field(default_factory=list)
     safety_verified: bool = False
     trace: list[str] = Field(default_factory=list)
 

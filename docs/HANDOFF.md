@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 16/11/2026. Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 17/11/2026 (xong Bước 2). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -22,6 +22,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   1. `95374ce` — bỏ phần AI cũ, giữ hạ tầng web, khung giao diện mới.
   2. `05d9571` — thiết kế hybrid LLM + ML/DL, chốt phục vụ cả hai nhóm.
   3. `995d7d8` — Bước 1: ClinicalState + công cụ lâm sàng tất định.
+  4. `2755b87` — HANDOFF.
+  5. Bước 2 — mô hình nguy cơ T2D 5 năm (survival) + `PredictiveTool` (commit sau `2755b87`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -38,12 +40,14 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
 | Trạng thái bệnh | `diabetes_status` bắt buộc có `status_source` (`confirmed`/`self_reported`/`inferred`); suy đoán của AI không bao giờ thành `confirmed` |
 | Ngưỡng chẩn đoán | Người chưa chẩn đoán có chỉ số ở ngưỡng chẩn đoán → không chạy mô hình nguy cơ, khuyên xét nghiệm xác nhận |
 | Thuốc | Treatment Agent được **giải thích** thuốc; không kê đơn, không chỉnh liều |
+| Mô hình nguy cơ (17/11) | **Survival**: Cox PH vs XGBoost `survival:cox`, nguy cơ 5 năm (Breslow); chọn theo IPA; LR mốc 5 năm chỉ so sánh |
+| Cách làm Bước 2 (17/11) | AI viết toàn bộ pipeline (người dùng bảo "làm theo kế hoạch"); người dùng đọc `ml/risk/README.md` để bảo vệ |
+| Suy luận ML trong API | Python thuần từ `model.json` (Cox: hệ số; XGBoost: cây trích ra + TreeSHAP tự viết) — image API không cần xgboost |
 
 ## 4. Quyết định CÒN MỞ (hỏi người dùng trước khi làm tiếp)
 
-1. **Bước 2 — hướng mô hình nguy cơ**: AI đề xuất **survival** (Cox PH bằng `lifelines` làm baseline → XGBoost
-   `survival:cox`), xuất nguy cơ mắc T2D trong 5 năm; LR mốc 5 năm cố định chỉ làm so sánh phụ. *Chờ đồng ý.*
-2. **Cách làm Bước 2**: AI viết toàn bộ pipeline, hay AI viết khung + người dùng tự làm train/đánh giá trong notebook?
+1. ~~Hướng mô hình nguy cơ~~ — đã chốt survival (mục 3).
+2. ~~Cách làm Bước 2~~ — AI viết toàn bộ (mục 3).
 3. **LLM**: local (Ollama, ≥14B) hay API? Nếu API: chính sách gửi dữ liệu sức khỏe ra ngoài.
 4. **Database**: đề xuất PostgreSQL + pgvector (chưa thêm vào compose).
 5. **Dữ liệu bệnh nhân**: chỉ demo/giả lập hay dữ liệu thật (cần đăng nhập, đồng ý, mã hóa).
@@ -61,7 +65,16 @@ backend/clinical/tools/
   glycemia.py   screening_category (ngưỡng ADA, luồng A), classify_reading + hypoglycemia_level (luồng B), gợi ý ceton
   kidney.py     eGFR CKD-EPI 2021, gfr_category (G1–G5), albuminuria_category (A1–A3)
   cgm.py        glucose_metrics (TIR/TBR/TAR/GMI/CV, đủ dữ liệu CGM ≥14 ngày & ≥70%), daily_trend, window_exceedance
-backend/tests/             test_api.py (11) + clinical/ (85) — 96 test pass
+backend/clinical/predictive/
+  base.py       Prediction, Explanation, PredictionError, PredictiveTool (Protocol)
+  risk.py       T2DRiskTool: chuẩn hoá đơn vị, chọn biến thể full/core, chặn ngưỡng chẩn đoán/ngoài miền/sai nhóm,
+                độ tin cậy, khoảng tin cậy (Cox), top-5 giải thích; get_risk_tool()
+  trees.py      suy luận cây gradient boosting + TreeSHAP bằng Python thuần
+ml/common/      split.py (chia theo người), survival_metrics.py (IPCW), model_card.py
+ml/risk/        nagala.py, features.py, models.py, train.py, README.md (kết quả + giới hạn)
+ml/tests/       kiểm chứng chỉ số với lifelines/sklearn, parity TreeSHAP với xgboost
+artifacts/t2d_risk_5y/1.0.0/  model.json, model_card.json, metrics.json, calibration.png (được commit; Docker copy)
+backend/tests/             test_api.py (11) + clinical/ — tổng 129 test pass (kèm ml/tests)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
                            pages/{Chat,About,Placeholder}.tsx, style.css (light/dark)
 frontend/tests/stream.test.ts  (5 test pass)
@@ -95,17 +108,19 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 ## 7. Môi trường
 
 - Venv: `.venv` (Python **3.15.2**), đã có: scikit-learn 1.9.1, pandas 2.3.3, torch 2.15.0, openpyxl.
-- Cài được (đã dry-run): `xgboost`, `lightgbm`, `lifelines`, `shap`. **Không** cài được `scikit-survival` trên 3.15.
-- Docker image API dùng Python 3.11 (chỉ hạ tầng web). Dự kiến tách `requirements-ml.txt` cho thư viện train.
-- Lệnh kiểm tra: `python -m pytest backend/tests -q`; `cd frontend && npm test && npm run build`.
+- Đã cài thêm: `xgboost 3.4.1`, `lifelines 0.30.3`, `shap 0.54.1`; macOS cần `brew install libomp` (đã cài).
+  **Không** cài được `scikit-survival` trên 3.15 → chỉ số IPCW tự viết trong `ml/common/survival_metrics.py`.
+- Docker image API dùng Python 3.11, chỉ `requirements.txt`; thư viện train ở `requirements-ml.txt`.
+- Lệnh kiểm tra: `python -m pytest ml/tests backend/tests -q`; `cd frontend && npm test && npm run build`.
+- Huấn luyện lại: `python -m ml.risk.train` (~1–2 phút, tái lập với seed 42).
 
 ## 8. Việc tiếp theo
 
-1. Hỏi người dùng 2 quyết định mở đầu tiên ở mục 4, rồi làm **Bước 2 — ML Risk Prediction** theo REBUILD.md:
-   `ml/common/` (đọc dữ liệu, chia tập theo người, đánh giá, calibration, model card) → `ml/risk/` (NAGALA) →
-   artifact + model card → `backend/clinical/predictive/{base,risk}.py` cài `PredictiveTool` (có `eligible_statuses`,
-   kiểm tra miền đầu vào) + test.
-2. Sau đó: Bước 3 Safety Gate/Triage (luật YAML có phiên bản, ≥50 ca test, bỏ sót cấp cứu = 0).
+1. **Bước 3 — Safety Gate/Triage** theo REBUILD.md: luật YAML có phiên bản (`backend/clinical/safety/rules/*.yaml`) +
+   bộ chạy luật, mức `emergency/urgent/assessment_needed/routine`, dừng luồng và phát `emergency`;
+   bộ ≥ 50 ca, bỏ sót cấp cứu = 0.
+2. Hỏi người dùng các quyết định còn mở ở mục 4 (LLM, DB, dữ liệu bệnh nhân, CGM) trước Bước 4.
+3. Tùy chọn cho Bước 2: notebook EDA minh hoạ; trang web **Đánh giá nguy cơ** gọi `T2DRiskTool` (cần endpoint).
 
 ## 9. Lưu ý khi làm việc với người dùng
 

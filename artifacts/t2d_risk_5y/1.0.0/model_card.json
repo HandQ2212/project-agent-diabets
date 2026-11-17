@@ -1,0 +1,164 @@
+{
+  "name": "t2d_risk_5y",
+  "version": "1.0.0",
+  "intended_use": "Ước tính nguy cơ mắc đái tháo đường típ 2 trong 5 năm tới ở người trưởng thành CHƯA được chẩn đoán đái tháo đường, có đường huyết lúc đói < 110 mg/dL và HbA1c < 6,5%. Là ước tính nguy cơ, KHÔNG phải chẩn đoán.",
+  "eligible_statuses": [
+    "no_diabetes",
+    "prediabetes",
+    "unknown"
+  ],
+  "out_of_scope": [
+    "Người đã được chẩn đoán đái tháo đường (bất kỳ típ nào)",
+    "Người có đường huyết đói ≥ 110 mg/dL hoặc HbA1c ≥ 6,5% (ngoài miền huấn luyện / ngưỡng chẩn đoán)",
+    "Phụ nữ mang thai, người < 18 hoặc > 79 tuổi",
+    "Chẩn đoán đái tháo đường hoặc quyết định điều trị"
+  ],
+  "training_data": {
+    "dataset": "NAGALA (Gifu, Nhật Bản) — cohort khám sức khỏe định kỳ",
+    "file_sha256": "671359aea2019c848f969395f88e57f888eaba8463ea0351bcda8f1c947f5523",
+    "rows_used": 15450,
+    "events": 373,
+    "followup_years": {
+      "min": 0.4490075290896646,
+      "median": 5.385352498288843,
+      "max": 12.955509924709103
+    },
+    "split": {
+      "train": 12360,
+      "train_events": 298,
+      "test": 3090,
+      "test_events": 75,
+      "cv_folds": 5
+    }
+  },
+  "outcome": {
+    "definition": "Mắc đái tháo đường mới trong thời gian theo dõi (Incident DM)",
+    "type": "time-to-event, kiểm duyệt phải",
+    "horizon_years": 5.0
+  },
+  "method": {
+    "families_compared": [
+      "Cox PH (lifelines, có penalizer)",
+      "XGBoost survival:cox"
+    ],
+    "selection_rule": "Siêu tham số và họ mô hình chọn theo IPA out-of-fold; XGBoost chỉ khi IPA cao hơn Cox ≥ 0,01, ngược lại Cox",
+    "absolute_risk": "Hazard nền Breslow trên train: P = 1 − exp(−H0(5) · exp(lp))",
+    "validation": "CV 5-fold theo người trên train để chọn mô hình; test 20% giữ riêng, đánh giá 1 lần",
+    "secondary": "Logistic Regression mốc 5 năm cố định (bỏ người kiểm duyệt) — chỉ so sánh"
+  },
+  "features": [
+    {
+      "variant": "core",
+      "names": [
+        "age",
+        "male",
+        "bmi",
+        "fpg_mgdl",
+        "hba1c_pct"
+      ]
+    },
+    {
+      "variant": "full",
+      "names": [
+        "age",
+        "male",
+        "bmi",
+        "fpg_mgdl",
+        "hba1c_pct",
+        "waist_cm",
+        "sbp",
+        "dbp",
+        "tg_mgdl",
+        "hdl_mgdl",
+        "tc_mgdl",
+        "alt",
+        "ast",
+        "ggt",
+        "fatty_liver",
+        "ethanol_g_wk",
+        "smoking_current",
+        "smoking_past",
+        "exercise"
+      ]
+    }
+  ],
+  "headline_metrics": {
+    "core": {
+      "family": "xgb",
+      "c_index": 0.8741646446996861,
+      "auc_5y": 0.9140607070931087,
+      "brier_5y": 0.013443459642092455,
+      "ipa_5y": 0.062035128018416485,
+      "e_o_ratio": 0.9358381032943726,
+      "ci95": {
+        "c_index": [
+          0.8268329605920551,
+          0.9131107241629872
+        ],
+        "auc_t": [
+          0.8641257840279795,
+          0.9514900423951093
+        ],
+        "brier_t": [
+          0.009683673103114602,
+          0.017770091134916042
+        ],
+        "ipa_t": [
+          -0.018424113773836792,
+          0.1401361148369282
+        ],
+        "e_o_ratio": [
+          0.7048271319832073,
+          1.355969379158715
+        ]
+      }
+    },
+    "full": {
+      "family": "cox",
+      "c_index": 0.8823836299344966,
+      "auc_5y": 0.9175555330030892,
+      "brier_5y": 0.0125914915016037,
+      "ipa_5y": 0.12147787632137796,
+      "e_o_ratio": 0.9169073304058836,
+      "ci95": {
+        "c_index": [
+          0.8316474373165309,
+          0.9244036131021632
+        ],
+        "auc_t": [
+          0.8607932625787135,
+          0.9597727294749344
+        ],
+        "brier_t": [
+          0.009005129195099906,
+          0.016805199435762353
+        ],
+        "ipa_t": [
+          0.04567395185392261,
+          0.18554200123445827
+        ],
+        "e_o_ratio": [
+          0.6851605250043098,
+          1.3181127993960202
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Dân số Nhật Bản khám sức khỏe định kỳ; chưa kiểm định ngoài (external validation) trên người Việt.",
+    "Ca mắc hiếm (~2,4%) và test chỉ có vài chục ca trước 5 năm → khoảng tin cậy rộng.",
+    "Định nghĩa ca mắc theo dữ liệu gốc; thời điểm mắc là lần khám phát hiện, không phải thời điểm khởi phát.",
+    "Đầu vào ngoài miền huấn luyện bị từ chối; gần biên miền thì độ tin cậy thấp.",
+    "Mối liên quan trong mô hình là tương quan, không phải quan hệ nhân quả.",
+    "Kiểm định Schoenfeld: giả định hazard tỷ lệ bị vi phạm (p < 0,01) với Giới nam, HbA1c, Đã từng hút thuốc — hazard ratio là mức trung bình theo thời gian; nguy cơ tại mốc 5 năm được kiểm tra calibration trực tiếp thay vì dựa vào giả định này.",
+    "Biến thể core: trên test, họ cox có IPA cao hơn họ được chọn theo CV (0.084 so với 0.062); không đổi lựa chọn theo test để tránh rò rỉ — chênh lệch nằm trong khoảng tin cậy."
+  ],
+  "ethical_considerations": [
+    "Không dùng để từ chối bảo hiểm/việc làm.",
+    "Kết quả luôn kèm lời khuyên xét nghiệm và gặp bác sĩ; không thay thế chẩn đoán."
+  ],
+  "created": "2026-11-17",
+  "environment": {
+    "python": "3.15.2"
+  }
+}

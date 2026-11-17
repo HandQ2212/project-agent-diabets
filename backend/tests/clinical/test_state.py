@@ -31,3 +31,12 @@ def test_example_from_design_doc():
     assert state.observations[0].unit is None and state.observations[0].timing == 'unknown'
     assert state.pathway == 'undetermined' and not state.safety_verified
     assert ClinicalState.model_validate_json(state.model_dump_json()) == state
+
+
+def test_state_holds_predictions():
+    from backend.clinical.predictive.risk import get_risk_tool
+    p = get_risk_tool().predict({'age': 45, 'sex': 'female', 'bmi': 23, 'fpg': {'value': 95, 'unit': 'mg/dL'},
+                                 'hba1c': {'value': 5.4, 'unit': '%'}})
+    state = ClinicalState(predictions=[p])
+    again = ClinicalState.model_validate_json(state.model_dump_json())
+    assert again.predictions[0].value == p.value

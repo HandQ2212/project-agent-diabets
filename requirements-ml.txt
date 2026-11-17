@@ -1,0 +1,11 @@
+# Thư viện huấn luyện offline (ml/). KHÔNG cài vào image API: backend chỉ nạp artifact JSON.
+-r requirements.txt
+numpy>=2
+pandas>=2.2
+openpyxl>=3.1
+scikit-learn>=1.5
+scipy>=1.13
+lifelines>=0.29
+xgboost>=2.1
+shap>=0.46
+matplotlib>=3.9

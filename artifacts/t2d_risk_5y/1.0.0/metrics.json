@@ -1,0 +1,1491 @@
+{
+  "model": "t2d_risk_5y",
+  "version": "1.0.0",
+  "horizon_years": 5.0,
+  "seed": 42,
+  "data_quality": {
+    "raw_rows": 15464,
+    "raw_columns": 31,
+    "sex_coding_agreement_if_1_is_male": 1.0,
+    "waist_lt_50_set_missing": 3,
+    "missing_by_column": {
+      "waist_cm": 3,
+      "hdl_mgdl": 11
+    },
+    "dropped_incomplete_rows": 14,
+    "rows": 15450,
+    "events": 373,
+    "followup_years": {
+      "min": 0.4490075290896646,
+      "median": 5.385352498288843,
+      "max": 12.955509924709103
+    }
+  },
+  "split": {
+    "train": 12360,
+    "train_events": 298,
+    "test": 3090,
+    "test_events": 75,
+    "cv_folds": 5
+  },
+  "variants": {
+    "core": {
+      "features": [
+        "age",
+        "male",
+        "bmi",
+        "fpg_mgdl",
+        "hba1c_pct"
+      ],
+      "selected_family": "xgb",
+      "cv": {
+        "cox": {
+          "selected_penalizer": 0.0,
+          "trials": [
+            {
+              "penalizer": 0.0,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8996523391528736,
+              "auc_t": 0.9114571754869084,
+              "brier_t": 0.011596113353386634,
+              "ipa_t": 0.15805970775291434,
+              "mean_predicted_t": 0.014736352465056649,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0549827823698879
+            },
+            {
+              "penalizer": 0.01,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9002974551657867,
+              "auc_t": 0.9126257411344414,
+              "brier_t": 0.011977497934277713,
+              "ipa_t": 0.13036913284143425,
+              "mean_predicted_t": 0.014860824945368972,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0638938289751965
+            },
+            {
+              "penalizer": 0.05,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.900591671255358,
+              "auc_t": 0.9134370630239746,
+              "brier_t": 0.01294031274337748,
+              "ipa_t": 0.06046359147170144,
+              "mean_predicted_t": 0.014566612217519724,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0428309938556484
+            },
+            {
+              "penalizer": 0.1,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9006769669290319,
+              "auc_t": 0.9137990051822464,
+              "brier_t": 0.013311223441457356,
+              "ipa_t": 0.03353347687017949,
+              "mean_predicted_t": 0.014358770523821526,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0279515039119778
+            }
+          ]
+        },
+        "xgb": {
+          "selected_params": {
+            "eta": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "seed": 42,
+            "max_depth": 2,
+            "min_child_weight": 10,
+            "reg_lambda": 1.0
+          },
+          "selected_rounds": 157,
+          "trials": [
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 10,
+                "reg_lambda": 1.0
+              },
+              "rounds": 157,
+              "rounds_sd": 46.83844574705698,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8959241624288753,
+              "auc_t": 0.9091943539839047,
+              "brier_t": 0.011372510782548508,
+              "ipa_t": 0.17429445883730854,
+              "mean_predicted_t": 0.014889152854391671,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0659218380330928
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 10,
+                "reg_lambda": 10.0
+              },
+              "rounds": 253,
+              "rounds_sd": 44.15608678313784,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8957900106889515,
+              "auc_t": 0.9102819995082203,
+              "brier_t": 0.011396048748793004,
+              "ipa_t": 0.1725854757000399,
+              "mean_predicted_t": 0.014966983630240542,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0714937818810533
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 30,
+                "reg_lambda": 1.0
+              },
+              "rounds": 171,
+              "rounds_sd": 50.14140006022967,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8958828642071281,
+              "auc_t": 0.9101062490134687,
+              "brier_t": 0.011854780842791637,
+              "ipa_t": 0.13927905470239332,
+              "mean_predicted_t": 0.014813167044838656,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0604819762373767
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 30,
+                "reg_lambda": 10.0
+              },
+              "rounds": 213,
+              "rounds_sd": 59.99466642960856,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8961417203813472,
+              "auc_t": 0.9099772770050228,
+              "brier_t": 0.011857961538014558,
+              "ipa_t": 0.13904811909630488,
+              "mean_predicted_t": 0.014785296240863676,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0584866915565758
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 10,
+                "reg_lambda": 1.0
+              },
+              "rounds": 76,
+              "rounds_sd": 14.99333185119305,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.894308403243395,
+              "auc_t": 0.9077993530967294,
+              "brier_t": 0.011497745581669641,
+              "ipa_t": 0.1652017378403412,
+              "mean_predicted_t": 0.01496194238898052,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.071132876918736
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 10,
+                "reg_lambda": 10.0
+              },
+              "rounds": 113,
+              "rounds_sd": 19.84338680769994,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8956642265625844,
+              "auc_t": 0.909908831735807,
+              "brier_t": 0.011497934855396224,
+              "ipa_t": 0.16518799554826302,
+              "mean_predicted_t": 0.014979918305927882,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0724197817292545
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 30,
+                "reg_lambda": 1.0
+              },
+              "rounds": 163,
+              "rounds_sd": 62.74201144368899,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8969417722065667,
+              "auc_t": 0.9113677203280632,
+              "brier_t": 0.01188072135914742,
+              "ipa_t": 0.13739563348564143,
+              "mean_predicted_t": 0.014827739430476933,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0615252205532881
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 30,
+                "reg_lambda": 10.0
+              },
+              "rounds": 166,
+              "rounds_sd": 38.13974305104847,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8966046383571405,
+              "auc_t": 0.9105785170824193,
+              "brier_t": 0.011909236020366129,
+              "ipa_t": 0.13532531548613735,
+              "mean_predicted_t": 0.014762965968318742,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.056888056269018
+            }
+          ]
+        }
+      },
+      "test": {
+        "cox": {
+          "n": 3090,
+          "events": 75,
+          "events_by_t": 34,
+          "c_index": 0.874069412125177,
+          "auc_t": 0.916331674214889,
+          "brier_t": 0.013130043099934114,
+          "ipa_t": 0.08390254270696917,
+          "mean_predicted_t": 0.014050021930731085,
+          "observed_km_t": 0.014544264927552897,
+          "e_o_ratio": 0.9660180147100106,
+          "ci95": {
+            "c_index": [
+              0.8274536974773474,
+              0.9138231449192371
+            ],
+            "auc_t": [
+              0.8687772281884627,
+              0.9496862052542772
+            ],
+            "brier_t": [
+              0.009349379136375235,
+              0.017533540597239935
+            ],
+            "ipa_t": [
+              0.016953723148522042,
+              0.15052167070176153
+            ],
+            "e_o_ratio": [
+              0.7221604319561022,
+              1.4018777067543167
+            ]
+          }
+        },
+        "xgb": {
+          "n": 3090,
+          "events": 75,
+          "events_by_t": 34,
+          "c_index": 0.8741646446996861,
+          "auc_t": 0.9140607070931087,
+          "brier_t": 0.013443459642092455,
+          "ipa_t": 0.062035128018416485,
+          "mean_predicted_t": 0.013611077331006527,
+          "observed_km_t": 0.014544264927552897,
+          "e_o_ratio": 0.9358381032943726,
+          "ci95": {
+            "c_index": [
+              0.8268329605920551,
+              0.9131107241629872
+            ],
+            "auc_t": [
+              0.8641257840279795,
+              0.9514900423951093
+            ],
+            "brier_t": [
+              0.009683673103114602,
+              0.017770091134916042
+            ],
+            "ipa_t": [
+              -0.018424113773836792,
+              0.1401361148369282
+            ],
+            "e_o_ratio": [
+              0.7048271319832073,
+              1.355969379158715
+            ]
+          }
+        }
+      },
+      "test_calibration_5_groups": [
+        {
+          "group": 1,
+          "n": 618,
+          "events_by_t": 0,
+          "predicted": 0.0008177465991294886,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 2,
+          "n": 618,
+          "events_by_t": 0,
+          "predicted": 0.0016544890442326617,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 3,
+          "n": 618,
+          "events_by_t": 2,
+          "predicted": 0.0033013430999706476,
+          "observed": 0.003631570275168916,
+          "observed_low": 0.0,
+          "observed_high": 0.00866132750393166
+        },
+        {
+          "group": 4,
+          "n": 618,
+          "events_by_t": 5,
+          "predicted": 0.007802732939859038,
+          "observed": 0.010550171596971247,
+          "observed_low": 0.0011212546695040706,
+          "observed_high": 0.019979088524438422
+        },
+        {
+          "group": 5,
+          "n": 618,
+          "events_by_t": 27,
+          "predicted": 0.05447907885687251,
+          "observed": 0.06306849865889352,
+          "observed_low": 0.039554339577954734,
+          "observed_high": 0.08658265773983231
+        }
+      ],
+      "oof_calibration_10_groups": [
+        {
+          "group": 1,
+          "n": 1236,
+          "events_by_t": 0,
+          "predicted": 0.0006366037917368621,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 2,
+          "n": 1236,
+          "events_by_t": 1,
+          "predicted": 0.0010285365446485748,
+          "observed": 0.0012970168612191912,
+          "observed_low": 0.0,
+          "observed_high": 0.00383752076661035
+        },
+        {
+          "group": 3,
+          "n": 1236,
+          "events_by_t": 3,
+          "predicted": 0.0014422091272656586,
+          "observed": 0.003217842664836823,
+          "observed_low": 0.0,
+          "observed_high": 0.006874126334324816
+        },
+        {
+          "group": 4,
+          "n": 1236,
+          "events_by_t": 2,
+          "predicted": 0.001981413190804639,
+          "observed": 0.002031425156227673,
+          "observed_low": 0.0,
+          "observed_high": 0.0048446465995566354
+        },
+        {
+          "group": 5,
+          "n": 1236,
+          "events_by_t": 2,
+          "predicted": 0.0027345794111393804,
+          "observed": 0.002468365119000171,
+          "observed_low": 0.0,
+          "observed_high": 0.005904366300930145
+        },
+        {
+          "group": 6,
+          "n": 1236,
+          "events_by_t": 0,
+          "predicted": 0.003792391915151602,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 7,
+          "n": 1236,
+          "events_by_t": 4,
+          "predicted": 0.005673606901107096,
+          "observed": 0.004521632282269428,
+          "observed_low": 6.873887541182164e-06,
+          "observed_high": 0.009036390676997673
+        },
+        {
+          "group": 8,
+          "n": 1236,
+          "events_by_t": 8,
+          "predicted": 0.009234568061952067,
+          "observed": 0.00921944767543581,
+          "observed_low": 0.002790837145805994,
+          "observed_high": 0.015648058205065627
+        },
+        {
+          "group": 9,
+          "n": 1236,
+          "events_by_t": 11,
+          "predicted": 0.018690597181567098,
+          "observed": 0.013021070236548415,
+          "observed_low": 0.0052838653679930635,
+          "observed_high": 0.020758275105103766
+        },
+        {
+          "group": 10,
+          "n": 1236,
+          "events_by_t": 96,
+          "predicted": 0.10367702241854375,
+          "observed": 0.1099022188808566,
+          "observed_low": 0.08859498835201049,
+          "observed_high": 0.13120944940970272
+        }
+      ],
+      "test_subgroups": [
+        {
+          "group": "Nữ",
+          "n": 1379,
+          "events_by_t": 8,
+          "mean_predicted_t": 0.008479142561554909,
+          "observed_km_t": 0.007949477085741341,
+          "c_index": 0.8988430017676362
+        },
+        {
+          "group": "Nam",
+          "n": 1711,
+          "events_by_t": 26,
+          "mean_predicted_t": 0.017747219651937485,
+          "observed_km_t": 0.019900737380592504,
+          "c_index": 0.8495230170862439
+        },
+        {
+          "group": "Tuổi < 40",
+          "n": 1126,
+          "events_by_t": 9,
+          "mean_predicted_t": 0.006969483103603125,
+          "observed_km_t": 0.009721635261453865,
+          "c_index": 0.8817149201468956
+        },
+        {
+          "group": "Tuổi 40–59",
+          "n": 1824,
+          "events_by_t": 20,
+          "mean_predicted_t": 0.016530567780137062,
+          "observed_km_t": 0.01474359935132541,
+          "c_index": 0.9058953341740227
+        },
+        {
+          "group": "Tuổi ≥ 60",
+          "n": 140,
+          "events_by_t": 5,
+          "mean_predicted_t": 0.028991706669330597,
+          "observed_km_t": 0.055011562279732695,
+          "c_index": 0.6806506849315068
+        }
+      ],
+      "importance_test": [
+        {
+          "feature": "hba1c_pct",
+          "label": "HbA1c",
+          "mean_abs_contribution": 0.6913127899169922
+        },
+        {
+          "feature": "fpg_mgdl",
+          "label": "Đường huyết lúc đói",
+          "mean_abs_contribution": 0.6157101988792419
+        },
+        {
+          "feature": "bmi",
+          "label": "BMI",
+          "mean_abs_contribution": 0.39483460783958435
+        },
+        {
+          "feature": "age",
+          "label": "Tuổi",
+          "mean_abs_contribution": 0.17025722563266754
+        },
+        {
+          "feature": "male",
+          "label": "Giới nam",
+          "mean_abs_contribution": 0.12092453241348267
+        }
+      ],
+      "cox": {
+        "hazard_ratios": [
+          {
+            "feature": "age",
+            "label": "Tuổi",
+            "transform": "identity",
+            "hr": 1.018499787900701,
+            "hr_low": 1.0038151909887925,
+            "hr_high": 1.0333992026280807,
+            "p": 0.013365714080837258
+          },
+          {
+            "feature": "male",
+            "label": "Giới nam",
+            "transform": "identity",
+            "hr": 1.3475546481469223,
+            "hr_low": 1.0185521274386482,
+            "hr_high": 1.7828282724310103,
+            "p": 0.036736700452940994
+          },
+          {
+            "feature": "bmi",
+            "label": "BMI",
+            "transform": "identity",
+            "hr": 1.1414283581306572,
+            "hr_low": 1.1068456165083838,
+            "hr_high": 1.1770916172165002,
+            "p": 3.5486111637623016e-17
+          },
+          {
+            "feature": "fpg_mgdl",
+            "label": "Đường huyết lúc đói",
+            "transform": "identity",
+            "hr": 1.1074009855931743,
+            "hr_low": 1.084160682986292,
+            "hr_high": 1.1311394723472366,
+            "p": 4.213111858479589e-21
+          },
+          {
+            "feature": "hba1c_pct",
+            "label": "HbA1c",
+            "transform": "identity",
+            "hr": 20.82411797721446,
+            "hr_low": 13.925004615055872,
+            "hr_high": 31.14138210482787,
+            "p": 1.776942244259641e-49
+          }
+        ],
+        "ph_test_p": {
+          "age": 0.8890719695758641,
+          "male": 0.005436481270923727,
+          "bmi": 0.7534214338248442,
+          "fpg_mgdl": 0.7945572763067901,
+          "hba1c_pct": 3.059383305485981e-05
+        }
+      },
+      "logistic_5y_comparison": {
+        "train_known": 6760,
+        "train_excluded_censored": 5600,
+        "test_known": 1736,
+        "test_cases": 34,
+        "logistic": {
+          "auroc": 0.9096910209442178,
+          "auprc": 0.2163397894717337
+        },
+        "selected_survival_same_subset": {
+          "auroc": 0.9072371604340913,
+          "auprc": 0.19337398756846028
+        },
+        "prevalence_known_subset": 0.019585253456221197,
+        "note": "Tập con \"biết trạng thái\" loại người theo dõi < 5 năm chưa mắc; chỉ để minh họa, không dùng triển khai."
+      }
+    },
+    "full": {
+      "features": [
+        "age",
+        "male",
+        "bmi",
+        "fpg_mgdl",
+        "hba1c_pct",
+        "waist_cm",
+        "sbp",
+        "dbp",
+        "tg_mgdl",
+        "hdl_mgdl",
+        "tc_mgdl",
+        "alt",
+        "ast",
+        "ggt",
+        "fatty_liver",
+        "ethanol_g_wk",
+        "smoking_current",
+        "smoking_past",
+        "exercise"
+      ],
+      "selected_family": "cox",
+      "cv": {
+        "cox": {
+          "selected_penalizer": 0.0,
+          "trials": [
+            {
+              "penalizer": 0.0,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.902655502650644,
+              "auc_t": 0.9111841125619775,
+              "brier_t": 0.01146520966850096,
+              "ipa_t": 0.16756402039200025,
+              "mean_predicted_t": 0.014683707181809185,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0512138804295494
+            },
+            {
+              "penalizer": 0.01,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.904448871181939,
+              "auc_t": 0.9138756177758974,
+              "brier_t": 0.0118599248456187,
+              "ipa_t": 0.1389055723888325,
+              "mean_predicted_t": 0.014593965445564449,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0447892250188788
+            },
+            {
+              "penalizer": 0.05,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8953006402573986,
+              "auc_t": 0.9059369182191334,
+              "brier_t": 0.012702385751678423,
+              "ipa_t": 0.07773837266949568,
+              "mean_predicted_t": 0.014318190330341497,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0250463477325105
+            },
+            {
+              "penalizer": 0.1,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8864066768157721,
+              "auc_t": 0.8974203376888098,
+              "brier_t": 0.013073605703214315,
+              "ipa_t": 0.05078580460126447,
+              "mean_predicted_t": 0.014189806958626289,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.015855318471823
+            }
+          ]
+        },
+        "xgb": {
+          "selected_params": {
+            "eta": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "seed": 42,
+            "max_depth": 2,
+            "min_child_weight": 10,
+            "reg_lambda": 10.0
+          },
+          "selected_rounds": 139,
+          "trials": [
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 10,
+                "reg_lambda": 1.0
+              },
+              "rounds": 124,
+              "rounds_sd": 28.323841547360768,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9019450652673857,
+              "auc_t": 0.9102147841726439,
+              "brier_t": 0.011368812967115758,
+              "ipa_t": 0.17456294015611318,
+              "mean_predicted_t": 0.014537269923486371,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.040730364471693
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 10,
+                "reg_lambda": 10.0
+              },
+              "rounds": 139,
+              "rounds_sd": 14.333178293735134,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9013890238503979,
+              "auc_t": 0.9114590280355614,
+              "brier_t": 0.0113681803427044,
+              "ipa_t": 0.17460887209602693,
+              "mean_predicted_t": 0.014574395226236301,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.043388183310128
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 30,
+                "reg_lambda": 1.0
+              },
+              "rounds": 125,
+              "rounds_sd": 34.26368339802363,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.8996218378518447,
+              "auc_t": 0.9115985332856374,
+              "brier_t": 0.011950477918920914,
+              "ipa_t": 0.13233093150041164,
+              "mean_predicted_t": 0.014476387207562098,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0363717406401627
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 2,
+                "min_child_weight": 30,
+                "reg_lambda": 10.0
+              },
+              "rounds": 167,
+              "rounds_sd": 103.92959155120356,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9002610155583628,
+              "auc_t": 0.9125976055003294,
+              "brier_t": 0.011926898224279715,
+              "ipa_t": 0.13404294434405217,
+              "mean_predicted_t": 0.014475517331782282,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0363094658016176
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 10,
+                "reg_lambda": 1.0
+              },
+              "rounds": 87,
+              "rounds_sd": 21.7476435505091,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9023391528736004,
+              "auc_t": 0.9131864722493387,
+              "brier_t": 0.011451441354872827,
+              "ipa_t": 0.16856367412481188,
+              "mean_predicted_t": 0.014581131583085724,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.043870442438287
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 10,
+                "reg_lambda": 10.0
+              },
+              "rounds": 123,
+              "rounds_sd": 21.25464655081331,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.903289281896803,
+              "auc_t": 0.9139933501022041,
+              "brier_t": 0.011438434862823048,
+              "ipa_t": 0.16950801550746153,
+              "mean_predicted_t": 0.01465471069596732,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0491380076255474
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 30,
+                "reg_lambda": 1.0
+              },
+              "rounds": 90,
+              "rounds_sd": 46.507633781993256,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9010899491465034,
+              "auc_t": 0.9132205237927853,
+              "brier_t": 0.011970156224441636,
+              "ipa_t": 0.1309021805218602,
+              "mean_predicted_t": 0.014411591393662116,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.031732976183611
+            },
+            {
+              "params": {
+                "eta": 0.05,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "seed": 42,
+                "max_depth": 3,
+                "min_child_weight": 30,
+                "reg_lambda": 10.0
+              },
+              "rounds": 221,
+              "rounds_sd": 103.54709073653397,
+              "n": 12360,
+              "events": 298,
+              "events_by_t": 127,
+              "c_index": 0.9031521610036818,
+              "auc_t": 0.9162467050704689,
+              "brier_t": 0.011984848937159781,
+              "ipa_t": 0.12983541043581204,
+              "mean_predicted_t": 0.014429095237964951,
+              "observed_km_t": 0.01396833456556823,
+              "e_o_ratio": 1.0329860850793544
+            }
+          ]
+        }
+      },
+      "test": {
+        "cox": {
+          "n": 3090,
+          "events": 75,
+          "events_by_t": 34,
+          "c_index": 0.8823836299344966,
+          "auc_t": 0.9175555330030892,
+          "brier_t": 0.0125914915016037,
+          "ipa_t": 0.12147787632137796,
+          "mean_predicted_t": 0.013335743127438448,
+          "observed_km_t": 0.014544264927552897,
+          "e_o_ratio": 0.9169073304058836,
+          "ci95": {
+            "c_index": [
+              0.8316474373165309,
+              0.9244036131021632
+            ],
+            "auc_t": [
+              0.8607932625787135,
+              0.9597727294749344
+            ],
+            "brier_t": [
+              0.009005129195099906,
+              0.016805199435762353
+            ],
+            "ipa_t": [
+              0.04567395185392261,
+              0.18554200123445827
+            ],
+            "e_o_ratio": [
+              0.6851605250043098,
+              1.3181127993960202
+            ]
+          }
+        },
+        "xgb": {
+          "n": 3090,
+          "events": 75,
+          "events_by_t": 34,
+          "c_index": 0.8821848836920427,
+          "auc_t": 0.9096379210937414,
+          "brier_t": 0.01340276961075622,
+          "ipa_t": 0.06487411597607862,
+          "mean_predicted_t": 0.013292340561747551,
+          "observed_km_t": 0.014544264927552897,
+          "e_o_ratio": 0.9139231443405151,
+          "ci95": {
+            "c_index": [
+              0.8325721128127624,
+              0.920830789378501
+            ],
+            "auc_t": [
+              0.844959675978165,
+              0.955089671994416
+            ],
+            "brier_t": [
+              0.009641582255809472,
+              0.01766737416357156
+            ],
+            "ipa_t": [
+              -0.03127779528080886,
+              0.13834121838441166
+            ],
+            "e_o_ratio": [
+              0.6858950917198655,
+              1.3318874075449607
+            ]
+          }
+        }
+      },
+      "test_calibration_5_groups": [
+        {
+          "group": 1,
+          "n": 618,
+          "events_by_t": 0,
+          "predicted": 0.00041598078889529776,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 2,
+          "n": 618,
+          "events_by_t": 1,
+          "predicted": 0.0012450162590838104,
+          "observed": 0.001697792869269965,
+          "observed_low": 0.0,
+          "observed_high": 0.005022640842402943
+        },
+        {
+          "group": 3,
+          "n": 618,
+          "events_by_t": 1,
+          "predicted": 0.0029579681126917106,
+          "observed": 0.0019193857965451588,
+          "observed_low": 0.0,
+          "observed_high": 0.005677769862690813
+        },
+        {
+          "group": 4,
+          "n": 618,
+          "events_by_t": 4,
+          "predicted": 0.008090005348085572,
+          "observed": 0.008856483507258761,
+          "observed_low": 0.0,
+          "observed_high": 0.017770913863141165
+        },
+        {
+          "group": 5,
+          "n": 618,
+          "events_by_t": 28,
+          "predicted": 0.05396974512843584,
+          "observed": 0.06390789737731695,
+          "observed_low": 0.04054278068015915,
+          "observed_high": 0.08727301407447474
+        }
+      ],
+      "oof_calibration_10_groups": [
+        {
+          "group": 1,
+          "n": 1236,
+          "events_by_t": 0,
+          "predicted": 0.00023026703669006031,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 2,
+          "n": 1236,
+          "events_by_t": 3,
+          "predicted": 0.0005655099748642117,
+          "observed": 0.003182305053240242,
+          "observed_low": 0.0,
+          "observed_high": 0.0068097352817202755
+        },
+        {
+          "group": 3,
+          "n": 1236,
+          "events_by_t": 1,
+          "predicted": 0.0009466050408122522,
+          "observed": 0.0012468827930174342,
+          "observed_low": 0.0,
+          "observed_high": 0.0036892489697251574
+        },
+        {
+          "group": 4,
+          "n": 1236,
+          "events_by_t": 2,
+          "predicted": 0.0014702630858746692,
+          "observed": 0.002122554448135805,
+          "observed_low": 0.0,
+          "observed_high": 0.005063849701468193
+        },
+        {
+          "group": 5,
+          "n": 1236,
+          "events_by_t": 2,
+          "predicted": 0.0022428900745787806,
+          "observed": 0.002054581082009066,
+          "observed_low": 0.0,
+          "observed_high": 0.004899254336168724
+        },
+        {
+          "group": 6,
+          "n": 1236,
+          "events_by_t": 0,
+          "predicted": 0.00349666311896059,
+          "observed": 0.0,
+          "observed_low": 0.0,
+          "observed_high": 0.0
+        },
+        {
+          "group": 7,
+          "n": 1236,
+          "events_by_t": 3,
+          "predicted": 0.005671515557273364,
+          "observed": 0.003534608887258206,
+          "observed_low": 0.0,
+          "observed_high": 0.007613807600112772
+        },
+        {
+          "group": 8,
+          "n": 1236,
+          "events_by_t": 6,
+          "predicted": 0.010045767561936451,
+          "observed": 0.00787275984064395,
+          "observed_low": 0.0015068880138661544,
+          "observed_high": 0.014238631667421746
+        },
+        {
+          "group": 9,
+          "n": 1236,
+          "events_by_t": 16,
+          "predicted": 0.020748401137375746,
+          "observed": 0.01723876559825266,
+          "observed_low": 0.0087916668272003,
+          "observed_high": 0.02568586436930502
+        },
+        {
+          "group": 10,
+          "n": 1236,
+          "events_by_t": 94,
+          "predicted": 0.1014191892297257,
+          "observed": 0.10930992770408199,
+          "observed_low": 0.08788151234045506,
+          "observed_high": 0.13073834306770893
+        }
+      ],
+      "test_subgroups": [
+        {
+          "group": "Nữ",
+          "n": 1379,
+          "events_by_t": 8,
+          "mean_predicted_t": 0.008770488525100624,
+          "observed_km_t": 0.007949477085741341,
+          "c_index": 0.9198939418287
+        },
+        {
+          "group": "Nam",
+          "n": 1711,
+          "events_by_t": 26,
+          "mean_predicted_t": 0.017015162237095875,
+          "observed_km_t": 0.019900737380592504,
+          "c_index": 0.8538477911724298
+        },
+        {
+          "group": "Tuổi < 40",
+          "n": 1126,
+          "events_by_t": 9,
+          "mean_predicted_t": 0.007236910105034078,
+          "observed_km_t": 0.009721635261453865,
+          "c_index": 0.8686480485096933
+        },
+        {
+          "group": "Tuổi 40–59",
+          "n": 1824,
+          "events_by_t": 20,
+          "mean_predicted_t": 0.015785229358995373,
+          "observed_km_t": 0.01474359935132541,
+          "c_index": 0.9182129346063772
+        },
+        {
+          "group": "Tuổi ≥ 60",
+          "n": 140,
+          "events_by_t": 5,
+          "mean_predicted_t": 0.030474479533634784,
+          "observed_km_t": 0.055011562279732695,
+          "c_index": 0.7054794520547946
+        }
+      ],
+      "importance_test": [
+        {
+          "feature": "hba1c_pct",
+          "label": "HbA1c",
+          "mean_abs_contribution": 0.7492223099224892
+        },
+        {
+          "feature": "fpg_mgdl",
+          "label": "Đường huyết lúc đói",
+          "mean_abs_contribution": 0.555060048746263
+        },
+        {
+          "feature": "male",
+          "label": "Giới nam",
+          "mean_abs_contribution": 0.29485418895194165
+        },
+        {
+          "feature": "waist_cm",
+          "label": "Vòng eo",
+          "mean_abs_contribution": 0.21850235165328422
+        },
+        {
+          "feature": "fatty_liver",
+          "label": "Gan nhiễm mỡ (siêu âm)",
+          "mean_abs_contribution": 0.21438317766425904
+        },
+        {
+          "feature": "smoking_current",
+          "label": "Đang hút thuốc",
+          "mean_abs_contribution": 0.18665427704667598
+        },
+        {
+          "feature": "age",
+          "label": "Tuổi",
+          "mean_abs_contribution": 0.16821228808594893
+        },
+        {
+          "feature": "sbp",
+          "label": "Huyết áp tâm thu",
+          "mean_abs_contribution": 0.14358584383585038
+        },
+        {
+          "feature": "dbp",
+          "label": "Huyết áp tâm trương",
+          "mean_abs_contribution": 0.11863213245089309
+        },
+        {
+          "feature": "ggt",
+          "label": "GGT",
+          "mean_abs_contribution": 0.10652631219475185
+        },
+        {
+          "feature": "alt",
+          "label": "ALT",
+          "mean_abs_contribution": 0.09505629851800487
+        },
+        {
+          "feature": "tc_mgdl",
+          "label": "Cholesterol toàn phần",
+          "mean_abs_contribution": 0.07182420971638462
+        },
+        {
+          "feature": "hdl_mgdl",
+          "label": "HDL-cholesterol",
+          "mean_abs_contribution": 0.06886504676469103
+        },
+        {
+          "feature": "ethanol_g_wk",
+          "label": "Lượng rượu",
+          "mean_abs_contribution": 0.0634488920490021
+        },
+        {
+          "feature": "tg_mgdl",
+          "label": "Triglycerid",
+          "mean_abs_contribution": 0.05716557240100066
+        },
+        {
+          "feature": "exercise",
+          "label": "Tập thể dục đều",
+          "mean_abs_contribution": 0.0527203634665896
+        },
+        {
+          "feature": "ast",
+          "label": "AST",
+          "mean_abs_contribution": 0.04512696245401293
+        },
+        {
+          "feature": "bmi",
+          "label": "BMI",
+          "mean_abs_contribution": 0.03454646266064733
+        },
+        {
+          "feature": "smoking_past",
+          "label": "Đã từng hút thuốc",
+          "mean_abs_contribution": 0.006763550446210196
+        }
+      ],
+      "cox": {
+        "hazard_ratios": [
+          {
+            "feature": "age",
+            "label": "Tuổi",
+            "transform": "identity",
+            "hr": 1.0231323530721381,
+            "hr_low": 1.0070544327140103,
+            "hr_high": 1.0394669621599364,
+            "p": 0.004657347083199081
+          },
+          {
+            "feature": "male",
+            "label": "Giới nam",
+            "transform": "identity",
+            "hr": 0.5514793150808892,
+            "hr_low": 0.36718897209612034,
+            "hr_high": 0.8282640767394115,
+            "p": 0.004131417818759832
+          },
+          {
+            "feature": "bmi",
+            "label": "BMI",
+            "transform": "identity",
+            "hr": 1.0143274223820085,
+            "hr_low": 0.9452848377788248,
+            "hr_high": 1.088412802868694,
+            "p": 0.6924603256725846
+          },
+          {
+            "feature": "fpg_mgdl",
+            "label": "Đường huyết lúc đói",
+            "transform": "identity",
+            "hr": 1.0986712607068236,
+            "hr_low": 1.0751453388682084,
+            "hr_high": 1.1227119678292028,
+            "p": 1.5862721403185384e-17
+          },
+          {
+            "feature": "hba1c_pct",
+            "label": "HbA1c",
+            "transform": "identity",
+            "hr": 18.268698930054956,
+            "hr_low": 12.023134510456025,
+            "hr_high": 27.758598251291833,
+            "p": 3.465771256352351e-42
+          },
+          {
+            "feature": "waist_cm",
+            "label": "Vòng eo",
+            "transform": "identity",
+            "hr": 1.029836989376364,
+            "hr_low": 1.0029390732732337,
+            "hr_high": 1.0574562831882415,
+            "p": 0.029458007179894146
+          },
+          {
+            "feature": "sbp",
+            "label": "Huyết áp tâm thu",
+            "transform": "identity",
+            "hr": 0.9876090528523345,
+            "hr_low": 0.9688986937492212,
+            "hr_high": 1.0066807268586733,
+            "p": 0.20137123776040555
+          },
+          {
+            "feature": "dbp",
+            "label": "Huyết áp tâm trương",
+            "transform": "identity",
+            "hr": 1.0146604438871418,
+            "hr_low": 0.9854674719607447,
+            "hr_high": 1.0447182131144583,
+            "p": 0.3285078158205787
+          },
+          {
+            "feature": "tg_mgdl",
+            "label": "Triglycerid",
+            "transform": "log",
+            "hr": 1.1232316309481862,
+            "hr_low": 0.850256308730852,
+            "hr_high": 1.4838458519005198,
+            "p": 0.4133291408340969
+          },
+          {
+            "feature": "hdl_mgdl",
+            "label": "HDL-cholesterol",
+            "transform": "identity",
+            "hr": 0.9945310599773821,
+            "hr_low": 0.9816468986442098,
+            "hr_high": 1.007584326529028,
+            "p": 0.4097799226698242
+          },
+          {
+            "feature": "tc_mgdl",
+            "label": "Cholesterol toàn phần",
+            "transform": "identity",
+            "hr": 0.997313116937482,
+            "hr_low": 0.993320157674167,
+            "hr_high": 1.0013221271422337,
+            "p": 0.18869207441831065
+          },
+          {
+            "feature": "alt",
+            "label": "ALT",
+            "transform": "log",
+            "hr": 1.2988441675484845,
+            "hr_low": 0.867789850854494,
+            "hr_high": 1.9440146366237943,
+            "p": 0.20380659644936644
+          },
+          {
+            "feature": "ast",
+            "label": "AST",
+            "transform": "log",
+            "hr": 0.835130998676614,
+            "hr_low": 0.4881782946447422,
+            "hr_high": 1.4286661094962108,
+            "p": 0.5107358522994971
+          },
+          {
+            "feature": "ggt",
+            "label": "GGT",
+            "transform": "log",
+            "hr": 1.285397312080772,
+            "hr_low": 0.9814385454197031,
+            "hr_high": 1.6834943538903966,
+            "p": 0.06817340044918546
+          },
+          {
+            "feature": "fatty_liver",
+            "label": "Gan nhiễm mỡ (siêu âm)",
+            "transform": "identity",
+            "hr": 2.0998285772933385,
+            "hr_low": 1.5565806808551221,
+            "hr_high": 2.832670421937581,
+            "p": 1.1918017411378013e-06
+          },
+          {
+            "feature": "ethanol_g_wk",
+            "label": "Lượng rượu",
+            "transform": "log1p",
+            "hr": 1.0338485297715214,
+            "hr_low": 0.9672997908794454,
+            "hr_high": 1.1049757196152916,
+            "p": 0.3267936190781319
+          },
+          {
+            "feature": "smoking_current",
+            "label": "Đang hút thuốc",
+            "transform": "identity",
+            "hr": 1.7061735053476195,
+            "hr_low": 1.2483899781195065,
+            "hr_high": 2.3318258568009065,
+            "p": 0.0008026959725773276
+          },
+          {
+            "feature": "smoking_past",
+            "label": "Đã từng hút thuốc",
+            "transform": "identity",
+            "hr": 0.9784021665905216,
+            "hr_low": 0.6848675039334987,
+            "hr_high": 1.397745978734565,
+            "p": 0.9045023664098999
+          },
+          {
+            "feature": "exercise",
+            "label": "Tập thể dục đều",
+            "transform": "identity",
+            "hr": 1.197025455685182,
+            "hr_low": 0.8579519779346322,
+            "hr_high": 1.67010506229929,
+            "p": 0.2898970088910927
+          }
+        ],
+        "ph_test_p": {
+          "age": 0.8323751451186954,
+          "male": 0.00013927148596736813,
+          "bmi": 0.8233651778051557,
+          "fpg_mgdl": 0.7719284599143779,
+          "hba1c_pct": 2.7295220856554767e-06,
+          "waist_cm": 0.8016119697674998,
+          "sbp": 0.985616178665455,
+          "dbp": 0.5212363428625062,
+          "tg_mgdl": 0.3427765572682744,
+          "hdl_mgdl": 0.4599699768920874,
+          "tc_mgdl": 0.5064039335074374,
+          "alt": 0.7426095137029638,
+          "ast": 0.39938965525694303,
+          "ggt": 0.22916082507671404,
+          "fatty_liver": 0.36852011335532997,
+          "ethanol_g_wk": 0.21854370542837614,
+          "smoking_current": 0.0165104355066578,
+          "smoking_past": 0.00732109281523313,
+          "exercise": 0.06534373547316227
+        }
+      },
+      "logistic_5y_comparison": {
+        "train_known": 6760,
+        "train_excluded_censored": 5600,
+        "test_known": 1736,
+        "test_cases": 34,
+        "logistic": {
+          "auroc": 0.9117474251745351,
+          "auprc": 0.24793812547695696
+        },
+        "selected_survival_same_subset": {
+          "auroc": 0.911591898804175,
+          "auprc": 0.28628307752331955
+        },
+        "prevalence_known_subset": 0.019585253456221197,
+        "note": "Tập con \"biết trạng thái\" loại người theo dõi < 5 năm chưa mắc; chỉ để minh họa, không dùng triển khai."
+      }
+    }
+  }
+}

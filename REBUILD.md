@@ -207,12 +207,15 @@ Mỗi bước có tiêu chí "xong" kiểm chứng được.
   xu hướng/TIR, phát hiện dữ liệu mâu thuẫn.
 - **Xong khi**: unit test đầy đủ cho từng hàm, kể cả đơn vị sai/thiếu.
 
-### Bước 2 — ML Risk Prediction (offline, song song Bước 1–3)
+### Bước 2 — ML Risk Prediction (offline, song song Bước 1–3) — ✅ xong 17/11/2026
 
-- `ml/risk/`: notebook EDA + script train tái lập được trên NAGALA; baseline LR → XGBoost/LightGBM.
-- Báo cáo: AUROC, AUPRC, **calibration (Brier, reliability curve)**, kết quả theo nhóm tuổi/giới, SHAP.
-- Xuất artifact + model card; `backend/clinical/predictive/risk.py` cài `PredictiveTool`.
-- **Xong khi**: API trả `Prediction` kèm giải thích; test cho validate (thiếu feature, sai đơn vị, ngoài miền).
+- Chốt hướng **survival** (dữ liệu có kiểm duyệt): Cox PH vs XGBoost `survival:cox`, nguy cơ 5 năm bằng hazard nền
+  Breslow; LR mốc 5 năm chỉ để so sánh. Chi tiết, kết quả và giới hạn: [ml/risk/README.md](ml/risk/README.md).
+- `ml/common/` (chia tập theo người, chỉ số IPCW: C-index, AUC(t), Brier(t), IPA, calibration, bootstrap CI; model card),
+  `ml/risk/` (NAGALA → `artifacts/t2d_risk_5y/1.0.0/`), `requirements-ml.txt`.
+- `backend/clinical/predictive/{base,risk,trees}.py`: `Prediction`, `PredictiveTool`, `T2DRiskTool` (suy luận Python
+  thuần, không cần thư viện ML); `ClinicalState.predictions: list[Prediction]`.
+- Còn để sau: notebook EDA minh hoạ (kết quả chính đã tái lập bằng script); external validation.
 
 ### Bước 3 — Safety Gate / Triage Engine
 

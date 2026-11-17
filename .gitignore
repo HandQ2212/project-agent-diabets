@@ -19,6 +19,8 @@ data/raw/*
 !data/raw/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
+# Mô hình đã chọn để demo (backend nạp lúc chạy)
+!artifacts/t2d_risk_5y/
 
 # Notebook cũ chỉ lưu trên máy (giống develop)
 notebooks/archive/

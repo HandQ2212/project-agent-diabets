@@ -3,7 +3,8 @@
 .env.*
 !.env.example
 data/
-artifacts/
+artifacts/*
+!artifacts/t2d_risk_5y/
 frontend/
 __pycache__/
 .pytest_cache/

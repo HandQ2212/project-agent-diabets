@@ -65,3 +65,8 @@ def estimated_average_glucose_mgdl(hba1c_percent: float) -> float:
 
 def hba1c_plausible(percent: float) -> bool:
     return 3.0 <= percent <= 20.0
+
+
+# Mỡ máu: hệ số mg/dL ↔ mmol/L theo khối lượng mol (triglycerid ~885,7 g/mol; cholesterol 386,65 g/mol).
+MGDL_PER_MMOLL_TG = 88.57
+MGDL_PER_MMOLL_CHOL = 38.67   # cholesterol toàn phần, HDL, LDL
