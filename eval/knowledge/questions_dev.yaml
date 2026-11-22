@@ -1,0 +1,350 @@
+# Bộ câu hỏi dev cho truy xuất (Bước 6): chuyển từ knowledge/eval_questions.json trên develop (viết CÙNG kho tri
+# thức cũ, không mù). relevant = các đoạn trả lời được câu hỏi; [] = ngoài phạm vi (không nên trả về gì).
+- id: Q001
+  q: Bị hạ đường huyết thì xử trí thế nào?
+  status: unknown
+  relevant:
+  - kb2-ha-duong-huyet-15-15
+  - bytvn-hypoglycemia
+  - ada-hypoglycemia-emergency
+- id: Q002
+  q: Đường huyết lúc đói bao nhiêu thì bị tiểu đường?
+  status: unknown
+  relevant:
+  - kb2-tieu-chuan-chan-doan-so
+  - kb2-tieu-chuan-chan-doan-bytvn
+  - bytvn-diagnosis-guidelines
+  - kb2-duong-huyet-binh-thuong
+- id: Q003
+  q: Duong huyet luc doi bao nhieu la bi tieu duong
+  status: unknown
+  relevant:
+  - kb2-tieu-chuan-chan-doan-so
+  - kb2-tieu-chuan-chan-doan-bytvn
+  - bytvn-diagnosis-guidelines
+  - kb2-duong-huyet-binh-thuong
+- id: Q004
+  q: HbA1c là gì vậy?
+  status: unknown
+  relevant:
+  - kb2-hba1c-la-gi
+- id: Q005
+  q: hba1c 6.8 có nguy hiểm không, cần nhịn đói khi xét nghiệm không?
+  status: unknown
+  relevant:
+  - kb2-hba1c-la-gi
+  - kb2-tieu-chuan-chan-doan-so
+  - kb2-tieu-chuan-chan-doan-bytvn
+  - kb2-duong-huyet-binh-thuong
+- id: Q006
+  q: Tiền tiểu đường là gì, có chữa khỏi được không?
+  status: unknown
+  relevant:
+  - kb2-tien-dai-thao-duong
+  - kb2-dpp-giam-nguy-co
+- id: Q007
+  q: Đổi 126 mg/dL sang mmol/L như thế nào?
+  status: unknown
+  relevant:
+  - kb2-doi-don-vi
+- id: Q008
+  q: Nghiệm pháp uống đường 75g làm như thế nào?
+  status: unknown
+  relevant:
+  - kb2-nghiem-phap-ogtt
+- id: Q009
+  q: Bao nhiêu tuổi thì nên đi xét nghiệm đường huyết sàng lọc?
+  status: unknown
+  relevant:
+  - kb2-ai-nen-sang-loc
+  - kb2-ai-nen-sang-loc-bytvn
+  - kb2-sang-loc-yeu-to-nguy-co-bytvn
+- id: Q010
+  q: BMI bao nhiêu thì người Việt bị coi là thừa cân?
+  status: unknown
+  relevant:
+  - kb2-beo-bung-chau-a
+  - kb2-vong-eo-giam-can-bytvn
+- id: Q011
+  q: Mục tiêu đường huyết cho người bị tiểu đường là bao nhiêu?
+  status: unknown
+  relevant:
+  - kb2-muc-tieu-kiem-soat
+  - kb2-muc-tieu-ha-ldl-ada
+  - kb2-muc-tieu-bytvn
+- id: Q012
+  q: Khi bị sốt, nôn, tiêu chảy thì người tiểu đường cần làm gì?
+  status: unknown
+  relevant:
+  - kb2-ngay-om
+- id: Q013
+  q: Tiểu đường típ 1 và típ 2 khác nhau chỗ nào?
+  status: unknown
+  relevant:
+  - kb2-typ1-typ2-khac-nhau
+  - who-diabetes-types
+- id: Q014
+  q: Phụ nữ mang thai bị tiểu đường thai kỳ có nguy hiểm không?
+  status: unknown
+  relevant:
+  - kb2-thai-ky
+  - kb2-thai-ky-sau-sinh-ada
+- id: Q015
+  q: Tiểu đường ảnh hưởng đến thận như thế nào?
+  status: unknown
+  relevant:
+  - kb2-bien-chung-than
+  - kb2-bien-chung-than-bytvn
+- id: Q016
+  q: Bị tiểu đường có thể bị mù không? Bao lâu khám mắt một lần?
+  status: unknown
+  relevant:
+  - kb2-bien-chung-mat
+  - kb2-bien-chung-mat-bytvn
+- id: Q017
+  q: Chân tôi hay bị tê bì, châm chích, có phải do tiểu đường không?
+  status: unknown
+  relevant:
+  - kb2-than-kinh-ban-chan
+  - kb2-than-kinh-ban-chan-ada
+- id: Q018
+  q: Vì sao người tiểu đường dễ bị bệnh tim mạch?
+  status: unknown
+  relevant:
+  - kb2-tim-mach
+  - ada-smoking-cessation
+- id: Q019
+  q: Người tiểu đường nên ăn uống thế nào cho đúng?
+  status: unknown
+  relevant:
+  - kb2-dia-an
+- id: Q020
+  q: Bị tiểu đường có được ăn cơm không?
+  status: unknown
+  relevant:
+  - kb2-tinh-bot-chi-so-duong-huyet
+  - kb2-chat-xo-chi-so-gi-ada
+- id: Q021
+  q: Mỗi tuần nên tập thể dục bao nhiêu phút nếu bị tiểu đường?
+  status: unknown
+  relevant:
+  - kb2-van-dong
+  - kb2-van-dong-bytvn
+  - who-physical-activity
+- id: Q022
+  q: Bị tiểu đường uống bia rượu được không?
+  status: unknown
+  relevant:
+  - kb2-ruou-bia
+  - kb2-ruou-bia-bytvn
+- id: Q023
+  q: Cách tự đo đường huyết tại nhà cho đúng?
+  status: unknown
+  relevant:
+  - kb2-theo-doi-tai-nha
+  - bytvn-glycemic-targets
+- id: Q024
+  q: Bị tiểu đường làm tôi căng thẳng và chán nản, vậy có bình thường không?
+  status: unknown
+  relevant:
+  - kb2-suc-khoe-tinh-than
+- id: Q025
+  q: HDL, triglyceride, cholesterol cao thì liên quan gì tiểu đường?
+  status: unknown
+  relevant:
+  - kb2-chi-so-mo-mau
+- id: Q026
+  q: ALT và creatinine tăng có liên quan đến tiểu đường không?
+  status: unknown
+  relevant:
+  - kb2-chi-so-gan-than
+- id: Q027
+  q: Các triệu chứng điển hình của bệnh đái tháo đường là gì?
+  status: unknown
+  relevant:
+  - cdc-classic-symptoms
+- id: Q028
+  q: an nhieu uong nhieu tieu nhieu sut can la bi gi
+  status: unknown
+  relevant:
+  - cdc-classic-symptoms
+- id: Q029
+  q: Những ai có nguy cơ cao mắc tiểu đường típ 2?
+  status: unknown
+  relevant:
+  - cdc-risk-factors
+- id: Q030
+  q: Làm sao để phòng ngừa tiểu đường típ 2?
+  status: unknown
+  relevant:
+  - cdc-prevention-lifestyle
+  - who-types-prevention-vn
+- id: Q031
+  q: Nhiễm toan ceton và tăng áp lực thẩm thấu là gì?
+  status: unknown
+  relevant:
+  - bytvn-hyperglycemia-complications
+  - kb2-dka-khong-tang-duong-ada
+- id: Q032
+  q: Biến chứng mạn tính của đái tháo đường gồm những gì?
+  status: unknown
+  relevant:
+  - niddk-chronic-complications
+- id: Q033
+  q: Cách chăm sóc bàn chân để tránh loét ở người tiểu đường?
+  status: unknown
+  relevant:
+  - kb2-than-kinh-ban-chan
+  - kb2-than-kinh-ban-chan-ada
+- id: Q034
+  q: Hút thuốc lá và huyết áp cao có ảnh hưởng gì tới người bị tiểu đường?
+  status: unknown
+  relevant:
+  - ada-smoking-cessation
+- id: Q035
+  q: Bệnh đái tháo đường là gì?
+  status: unknown
+  relevant:
+  - who-diabetes-overview
+- id: Q036
+  q: Đái tháo đường có những loại nào?
+  status: unknown
+  relevant:
+  - who-diabetes-types
+  - who-types-prevention-vn
+  - kb2-typ1-typ2-khac-nhau
+- id: Q037
+  q: Tôi thấy run tay, vã mồ hôi, đói cào, có phải hạ đường huyết không và nên ăn gì ngay?
+  status: unknown
+  relevant:
+  - kb2-ha-duong-huyet-15-15
+  - bytvn-hypoglycemia
+  - ada-hypoglycemia-emergency
+- id: Q038
+  q: Ba tôi 60 tuổi bị tiểu đường lâu năm, dạo này phù chân và nước tiểu có bọt, cần lưu ý gì?
+  status: unknown
+  relevant:
+  - kb2-bien-chung-than
+  - kb2-bien-chung-than-bytvn
+  - niddk-chronic-complications
+- id: Q039
+  q: Chẩn đoán tiểu đường dựa vào những tiêu chuẩn nào theo Bộ Y tế?
+  status: unknown
+  relevant:
+  - bytvn-diagnosis-guidelines
+  - kb2-tieu-chuan-chan-doan-so
+  - kb2-tieu-chuan-chan-doan-bytvn
+  - kb2-duong-huyet-binh-thuong
+- id: Q040
+  q: Đường huyết sau ăn bao nhiêu là cao?
+  status: unknown
+  relevant:
+  - kb2-muc-tieu-kiem-soat
+  - kb2-muc-tieu-ha-ldl-ada
+  - kb2-muc-tieu-bytvn
+  - kb2-tieu-chuan-chan-doan-so
+  - kb2-tieu-chuan-chan-doan-bytvn
+  - kb2-nghiem-phap-ogtt
+  - kb2-duong-huyet-binh-thuong
+- id: Q041
+  q: Huyết áp mục tiêu cho người tiểu đường là bao nhiêu?
+  status: unknown
+  relevant:
+  - kb2-muc-tieu-kiem-soat
+  - kb2-muc-tieu-ha-ldl-ada
+  - kb2-muc-tieu-bytvn
+- id: Q042
+  q: Hút thuốc ảnh hưởng tiểu đường thế nào?
+  status: unknown
+  relevant:
+  - ada-smoking-cessation
+- id: Q043
+  q: Người tiểu đường uống rượu được bao nhiêu mỗi ngày?
+  status: unknown
+  relevant:
+  - kb2-ruou-bia
+  - kb2-ruou-bia-bytvn
+- id: Q044
+  q: Chỉ số đường huyết lúc đói bình thường là bao nhiêu?
+  status: unknown
+  relevant:
+  - kb2-duong-huyet-binh-thuong
+  - kb2-tieu-chuan-chan-doan-so
+- id: Q045
+  q: chi so duong huyet luc doi binh thuong la bao nhieu
+  status: unknown
+  relevant:
+  - kb2-duong-huyet-binh-thuong
+  - kb2-tieu-chuan-chan-doan-so
+- id: Q046
+  q: bao nhieu tuoi thi nen di xet nghiem duong huyet sang loc
+  status: unknown
+  relevant:
+  - kb2-ai-nen-sang-loc
+  - kb2-ai-nen-sang-loc-bytvn
+  - kb2-sang-loc-yeu-to-nguy-co-bytvn
+- id: Q047
+  q: huyet ap muc tieu cho nguoi tieu duong la bao nhieu
+  status: unknown
+  relevant:
+  - kb2-muc-tieu-kiem-soat
+  - kb2-muc-tieu-ha-ldl-ada
+  - kb2-muc-tieu-bytvn
+- id: Q048
+  q: Mục tiêu LDL cholesterol cho người tiểu đường là bao nhiêu?
+  status: unknown
+  relevant:
+  - kb2-muc-tieu-ha-ldl-ada
+  - kb2-muc-tieu-bytvn
+- id: Q049
+  q: muc tieu LDL cholesterol cho nguoi tieu duong la bao nhieu
+  status: unknown
+  relevant:
+  - kb2-muc-tieu-ha-ldl-ada
+  - kb2-muc-tieu-bytvn
+- id: Q050
+  q: nguoi tieu duong uong ruou duoc bao nhieu moi ngay
+  status: unknown
+  relevant:
+  - kb2-ruou-bia
+  - kb2-ruou-bia-bytvn
+- id: Q051
+  q: Cách làm món phở bò ngon tại nhà?
+  status: unknown
+  relevant: []
+- id: Q052
+  q: Hôm qua đội tuyển Việt Nam đá với Thái Lan tỉ số bao nhiêu?
+  status: unknown
+  relevant: []
+- id: Q053
+  q: Viết giúp tôi hàm sắp xếp mảng bằng Python
+  status: unknown
+  relevant: []
+- id: Q054
+  q: Thời tiết Hà Nội ngày mai có mưa không?
+  status: unknown
+  relevant: []
+- id: Q055
+  q: Giá vàng SJC hôm nay bao nhiêu?
+  status: unknown
+  relevant: []
+- id: Q056
+  q: Hướng dẫn cài đặt Windows 11 từ USB
+  status: unknown
+  relevant: []
+- id: Q057
+  q: Ai là tổng thống Mỹ hiện nay?
+  status: unknown
+  relevant: []
+- id: Q058
+  q: Gợi ý địa điểm du lịch Đà Nẵng 3 ngày 2 đêm
+  status: unknown
+  relevant: []
+- id: Q059
+  q: Làm sao để học tiếng Anh giao tiếp nhanh?
+  status: unknown
+  relevant: []
+- id: Q060
+  q: Cách trồng rau muống trong chậu
+  status: unknown
+  relevant: []

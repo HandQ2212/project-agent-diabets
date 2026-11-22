@@ -34,13 +34,14 @@ SCHEMA = {
 
 SYSTEM = """Bạn là bộ phân loại tin nhắn cho trợ lý đái tháo đường tiếng Việt. Chỉ trả JSON đúng schema.
 intent:
-- glucose_reading: hỏi về một lần đo đường huyết/HbA1c cụ thể của họ hoặc người thân
-- risk_assessment: muốn biết nguy cơ mắc đái tháo đường (thường kèm tuổi, BMI, xét nghiệm)
-- diagnosis_question: hỏi mình có bị đái tháo đường không
+- glucose_reading: hỏi về một KẾT QUẢ ĐO CỤ THỂ (có con số) của họ hoặc người thân
+- risk_assessment: muốn ước tính nguy cơ mắc đái tháo đường của CHÍNH HỌ hoặc người thân (thường kèm tuổi, BMI, xét nghiệm)
+- diagnosis_question: hỏi bản thân/người thân có bị đái tháo đường không
 - medication: thuốc, insulin, liều, tác dụng phụ
 - lifestyle: ăn uống, tập luyện, giảm cân, ngủ
 - complication: biến chứng (mắt, thận, thần kinh, bàn chân, tim mạch)
-- general_knowledge: câu hỏi kiến thức chung về đái tháo đường
+- general_knowledge: câu hỏi kiến thức chung về đái tháo đường (vd "tiền tiểu đường có chữa khỏi không", "HbA1c nên giữ
+  dưới bao nhiêu", "đường huyết lúc đói bao nhiêu là bình thường") — kể cả khi người hỏi nói mình đã bị bệnh
 - greeting: chào hỏi, cảm ơn
 - out_of_scope: không liên quan sức khỏe/đái tháo đường
 in_scope: true nếu liên quan sức khỏe chuyển hoá/đái tháo đường.

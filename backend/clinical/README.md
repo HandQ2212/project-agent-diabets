@@ -1,4 +1,4 @@
-# DCIS — lớp lâm sàng (Bước 1–5)
+# DCIS — lớp lâm sàng (Bước 1–6)
 
 ```
 POST /api/chat/stream
@@ -9,6 +9,7 @@ POST /api/chat/stream
             orchestrate chính sách tất định: hỏi / gọi mô hình / trả lời       orchestrator.py
                         └ Clinical Interview: hỏi gì, thứ tự, khi nào thôi hỏi  interview.py
          → Composer      mẫu tất định cho câu có số; LLM + bộ kiểm số cho kiến thức   composer.py, guard.py
+                         kiến thức: RAG (BM25 + vector, pgvector) — Bước 6           knowledge/
 ```
 
 ## Phân công giữa LLM và phần tất định
@@ -123,5 +124,5 @@ số cụ thể (glucose hoặc HbA1c) thì luôn đi luồng đánh giá chỉ 
 
 - Phỏng vấn chỉ cho chỉ số đường huyết/HbA1c và mô hình nguy cơ; thuốc, triệu chứng, biến chứng chưa có bảng slot (Bước 7).
 - Người dùng chỉ bấm nút (`first`) cần trung bình 0,85 lượt hỏi, tối đa 3 lượt.
-- Chưa có RAG: câu trả lời kiến thức từ LLM 4B, chỉ được kiểm số (Bước 6, 8).
-- Chưa lưu phiên/hồ sơ vào Postgres (đã có service `db` + pgvector trong compose; Bước 6/9).
+- RAG đã có (Bước 6, [knowledge/README.md](knowledge/README.md)); kiểm chứng đầy đủ câu trả lời ở Bước 8.
+- Chưa lưu phiên/hồ sơ vào Postgres (Bước 9); Postgres hiện chỉ chứa chỉ mục tri thức.

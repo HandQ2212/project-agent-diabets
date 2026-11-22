@@ -11,6 +11,7 @@ from collections.abc import Iterator
 
 from backend.clinical.extract.parser import Facts
 from backend.clinical.guard import allowed_numbers, guarded
+from backend.clinical.knowledge.search import RELEVANCE_THRESHOLD, get_retriever
 from backend.clinical.llm import LLM, LLMError
 from backend.clinical.orchestrator import Plan
 from backend.clinical.predictive.base import Prediction
@@ -251,8 +252,10 @@ TEMPLATES = {
 KNOWLEDGE_SYSTEM = """Bạn là trợ lý thông tin về đái tháo đường, trả lời bằng tiếng Việt, văn bản thuần (không markdown,
 không gạch đầu dòng ký hiệu *), tối đa khoảng 150 từ.
 Quy tắc bắt buộc:
+- Dựa vào TÀI LIỆU THAM KHẢO được cung cấp (đã kiểm duyệt). Con số chỉ được lấy từ tài liệu đó; không có thì không nêu số.
+- Không nhắc tên tài liệu, tổ chức hay đường dẫn; không viết "theo tài liệu [1]".
+- Tài liệu không trả lời được câu hỏi thì nói ngắn gọn điều chung nhất có thể và khuyên hỏi bác sĩ.
 - Không chẩn đoán. Không kê đơn, không đề xuất hay thay đổi liều thuốc/insulin; khuyên trao đổi với bác sĩ.
-- Chỉ dùng ngưỡng phổ biến của ADA khi cần số; nếu không chắc một con số thì không nêu số.
 - Không nói tương quan là nguyên nhân.
 - Nếu câu hỏi cần thông tin cá nhân mới trả lời được, nói rõ cần thêm thông tin gì."""
 
@@ -266,11 +269,35 @@ def context_summary(facts: Facts) -> str:
     return 'Bối cảnh người dùng (' + ', '.join(bits) + ').'
 
 
-def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace: list[str]) -> Iterator[str]:
-    allowed = allowed_numbers(question, *(m['content'] for m in history if m.get('role') == 'user'))
+def retrieve(question: str, facts: Facts, retriever, trace: list[str], evidence: list[str]) -> list:
+    """Top-3 tài liệu cho nhóm bệnh nhân của người dùng; bỏ tài liệu dưới ngưỡng liên quan (câu không thuộc kho)."""
+    status = None if facts.diabetes_status == 'unknown' else facts.diabetes_status
+    hits = retriever.search(question, k=3, status=status)
+    th = RELEVANCE_THRESHOLD.get(getattr(retriever.embedder, 'model', ''), 0.0)
+    kept = [h for h in hits if (h.dense is None and h.lexical > 0) or (h.dense is not None and h.dense >= th)]
+    scores = ', '.join(f'{h.doc_id} ({h.dense:.2f})' if h.dense is not None else h.doc_id for h in hits)
+    trace.append(f'Tri thức {retriever.corpus.label} — {retriever.description}'
+                 + (f', nhóm {status}' if status else '') + f': {scores or "không có"}'
+                 + (f'; bỏ {len(hits) - len(kept)} dưới ngưỡng {th}' if len(kept) < len(hits) else ''))
+    if retriever.last_error:
+        trace.append(f'Truy xuất vector lỗi, dùng BM25: {retriever.last_error[:120]}')
+    evidence += [f'{retriever.corpus.label}:{h.chunk.id}' for h in kept]
+    return kept
+
+
+def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace: list[str], retriever=None,
+              evidence: list[str] | None = None, invite_reading: bool = False) -> Iterator[str]:
+    evidence = evidence if evidence is not None else []
+    hits = retrieve(question, facts, retriever or get_retriever(), trace, evidence)
+    reference = '\n'.join(f'- {h.chunk.title}: {h.chunk.text}' for h in hits)
+    # Số trong tài liệu đã kiểm duyệt cũng là "có nguồn" cho bộ kiểm số.
+    allowed = allowed_numbers(question, *(m['content'] for m in history if m.get('role') == 'user'),
+                              *(h.chunk.text for h in hits))
     dropped: list[str] = []
+    ref_block = (f'TÀI LIỆU THAM KHẢO:\n{reference}\n\n' if reference else
+                 'TÀI LIỆU THAM KHẢO: (không có đoạn nào liên quan — không nêu con số)\n\n')
     messages = [*({'role': m['role'], 'content': m['content'][:600]} for m in history[-4:]),
-                {'role': 'user', 'content': f'{context_summary(facts)}\nCâu hỏi: {question}'}]
+                {'role': 'user', 'content': f'{ref_block}{context_summary(facts)}\nCâu hỏi: {question}'}]
     emitted = False
     try:
         for piece in guarded(llm.stream(KNOWLEDGE_SYSTEM, messages), allowed, dropped):
@@ -284,6 +311,8 @@ def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace:
         return
     if dropped:
         trace.append(f'Bộ kiểm số bỏ {len(dropped)} câu có số không có nguồn: {" | ".join(d[:80] for d in dropped)}')
+    if invite_reading:
+        yield '\n\nNếu bạn có kết quả đo cụ thể, hãy gửi kèm đơn vị (mg/dL, mmol/L hoặc %) để mình đánh giá.'
     yield f'\n\n{DISCLAIM}'
 
 
@@ -293,7 +322,8 @@ def questions_text(plan: Plan) -> str:
     return lead + '\n' + '\n'.join(f'• {q}' for q in plan.questions)
 
 
-def compose(plan: Plan, facts: Facts, llm: LLM, question: str, history: list[dict], trace: list[str]) -> Iterator[str]:
+def compose(plan: Plan, facts: Facts, llm: LLM, question: str, history: list[dict], trace: list[str], retriever=None,
+            evidence: list[str] | None = None) -> Iterator[str]:
     if plan.next_action == 'ask_clarification':
         yield questions_text(plan)
     elif plan.kind == 'risk_result' and plan.prediction is not None:
@@ -321,4 +351,5 @@ def compose(plan: Plan, facts: Facts, llm: LLM, question: str, history: list[dic
     elif plan.kind in TEMPLATES:
         yield TEMPLATES[plan.kind]
     else:
-        yield from knowledge(llm, question, history, facts, trace)
+        yield from knowledge(llm, question, history, facts, trace, retriever, evidence,
+                             bool(plan.data.get('invite_reading')))

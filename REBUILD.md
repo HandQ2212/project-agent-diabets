@@ -260,7 +260,14 @@ Kế hoạch ban đầu:
 - Bảng thông tin bắt buộc theo intent **và theo feature của mô hình cần gọi**; chọn 1–3 câu hỏi có giá trị nhất.
 - **Xong khi**: không hỏi lại thông tin đã có; số lượt hỏi trung bình được đo.
 
-### Bước 6 — Knowledge Engine (RAG + Knowledge Graph)
+### Bước 6 — Knowledge Engine (RAG + Knowledge Graph) — ✅ xong 22/11/2026
+
+- Đã làm: [backend/clinical/knowledge/README.md](backend/clinical/knowledge/README.md) — kho 54 tài liệu có metadata,
+  ingest vào Postgres/pgvector (HNSW) + file chỉ mục, truy xuất lai BM25 + snowflake-arctic-embed2 (RRF), lọc nhóm bệnh
+  nhân/chuyên khoa, RAG trong câu trả lời kiến thức (số trong tài liệu được bộ kiểm số chấp nhận), KG nhẹ.
+  Bộ mù 70 câu, lần chạy đầu: recall@5 0,840, hit@3 0,986, MRR 0,913.
+
+Kế hoạch ban đầu:
 
 - Pipeline nạp tài liệu: chunk, metadata (`specialty, version, reviewer, valid_from, source`), embedding vào pgvector.
 - Truy xuất lọc theo chuyên khoa và nhóm bệnh nhân. Nguồn lưu nội bộ, **không hiển thị trích dẫn**.

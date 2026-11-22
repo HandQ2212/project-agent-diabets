@@ -78,7 +78,7 @@ class CaseLLM:
         return {'intent': self.intent, 'in_scope': True, 'current_emergency': False, 'emergency_kind': '',
                 'evidence': ''}
 
-    def stream(self, messages):
+    def stream(self, system, messages):
         yield 'Câu trả lời kiến thức.'
 
     def ready(self):

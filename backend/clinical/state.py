@@ -88,6 +88,8 @@ class ClinicalState(BaseModel):
     next_action: NextAction | None = None
     required_specialists: list[Specialist] = Field(default_factory=list)
     predictions: list[Prediction] = Field(default_factory=list)
+    # Đoạn tri thức đã đưa vào ngữ cảnh LLM: "<nhãn kho>:<id đoạn>" — chỉ để audit, không hiển thị trích dẫn (Bước 6).
+    evidence: list[str] = Field(default_factory=list)
     safety_verified: bool = False
     trace: list[str] = Field(default_factory=list)
 

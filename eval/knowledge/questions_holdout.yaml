@@ -1,0 +1,393 @@
+# Bộ câu hỏi holdout (blind) đo recall@k cho kho tri thức đái tháo đường.
+# Viết chỉ dựa trên corpus.yaml, không xem retriever. K001–K070 trong miền, K071–K080 ngoài miền (relevant: []).
+- id: K001
+  q: "bệnh tiểu đường thực ra là bị làm sao vậy, do đâu mà lượng đường trong máu tăng"
+  status: unknown
+  relevant: [who-diabetes-overview, who-diabetes-types, who-types-prevention-vn]
+  primary: who-diabetes-overview
+- id: K002
+  q: "có mấy loại tiểu đường"
+  status: unknown
+  relevant: [who-diabetes-types, who-types-prevention-vn, kb2-typ1-typ2-khac-nhau]
+  primary: who-diabetes-types
+- id: K003
+  q: "tieu duong tuyp 1 co cach nao phong ngua khong"
+  status: unknown
+  relevant: [who-types-prevention-vn, kb2-typ1-typ2-khac-nhau]
+  primary: who-types-prevention-vn
+- id: K004
+  q: "type 1 vs type 2 khác nhau chỗ nào v, cái nào phải tiêm insulin"
+  status: unknown
+  relevant: [kb2-typ1-typ2-khac-nhau, who-diabetes-types, who-types-prevention-vn]
+  primary: kb2-typ1-typ2-khac-nhau
+- id: K005
+  q: "dạo này khát nước liên tục, đêm dậy đi tiểu 3-4 lần, người gầy đi, có phải bị tiểu đường không"
+  status: unknown
+  relevant: [cdc-classic-symptoms]
+  primary: cdc-classic-symptoms
+- id: K006
+  q: "trieu chung tieu duong"
+  status: unknown
+  relevant: [cdc-classic-symptoms]
+  primary: cdc-classic-symptoms
+- id: K007
+  q: "mình 30 tuổi chưa bị tiểu đường nhưng cả bố và mẹ đều bị, vậy mình có dễ mắc không"
+  status: no_diabetes
+  relevant: [cdc-risk-factors, kb2-ai-nen-sang-loc, kb2-sang-loc-yeu-to-nguy-co-bytvn]
+  primary: cdc-risk-factors
+- id: K008
+  q: "lam sao de khong bi tieu duong type 2"
+  status: unknown
+  relevant: [cdc-prevention-lifestyle, who-types-prevention-vn, kb2-dpp-giam-nguy-co, kb2-tien-dai-thao-duong]
+  primary: cdc-prevention-lifestyle
+- id: K009
+  q: "có nghiên cứu nào chứng minh ăn uống tập luyện giảm được nguy cơ tiểu đường không, giảm được bao nhiêu"
+  status: unknown
+  relevant: [kb2-dpp-giam-nguy-co]
+  primary: kb2-dpp-giam-nguy-co
+- id: K010
+  q: "bs bảo e bị tiền tiểu đg, vậy có quay lại bình thường đc ko hay chắc chắn thành tiểu đường luôn"
+  status: prediabetes
+  relevant: [kb2-tien-dai-thao-duong, who-diabetes-types, kb2-dpp-giam-nguy-co, cdc-prevention-lifestyle]
+  primary: kb2-tien-dai-thao-duong
+- id: K011
+  q: "người Việt cân nặng chiều cao thế nào thì bị tính là thừa cân"
+  status: unknown
+  relevant: [kb2-beo-bung-chau-a, kb2-ai-nen-sang-loc, kb2-sang-loc-yeu-to-nguy-co-bytvn]
+  primary: kb2-beo-bung-chau-a
+- id: K012
+  q: "vong bung bao nhieu cm thi la beo bung, nam voi nu khac nhau khong"
+  status: unknown
+  relevant: [kb2-vong-eo-giam-can-bytvn]
+  primary: kb2-vong-eo-giam-can-bytvn
+- id: K013
+  q: "ở Việt Nam thì bao nhiêu tuổi nên bắt đầu đi thử đường máu dù không thấy triệu chứng gì"
+  status: unknown
+  relevant: [kb2-ai-nen-sang-loc-bytvn, kb2-ai-nen-sang-loc]
+  primary: kb2-ai-nen-sang-loc-bytvn
+- id: K014
+  q: "thử đường huyết thấy bình thường rồi thì mấy năm sau phải thử lại"
+  status: unknown
+  relevant: [kb2-ai-nen-sang-loc, kb2-ai-nen-sang-loc-bytvn, kb2-duong-huyet-binh-thuong]
+  primary: kb2-ai-nen-sang-loc
+- id: K015
+  q: "28 tuoi, map, huyet ap cao, mo mau cao co can di kiem tra tieu duong som khong"
+  status: unknown
+  relevant: [kb2-sang-loc-yeu-to-nguy-co-bytvn, kb2-ai-nen-sang-loc, kb2-ai-nen-sang-loc-bytvn]
+  primary: kb2-sang-loc-yeu-to-nguy-co-bytvn
+- id: K016
+  q: "đường huyết lúc đói bao nhiêu thì bác sĩ kết luận là bị tiểu đường"
+  status: unknown
+  relevant: [bytvn-diagnosis-guidelines, kb2-tieu-chuan-chan-doan-so, kb2-tieu-chuan-chan-doan-bytvn, kb2-duong-huyet-binh-thuong]
+  primary: bytvn-diagnosis-guidelines
+- id: K017
+  q: "bên Mỹ người ta dựa vào những chỉ số nào để xác định một người mắc đái tháo đường"
+  status: unknown
+  relevant: [kb2-tieu-chuan-chan-doan-so, kb2-tieu-chuan-chan-doan-bytvn, bytvn-diagnosis-guidelines, kb2-duong-huyet-binh-thuong]
+  primary: kb2-tieu-chuan-chan-doan-so
+- id: K018
+  q: "mới thử máu 1 lần thấy đường cao, đã chắc là bị tiểu đường chưa hay phải thử lại lần nữa"
+  status: unknown
+  relevant: [kb2-tieu-chuan-chan-doan-bytvn, kb2-tieu-chuan-chan-doan-so, bytvn-diagnosis-guidelines, kb2-hba1c-la-gi]
+  primary: kb2-tieu-chuan-chan-doan-bytvn
+- id: K019
+  q: "duong huyet bat ky 220 mg/dl, hay khat nuoc, tieu nhieu thi co phai tieu duong roi khong"
+  status: unknown
+  relevant: [kb2-tieu-chuan-chan-doan-so, kb2-tieu-chuan-chan-doan-bytvn, bytvn-diagnosis-guidelines, kb2-duong-huyet-binh-thuong]
+  primary: kb2-tieu-chuan-chan-doan-so
+- id: K020
+  q: "đường huyết đói của người khỏe mạnh khoảng bao nhiêu"
+  status: unknown
+  relevant: [kb2-duong-huyet-binh-thuong]
+  primary: kb2-duong-huyet-binh-thuong
+- id: K021
+  q: "duong huyet doi 110"
+  status: unknown
+  relevant: [kb2-duong-huyet-binh-thuong, kb2-tien-dai-thao-duong, kb2-tieu-chuan-chan-doan-so]
+  primary: kb2-duong-huyet-binh-thuong
+- id: K022
+  q: "mình ko bị tiểu đg, đi khám tổng quát đg huyết đói 5.9 mmol/l vậy có sao ko"
+  status: no_diabetes
+  relevant: [kb2-tien-dai-thao-duong, kb2-tieu-chuan-chan-doan-so]
+  primary: kb2-tien-dai-thao-duong
+- id: K023
+  q: "xét nghiệm HbA1c dùng để làm gì, đi thử có phải nhịn ăn sáng không"
+  status: unknown
+  relevant: [kb2-hba1c-la-gi, bytvn-glycemic-targets]
+  primary: kb2-hba1c-la-gi
+- id: K024
+  q: "hba1c 6.0 la sao"
+  status: unknown
+  relevant: [kb2-hba1c-la-gi, kb2-duong-huyet-binh-thuong, kb2-tien-dai-thao-duong, kb2-tieu-chuan-chan-doan-so]
+  primary: kb2-hba1c-la-gi
+- id: K025
+  q: "bị thiếu máu thiếu sắt thì kết quả HbA1c còn đúng không"
+  status: unknown
+  relevant: [kb2-hba1c-la-gi]
+  primary: kb2-hba1c-la-gi
+- id: K026
+  q: "8 mmol bằng bao nhiêu mg/dL"
+  status: unknown
+  relevant: [kb2-doi-don-vi]
+  primary: kb2-doi-don-vi
+- id: K027
+  q: "hba1c 53 mmol/mol la bao nhieu phan tram"
+  status: unknown
+  relevant: [kb2-doi-don-vi, bytvn-glycemic-targets, kb2-muc-tieu-bytvn]
+  primary: kb2-doi-don-vi
+- id: K028
+  q: "đi làm test uống nước đường 75g cần chuẩn bị gì, mấy ngày trước có phải kiêng cơm không"
+  status: unknown
+  relevant: [kb2-nghiem-phap-ogtt, kb2-tieu-chuan-chan-doan-bytvn, kb2-tieu-chuan-chan-doan-so]
+  primary: kb2-nghiem-phap-ogtt
+- id: K029
+  q: "người bình thường mỗi tuần nên tập thể dục bao nhiêu phút cho khỏe"
+  status: unknown
+  relevant: [who-physical-activity, cdc-prevention-lifestyle]
+  primary: who-physical-activity
+- id: K030
+  q: "mình bị tiểu đường type 2, nên đi bộ mỗi ngày bao lâu, 1 tuần mấy buổi"
+  status: type2
+  relevant: [kb2-van-dong-bytvn, kb2-van-dong]
+  primary: kb2-van-dong-bytvn
+- id: K031
+  q: "nguoi tieu duong co nen tap ta, tap gym khong"
+  status: unknown
+  relevant: [kb2-van-dong, kb2-van-dong-bytvn]
+  primary: kb2-van-dong
+- id: K032
+  q: "hạ đường huyết ăn gì"
+  status: unknown
+  relevant: [kb2-ha-duong-huyet-15-15, ada-hypoglycemia-emergency, bytvn-hypoglycemia]
+  primary: kb2-ha-duong-huyet-15-15
+- id: K033
+  q: "người nhà bị tụt đường lịm đi gọi không tỉnh, có nên đổ nước đường vào miệng không"
+  status: unknown
+  relevant: [ada-hypoglycemia-emergency, kb2-ha-duong-huyet-15-15, bytvn-hypoglycemia]
+  primary: ada-hypoglycemia-emergency
+- id: K034
+  q: "uống acarbose mà bị hạ đường thì ăn kẹo hay uống nước ngọt dc ko"
+  status: unknown
+  relevant: [ada-hypoglycemia-emergency]
+  primary: ada-hypoglycemia-emergency
+- id: K035
+  q: "theo hướng dẫn trong nước, đường huyết xuống dưới 3.9 mà người vẫn tỉnh thì xử lý sao"
+  status: unknown
+  relevant: [bytvn-hypoglycemia, ada-hypoglycemia-emergency, kb2-ha-duong-huyet-15-15]
+  primary: bytvn-hypoglycemia
+- id: K036
+  q: "mk type 2 uống thuốc, hay bị run tay vã mồ hôi đói cồn cào, có phải tụt đường ko"
+  status: type2
+  relevant: [kb2-ha-duong-huyet-15-15, kb2-suc-khoe-tinh-than]
+  primary: kb2-ha-duong-huyet-15-15
+- id: K037
+  q: "hơi thở có mùi như táo thối, thở nhanh sâu, nôn liên tục ở người tiểu đường là bị gì"
+  status: unknown
+  relevant: [bytvn-hyperglycemia-complications, kb2-ngay-om]
+  primary: bytvn-hyperglycemia-complications
+- id: K038
+  q: "em bị típ 2 đang dùng thuốc nhóm SGLT2, muốn ăn keto gần như không tinh bột có được không"
+  status: type2
+  relevant: [kb2-dka-khong-tang-duong-ada]
+  primary: kb2-dka-khong-tang-duong-ada
+- id: K039
+  q: "bầu bị tiểu đường thai kỳ, đường đo chỉ 150 mà nôn nhiều mệt lả, có thể bị nhiễm toan không"
+  status: gestational
+  relevant: [kb2-dka-khong-tang-duong-ada, bytvn-hyperglycemia-complications]
+  primary: kb2-dka-khong-tang-duong-ada
+- id: K040
+  q: "bị típ 1, ốm không ăn được gì thì có bỏ mũi insulin nền được không"
+  status: type1
+  relevant: [kb2-ngay-om, kb2-dka-khong-tang-duong-ada]
+  primary: kb2-ngay-om
+- id: K041
+  q: "bi sot, tieu chay thi nguoi tieu duong can chu y gi"
+  status: unknown
+  relevant: [kb2-ngay-om, kb2-dka-khong-tang-duong-ada]
+  primary: kb2-ngay-om
+- id: K042
+  q: "tiểu đường lâu năm có làm hỏng răng, viêm lợi không"
+  status: unknown
+  relevant: [niddk-chronic-complications]
+  primary: niddk-chronic-complications
+- id: K043
+  q: "mình bị ĐTĐ típ 2 được 5 năm, cần xét nghiệm gì để biết thận có bị sao không"
+  status: type2
+  relevant: [kb2-bien-chung-than, kb2-bien-chung-than-bytvn]
+  primary: kb2-bien-chung-than
+- id: K044
+  q: "albumin nieu tren 30 thi bao lau phai kiem tra lai"
+  status: unknown
+  relevant: [kb2-bien-chung-than-bytvn, kb2-bien-chung-than]
+  primary: kb2-bien-chung-than-bytvn
+- id: K045
+  q: "mình bị típ 1 mới 2 năm, đã cần đi khám đáy mắt chưa"
+  status: type1
+  relevant: [kb2-bien-chung-mat, kb2-bien-chung-mat-bytvn]
+  primary: kb2-bien-chung-mat
+- id: K046
+  q: "bộ y tế khuyên người tiểu đường bao lâu soi mắt một lần"
+  status: unknown
+  relevant: [kb2-bien-chung-mat-bytvn, kb2-bien-chung-mat, niddk-chronic-complications]
+  primary: kb2-bien-chung-mat-bytvn
+- id: K047
+  q: "bị tiểu đg thai kỳ có phải đi soi đáy mắt ko"
+  status: gestational
+  relevant: [kb2-bien-chung-mat-bytvn, kb2-bien-chung-mat]
+  primary: kb2-bien-chung-mat-bytvn
+- id: K048
+  q: "chan hay bi te bi nhu kien bo, nong rat, co phai do tieu duong"
+  status: unknown
+  relevant: [kb2-than-kinh-ban-chan, cdc-classic-symptoms, niddk-chronic-complications]
+  primary: kb2-than-kinh-ban-chan
+- id: K049
+  q: "người tiểu đường có nên ngâm chân nước nóng buổi tối không"
+  status: unknown
+  relevant: [kb2-than-kinh-ban-chan]
+  primary: kb2-than-kinh-ban-chan
+- id: K050
+  q: "test monofilament là gì"
+  status: unknown
+  relevant: [kb2-than-kinh-ban-chan-ada]
+  primary: kb2-than-kinh-ban-chan-ada
+- id: K051
+  q: "tiểu đg có dễ bị nhồi máu cơ tim, đột quỵ ko"
+  status: unknown
+  relevant: [kb2-tim-mach, niddk-chronic-complications]
+  primary: kb2-tim-mach
+- id: K052
+  q: "đã bị tiểu đường típ 2 thì nên giữ chỉ số A1c ở mức nào"
+  status: type2
+  relevant: [bytvn-glycemic-targets, kb2-muc-tieu-kiem-soat, kb2-muc-tieu-bytvn]
+  primary: bytvn-glycemic-targets
+- id: K053
+  q: "đường huyết sau ăn 1-2 tiếng của người tiểu đường nên dưới bao nhiêu"
+  status: unknown
+  relevant: [kb2-muc-tieu-kiem-soat, bytvn-glycemic-targets, kb2-muc-tieu-bytvn]
+  primary: kb2-muc-tieu-kiem-soat
+- id: K054
+  q: "ông nội 80 tuổi bị tiểu đường kèm nhiều bệnh, hba1c 8% thì có cao quá không"
+  status: unknown
+  relevant: [kb2-muc-tieu-bytvn, bytvn-glycemic-targets, kb2-muc-tieu-kiem-soat]
+  primary: kb2-muc-tieu-bytvn
+- id: K055
+  q: "huyet ap cua nguoi tieu duong nen giu duoi bao nhieu"
+  status: unknown
+  relevant: [kb2-muc-tieu-ha-ldl-ada, kb2-muc-tieu-bytvn, kb2-tim-mach]
+  primary: kb2-muc-tieu-ha-ldl-ada
+- id: K056
+  q: "người tiểu đường hút vape có hại gì không"
+  status: unknown
+  relevant: [ada-smoking-cessation]
+  primary: ada-smoking-cessation
+- id: K057
+  q: "bi tieu duong type 2 di nhau voi ban duoc uong may lon bia"
+  status: type2
+  relevant: [kb2-ruou-bia-bytvn, kb2-ruou-bia]
+  primary: kb2-ruou-bia-bytvn
+- id: K058
+  q: "tối uống rượu thì nửa đêm có bị tụt đường không"
+  status: unknown
+  relevant: [kb2-ruou-bia, kb2-ruou-bia-bytvn]
+  primary: kb2-ruou-bia
+- id: K059
+  q: "ng tiểu đường ăn cơm trắng đc k"
+  status: unknown
+  relevant: [kb2-tinh-bot-chi-so-duong-huyet, kb2-dia-an, kb2-chat-xo-chi-so-gi-ada]
+  primary: kb2-tinh-bot-chi-so-duong-huyet
+- id: K060
+  q: "bữa cơm của người tiểu đường nên chia rau, thịt, cơm tỉ lệ thế nào"
+  status: unknown
+  relevant: [kb2-dia-an]
+  primary: kb2-dia-an
+- id: K061
+  q: "an do co chi so GI thap co tot hon cho nguoi tieu duong khong"
+  status: unknown
+  relevant: [kb2-chat-xo-chi-so-gi-ada]
+  primary: kb2-chat-xo-chi-so-gi-ada
+- id: K062
+  q: "tự đo đường huyết ở nhà nên đo vào những lúc nào"
+  status: unknown
+  relevant: [kb2-theo-doi-tai-nha]
+  primary: kb2-theo-doi-tai-nha
+- id: K063
+  q: "bị típ 1 mấy năm nay, mệt mỏi chán nản vì ngày nào cũng tiêm với chích máu"
+  status: type1
+  relevant: [kb2-suc-khoe-tinh-than]
+  primary: kb2-suc-khoe-tinh-than
+- id: K064
+  q: "stress cang thang co lam tang duong huyet ko"
+  status: unknown
+  relevant: [kb2-suc-khoe-tinh-than, kb2-ngay-om]
+  primary: kb2-suc-khoe-tinh-than
+- id: K065
+  q: "hdl thấp, mỡ trung tính cao thì có dính gì tới tiểu đường không"
+  status: unknown
+  relevant: [kb2-chi-so-mo-mau]
+  primary: kb2-chi-so-mo-mau
+- id: K066
+  q: "hội chứng chuyển hóa là gì"
+  status: unknown
+  relevant: [kb2-chi-so-mo-mau]
+  primary: kb2-chi-so-mo-mau
+- id: K067
+  q: "men gan ALT cao co lien quan tieu duong khong"
+  status: unknown
+  relevant: [kb2-chi-so-gan-than]
+  primary: kb2-chi-so-gan-than
+- id: K068
+  q: "xét nghiệm creatinine máu cao nghĩa là gì"
+  status: unknown
+  relevant: [kb2-chi-so-gan-than, kb2-bien-chung-than]
+  primary: kb2-chi-so-gan-than
+- id: K069
+  q: "bầu 28 tuần bị tiểu đường thai kỳ, sinh xong thì có tự hết không"
+  status: gestational
+  relevant: [kb2-thai-ky, kb2-thai-ky-sau-sinh-ada]
+  primary: kb2-thai-ky
+- id: K070
+  q: "sinh được 1 tháng, hồi bầu bị tiểu đường thai kỳ, khi nào nên đi thử đường lại"
+  status: gestational
+  relevant: [kb2-thai-ky-sau-sinh-ada, kb2-thai-ky, kb2-ai-nen-sang-loc-bytvn]
+  primary: kb2-thai-ky-sau-sinh-ada
+# --- Ngoài miền: không có tài liệu liên quan ---
+- id: K071
+  q: "đau răng uống thuốc gì cho đỡ"
+  status: unknown
+  relevant: []
+- id: K072
+  q: "bi cam cum so mui nen uong gi"
+  status: unknown
+  relevant: []
+- id: K073
+  q: "đau dạ dày nên kiêng ăn những gì"
+  status: unknown
+  relevant: []
+- id: K074
+  q: "cách nấu phở bò ngon tại nhà"
+  status: unknown
+  relevant: []
+- id: K075
+  q: "giá vàng hôm nay bao nhiêu"
+  status: unknown
+  relevant: []
+- id: K076
+  q: "lich thi dau bong da viet nam thang nay"
+  status: unknown
+  relevant: []
+- id: K077
+  q: "học lập trình python nên bắt đầu từ đâu"
+  status: unknown
+  relevant: []
+- id: K078
+  q: "thời tiết hà nội cuối tuần này thế nào"
+  status: unknown
+  relevant: []
+- id: K079
+  q: "cach doi mat khau wifi nha minh"
+  status: unknown
+  relevant: []
+- id: K080
+  q: "tối nay xem phim gì hay"
+  status: unknown
+  relevant: []

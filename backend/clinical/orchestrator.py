@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from backend.clinical.extract.parser import Facts
 from backend.clinical.interview import SLOTS, Memory, Questions, _fpg_pending, choose, outcome_spread
 from backend.clinical.predictive.base import Prediction, PredictionError
+from backend.clinical.safety.text import PERSONAL_WORDS, Text
 from backend.clinical.predictive.risk import get_risk_tool, pick_risk_tool
 from backend.clinical.state import MONITORING_STATUSES
 from backend.clinical.tools.glycemia import screening_category
@@ -63,14 +64,25 @@ def plan_hba1c(facts: Facts, mem: Memory) -> Plan:
     return Plan('answer', kind, data={'hba1c': facts.hba1c_pct}, trace=trace)
 
 
-def plan_glucose(facts: Facts, mem: Memory) -> Plan:
+# Câu hỏi về ngưỡng / mục tiêu chung, không về một kết quả đo ("HbA1c nên giữ dưới bao nhiêu?").
+NORM_QUESTION = ['bao nhiêu', 'nên giữ', 'nên ở', 'mục tiêu', 'bình thường', 'ngưỡng', 'là gì', 'thế nào là', 'là sao',
+                 'tốt nhất', 'chuẩn']
+
+
+def plan_glucose(facts: Facts, mem: Memory, question: str = '') -> Plan:
     trace: list[str] = []
     if facts.last_reading == 'hba1c' or (facts.last_glucose is None and facts.hba1c_pct is not None):
         return plan_hba1c(facts, mem)
     last = facts.last_glucose
     if last is None:
+        t = Text.of(question)
+        if t.has(NORM_QUESTION) or not t.has(PERSONAL_WORDS):
+            # Không có chỉ số nào và hỏi về ngưỡng/mục tiêu: câu hỏi kiến thức — trả lời bằng kho tri thức, mời gửi chỉ số.
+            return Plan('answer', 'knowledge', data={'invite_reading': True},
+                        trace=['Hỏi về ngưỡng/mục tiêu, hội thoại chưa có chỉ số → trả lời kiến thức'])
         q = choose([('glucose_value', 9)], facts, mem, trace)
-        return _ask('glucose', q) if q.slots else Plan('answer', 'knowledge', trace=['Người dùng không có số đo'])
+        return _ask('glucose', q) if q.slots else Plan('answer', 'knowledge', data={'invite_reading': True},
+                                                       trace=['Người dùng không có số đo'])
     g, timing = last
     if g.certainty == 'ambiguous':
         q = choose([('glucose_unit', 9)], facts, mem, trace)
@@ -172,17 +184,25 @@ def plan_risk(facts: Facts, mem: Memory) -> Plan:
     return _ask('risk', q)
 
 
-def plan(understanding: Understanding, facts: Facts, memory: Memory | None = None) -> Plan:
+def _personal(question: str) -> bool:
+    return Text.of(question).has(PERSONAL_WORDS)
+
+
+def plan(understanding: Understanding, facts: Facts, memory: Memory | None = None, question: str | None = None) -> Plan:
     mem = memory or Memory()
     intent = understanding.intent
     if intent == 'greeting':
         return Plan('answer', 'greeting')
     if intent == 'out_of_scope' and not understanding.in_scope:
         return Plan('out_of_scope', 'out_of_scope')
+    if intent in ('risk_assessment', 'diagnosis_question') and question is not None and not facts.risk_inputs() \
+            and not _personal(question):
+        # "Tiền tiểu đường có chữa khỏi được không?": không nói về ai, chưa có dữ kiện nào → kiến thức, không phỏng vấn.
+        return Plan('answer', 'knowledge', trace=['Câu hỏi nguy cơ/chẩn đoán chung chung (không chủ thể) → kiến thức'])
     if intent in ('risk_assessment', 'diagnosis_question'):
         p = plan_risk(facts, mem)
     elif intent == 'glucose_reading':
-        p = plan_glucose(facts, mem)
+        p = plan_glucose(facts, mem, question or '')
     else:
         return Plan('answer', 'knowledge')
     p.trace = [*mem.notes, *p.trace]

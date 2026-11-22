@@ -49,8 +49,9 @@ def conversation_context(turn: ChatTurn) -> tuple[PatientContext | None, list[Gl
 class ClinicalEngine:
     name = 'clinical'
 
-    def __init__(self, llm: LLM | None = None):
+    def __init__(self, llm: LLM | None = None, retriever=None):
         self.llm = llm or get_llm()
+        self.retriever = retriever          # None → get_retriever() khi cần (lần đầu trả lời kiến thức)
         self.triage = get_triage_engine()
         self.last_state: ClinicalState | None = None
         g = StateGraph(GraphState)
@@ -92,7 +93,7 @@ class ClinicalEngine:
         return {'understanding': u, 'clinical': clinical, 'trace': trace}
 
     def _orchestrate(self, s: GraphState) -> dict[str, Any]:
-        p = plan(s['understanding'], s['facts'], s['memory'])
+        p = plan(s['understanding'], s['facts'], s['memory'], s['turn'].question)
         clinical = s['clinical'].model_copy(update={
             'next_action': p.next_action, 'missing_information': p.missing,
             'predictions': [p.prediction] if p.prediction else []})
@@ -119,9 +120,10 @@ class ClinicalEngine:
                 p = Plan('answer', 'possible_emergency', data={'kind': kind}, replies=POSSIBLE_EMERGENCY_REPLIES)
                 trace.append('Thay câu trả lời kiến thức bằng hướng dẫn an toàn')
 
-        for text in compose(p, facts, self.llm, turn.question, turn.history, trace):
+        evidence: list[str] = []
+        for text in compose(p, facts, self.llm, turn.question, turn.history, trace, self.retriever, evidence):
             yield EngineEvent('delta', text=text)
         if p.replies:
             yield EngineEvent('clarify', questions=p.replies)
-        self.last_state = clinical.model_copy(update={'trace': trace})
+        self.last_state = clinical.model_copy(update={'trace': trace, 'evidence': evidence})
         yield EngineEvent('done', trace=trace)
