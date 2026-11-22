@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from backend.clinical.safety.text import HYPOTHETICAL_WORDS, NOW_WORDS, PAST_WORDS, PERSONAL_WORDS, Text
+from backend.clinical.safety.text import HYPOTHETICAL_WORDS, NOW_WORDS, PERSONAL_WORDS, Text
 from backend.clinical.tools.units import (glucose_to_mgdl, hba1c_mmolmol_to_percent, infer_glucose_unit)
 
 NUMBER = re.compile(r'(?<![\w.,])(\d{1,4}(?:[.,]\d{1,2})?)(?![\d])')
