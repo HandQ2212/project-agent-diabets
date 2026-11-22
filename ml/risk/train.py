@@ -23,7 +23,6 @@ import itertools
 import json
 from pathlib import Path
 
-import matplotlib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -37,9 +36,6 @@ from ml.common.split import split_by_subject, subject_folds
 from ml.risk.features import FEATURE_SETS, FEATURES, domain, transform
 from ml.risk.models import CoxModel, XGBCoxModel, cv_best_rounds
 from ml.risk.nagala import DEFAULT_PATH, load_nagala
-
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt  # noqa: E402
 
 NAME = 't2d_risk_5y'
 VERSION = '1.0.0'
@@ -133,7 +129,11 @@ def logistic_fixed_horizon(train: pd.DataFrame, test: pd.DataFrame, names: list[
 
 
 def plot_calibration(path: Path, panels: dict[str, dict]) -> None:
-    fig, axes = plt.subplots(1, len(panels), figsize=(5.5 * len(panels), 5), squeeze=False)
+    # Dùng Figure trực tiếp (không qua pyplot) để không đổi backend matplotlib của notebook đang gọi hàm này.
+    from matplotlib.figure import Figure
+
+    fig = Figure(figsize=(5.5 * len(panels), 5))
+    axes = fig.subplots(1, len(panels), squeeze=False)
     for ax, (title, p) in zip(axes[0], panels.items()):
         lim = max(0.08, max(r['observed_high'] for r in p['oof'] + p['test']) * 1.1)
         ax.plot([0, lim], [0, lim], ls='--', c='grey', lw=1, label='Hoàn hảo')
@@ -147,7 +147,6 @@ def plot_calibration(path: Path, panels: dict[str, dict]) -> None:
         ax.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
-    plt.close(fig)
 
 
 def run(data_path: Path, out_root: Path, quick: bool = False) -> dict:

@@ -24,3 +24,6 @@ artifacts/*
 
 # Notebook cũ chỉ lưu trên máy (giống develop)
 notebooks/archive/
+
+# Đóng gói Kaggle, lần chạy notebook cục bộ
+build/
