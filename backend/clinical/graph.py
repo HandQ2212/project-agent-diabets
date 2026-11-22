@@ -29,6 +29,7 @@ from backend.clinical.safety.extract import GlucoseReading
 from backend.clinical.safety.triage import RANK, get_triage_engine
 from backend.clinical.state import ClinicalState, PatientContext
 from backend.clinical.understand import Understanding, understand
+from backend.clinical.verifier import check_answer
 
 
 class GraphState(TypedDict, total=False):
@@ -134,9 +135,17 @@ class ClinicalEngine:
                 trace.append('Thay câu trả lời kiến thức bằng hướng dẫn an toàn')
 
         evidence: list[str] = []
+        texts: list[str] = []
         for text in compose(p, facts, self.llm, turn.question, turn.history, trace, self.retriever, evidence):
+            texts.append(text)
             yield EngineEvent('delta', text=text)
         if p.replies:
             yield EngineEvent('clarify', questions=p.replies)
-        self.last_state = clinical.model_copy(update={'trace': trace, 'evidence': evidence})
+        # Clinical Verifier mức câu trả lời (dự đoán đúng intended_use, độ tin cậy, không gọi là chẩn đoán).
+        findings = check_answer(clinical, ''.join(texts))
+        for f in findings:
+            trace.append(f'Verifier [{f.rule}]: {f.detail}')
+        trace.append('Verifier: ' + ('đạt' if not findings else f'{len(findings)} vấn đề mức câu trả lời'))
+        self.last_state = clinical.model_copy(update={'trace': trace, 'evidence': evidence,
+                                                      'safety_verified': not findings})
         yield EngineEvent('done', trace=trace)

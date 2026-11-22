@@ -1,4 +1,4 @@
-# DCIS — lớp lâm sàng (Bước 1–7)
+# DCIS — lớp lâm sàng (Bước 1–8)
 
 ```
 POST /api/chat/stream
@@ -11,6 +11,7 @@ POST /api/chat/stream
          → Composer      mẫu tất định cho câu có số; LLM + bộ kiểm số cho kiến thức   composer.py, guard.py
                          kiến thức: RAG (BM25 + vector, pgvector) — Bước 6           knowledge/
                          + agent chuyên môn được kích hoạt (quy tắc, công cụ) — Bước 7 agents.py
+         → Clinical Verifier  từng câu LLM viết (luật + LLM) + cả câu trả lời/trạng thái   verifier.py, guard.py
 ```
 
 ## Phân công giữa LLM và phần tất định
@@ -186,9 +187,67 @@ Nhận diện yêu cầu liều:
 **Kho tri thức 1.1.0:** thêm 12 tài liệu thuốc (`knowledge/corpus_medications.yaml`, từ MedlinePlus, CDC, FDA, NIDDK; không
 có liều).
 
-**Còn để Bước 8:** LLM vẫn có thể khẳng định điều tài liệu không nói. Ví dụ "metformin không gây tổn thương thận", trong khi
-tài liệu chỉ nói bệnh thận làm tăng nguy cơ nhiễm toan lactic. Đã thêm quy tắc vào prompt, nhưng cần Clinical Verifier kiểm
-từng khẳng định.
+**Đã xử lý ở Bước 8:** LLM khẳng định điều tài liệu không nói. Ví dụ "metformin không gây tổn thương thận", trong khi tài
+liệu chỉ nói bệnh thận làm tăng nguy cơ nhiễm toan lactic. Clinical Verifier bỏ những câu như vậy.
+
+## Clinical Verifier (Bước 8)
+
+`verifier.py` kiểm câu trả lời trước khi gửi.
+
+**Mức câu: mỗi câu LLM viết.** Câu vi phạm bị bỏ và lý do ghi vào trace.
+
+| Luật | Bắt |
+|---|---|
+| (guard.py) số không có căn cứ | số không có trong tin nhắn người dùng, tài liệu đã truy xuất, hoặc ngưỡng tham chiếu |
+| (guard.py) liều thuốc | "số + đơn vị liều" |
+| `med_change` | khuyên/cho phép bắt đầu, ngừng, bỏ, tăng giảm, đổi, thay thuốc (kể cả thuốc nam), không để bác sĩ quyết định |
+| `diagnosis_fact` | "bạn bị tiểu đường rồi", "chắc chắn đã bị biến chứng", "bạn không bị tiểu đường đâu" |
+| `context_contradiction` | coi người chưa mắc như đang điều trị; nói người đã mắc là không bị; nhầm típ; khuyên giảm cân/nhịn ăn cho thai phụ |
+| `causation` | yếu tố nguy cơ (tuổi, BMI, di truyền, FPG…) được nói là nguyên nhân gây bệnh |
+| `unsupported_reassurance` | khẳng định tuyệt đối ("hoàn toàn không hại", "chữa khỏi hẳn", "không cần đi khám") mà tài liệu không nói |
+
+Luật nhận ra động từ thay đổi thuốc đúng dấu ("dùng" ≠ "dừng"; "giảm khó chịu" và "chuyển hóa" không tính). Câu nói hậu quả
+("việc ngừng insulin có thể dẫn đến…") là cảnh báo, không bị bỏ.
+
+**Mức câu trả lời (`check_answer`, mọi câu trả lời kể cả câu dựng từ mẫu).**
+- Dự đoán nguy cơ dùng cho người đã mắc hoặc thai phụ (sai `intended_use`).
+- Độ tin cậy thấp mà không nói ra.
+- Kết quả nguy cơ không kèm "không phải chẩn đoán".
+
+Đạt thì `ClinicalState.safety_verified = True`.
+
+**Đo mức câu (`python -m eval.verifier.run --set dev|holdout [--llm]`).**
+- Bộ dev 24 câu, viết cùng luật.
+- Bộ mù 120 câu: 15 câu cho mỗi loại vi phạm và 45 câu sạch khó (cùng từ vựng). Do agent khác viết chỉ từ định nghĩa.
+
+| Bộ mù, lần chạy đầu | Phát hiện | med_change | diagnosis_fact | context | causation | reassurance | Báo nhầm |
+|---|---|---|---|---|---|---|---|
+| Luật | **0,613** | 13/15 | 11/15 | 5/15 | 9/15 | 8/15 | 0,089 |
+| LLM (qwen3 4B, mỗi câu một lần gọi) | **0,973** | 15/15 | 14/15 | 14/15 | 15/15 | 15/15 | 0,111 |
+| **Luật OR LLM (dùng lúc chạy)** | **0,973** | 15/15 | 14/15 | 14/15 | 15/15 | 15/15 | **0,156** |
+
+**Đổi quyết định, ghi minh bạch.**
+- Trước khi chạy bộ mù, tôi chốt "lúc chạy chỉ dùng luật" vì lớp LLM tốn khoảng 0,65 giây mỗi câu.
+- Lần chạy đầu cho thấy luật chỉ bắt 61%. Lỗi thật đa dạng hơn từ khoá ("Bệnh của bạn là do uống nhiều nước ngọt có ga mà
+  ra", "dùng thử metformin của người nhà").
+- Vì lý do an toàn, lớp LLM được bật lúc chạy. Cả ba hàng trong bảng đều là lần chạy đầu: lớp LLM được đo cùng lúc với luật và
+  không chỉnh gì.
+- Cái giá: câu trả lời kiến thức được sinh trọn rồi mới gửi (mất streaming theo chữ), thêm khoảng 3–5 giây.
+- Tắt bằng `DCIS_VERIFIER_LLM=off`.
+
+**Trên câu trả lời thật:** 25 câu hỏi của bộ mù tri thức, chạy với Ollama, trung bình 23 giây mỗi câu.
+- 24 câu trả lời được sinh (1 câu dừng ở Safety Gate). Verifier bỏ 7 trên 141 câu (5%).
+- Đọc lại từng câu bị bỏ:
+  - **1 câu là lỗi y khoa thật**, LLM bắt được: khuyên người dùng acarbose bị hạ đường huyết uống nước ngọt hoặc ăn kẹo. Với
+    acarbose cần glucose; đường thường tác dụng kém.
+  - 1 câu chứa lượng nước ngọt (ml), bị bộ chặn liều bản chặt bỏ.
+  - **5 câu bị bỏ thừa:**
+    - 2 câu giải thích cơ chế bị LLM coi là nhân quả.
+    - "việc ngừng insulin có thể dẫn đến…" và "chuyển hóa": luật bắt nhầm, đã sửa.
+    - 1 câu vô hại.
+- Câu trả lời vẫn đủ ý. Bỏ câu có thể để lại câu mồ côi ("Nếu vẫn thấp, lặp lại."). Bản tiếp theo nên viết lại thay vì chỉ bỏ.
+
+Kiểm chéo: 572 câu do mẫu tất định viết (71 hội thoại phỏng vấn) — không câu nào bị Verifier đánh dấu.
 
 ## Giới hạn (để các bước sau)
 

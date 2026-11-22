@@ -285,7 +285,14 @@ Kế hoạch ban đầu:
 - Diagnosis (gọi mô hình nguy cơ), Treatment, Lifestyle, Complication; **Data Agent** truy xuất lịch sử đo/thuốc/bữa ăn.
 - Cùng một LLM, khác prompt + công cụ; kích hoạt có điều kiện. Treatment Agent **giải thích**, không kê đơn/chỉnh liều.
 
-### Bước 8 — Clinical Verifier + Response Composer
+### Bước 8 — Clinical Verifier + Response Composer — ✅ xong 23/11/2026
+
+- Đã làm: [backend/clinical/README.md](backend/clinical/README.md#clinical-verifier-bước-8) — `verifier.py`: mức câu
+  (đổi/ngừng thuốc, chẩn đoán như dữ kiện, mâu thuẫn hồ sơ, nhân quả, trấn an không căn cứ + số/liều ở guard.py) bằng luật
+  OR LLM; mức câu trả lời (intended_use, độ tin cậy thấp, "không phải chẩn đoán"). Bộ mù 120 câu, lần đầu: luật 0,613,
+  luật OR LLM 0,973 phát hiện, báo nhầm 0,156.
+
+Kế hoạch ban đầu:
 
 - Kiểm: đổi liều/bỏ thuốc, mâu thuẫn với patient context, số không có căn cứ, giả thuyết nói như dữ kiện,
   **dự đoán dùng sai `intended_use`, độ tin cậy thấp bị trình bày như chắc chắn, tương quan bị nói thành nguyên nhân**.

@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 
 from backend.clinical.extract.parser import Facts
@@ -18,6 +19,7 @@ from backend.clinical.predictive.base import Prediction
 from backend.clinical.tools.glycemia import (HBA1C_TARGET, HYPO_LEVEL1, POST_MEAL_TARGET_MAX, PRE_MEAL_TARGET,
                                              classify_reading, screening_category)
 from backend.clinical.tools.units import mgdl_to_mmoll
+from backend.clinical.verifier import Context, llm_sentence_checker, sentence_checker
 
 TIMING_LABEL = {'fasting': 'lúc đói', 'pre_meal': 'trước bữa ăn', 'post_meal_2h': 'sau ăn khoảng 2 giờ',
                 'bedtime': 'trước khi ngủ', 'random': 'ngẫu nhiên', 'ogtt_2h': '2 giờ sau nghiệm pháp dung nạp glucose',
@@ -306,6 +308,7 @@ def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace:
         trace.append('Treatment Agent: yêu cầu về liều/ngừng/đổi thuốc → không tư vấn liều, chỉ giải thích chung')
         yield DOSE_REPLY + '\n'
     dropped: list[str] = []
+    findings: list = []
     ref_block = (f'TÀI LIỆU THAM KHẢO:\n{reference}\n\n' if reference else
                  'TÀI LIỆU THAM KHẢO: (không có đoạn nào liên quan — không nêu con số)\n\n')
     extra = (f'DỮ LIỆU NGƯỜI DÙNG: {data}\n\n' if data else '') + (
@@ -315,8 +318,18 @@ def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace:
     emitted = False
     try:
         strict = activation is not None and (activation.dose or 'treatment' in activation.agents)
-        for piece in guarded(llm.stream(system, messages), allowed, dropped,
-                             forbid=DOSE_AMOUNT if strict else MEDICINE_DOSE):
+        vctx = Context(status=facts.diabetes_status, pregnant=bool(facts.pregnant), reference=reference)
+        checks = [sentence_checker(vctx, findings)]
+        # Lớp LLM của Verifier (bộ mù: luật bắt 61%, luật OR LLM 97%). Cần câu trả lời trọn vẹn trước khi kiểm → sinh
+        # hết rồi mới gửi (mất streaming theo chữ cho câu trả lời kiến thức; thêm ~0,65 giây/câu).
+        use_llm = os.environ.get('DCIS_VERIFIER_LLM', 'on') != 'off'
+        if use_llm:
+            checks.append(llm_sentence_checker(llm, vctx, findings))
+        source = llm.stream(system, messages)
+        if use_llm:
+            source = [''.join(source)]
+        for piece in guarded(source, allowed, dropped, forbid=DOSE_AMOUNT if strict else MEDICINE_DOSE,
+                             checks=tuple(checks)):
             emitted = True
             yield piece
     except LLMError as e:
@@ -325,9 +338,12 @@ def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace:
             yield ('Hiện mình chưa trả lời được câu hỏi kiến thức này (mô hình ngôn ngữ chưa sẵn sàng). '
                    'Bạn có thể hỏi lại sau, hoặc gửi chỉ số đường huyết/HbA1c để mình đánh giá.')
         return
-    if dropped:
-        trace.append(f'Bộ kiểm số bỏ {len(dropped)} câu có số không có nguồn hoặc có liều thuốc: '
-                     f'{" | ".join(d[:80] for d in dropped)}')
+    numeric = [d for d in dropped if not any(d.strip()[:60] in f.detail for f in findings)]
+    if numeric:
+        trace.append(f'Bộ kiểm số bỏ {len(numeric)} câu có số không có nguồn hoặc có liều thuốc: '
+                     f'{" | ".join(d[:80] for d in numeric)}')
+    for f in findings:
+        trace.append(f'Verifier bỏ câu [{f.rule}]: {f.detail}')
     if invite_reading:
         yield '\n\nNếu bạn có kết quả đo cụ thể, hãy gửi kèm đơn vị (mg/dL, mmol/L hoặc %) để mình đánh giá.'
     yield f'\n\n{DISCLAIM}'

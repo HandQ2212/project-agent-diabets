@@ -139,7 +139,7 @@ def test_knowledge_answer_uses_retrieved_numbers_and_records_evidence():
     assert '1 đơn vị' in out and '37 lon' not in out                # 37 không có trong tài liệu → bị bỏ
     assert any(e.split(':')[1].startswith('kb2-ruou-bia') for e in evidence)
     assert any(t.startswith('Tri thức kb-') for t in trace)
-    prompt = llm.calls[-1][1]
+    prompt = next(c[1] for c in reversed(llm.calls) if c[0] == 'stream')
     assert 'TÀI LIỆU THAM KHẢO' in prompt and 'http' not in prompt    # nguồn/URL không vào ngữ cảnh
 
 

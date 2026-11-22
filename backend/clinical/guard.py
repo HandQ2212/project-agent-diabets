@@ -64,23 +64,26 @@ MEDICINE_DOSE = re.compile(r'^(?=.*(?:thuốc|thuoc|insulin|viên|vien|metformin
 
 
 def guarded(chunks: Iterable[str], allowed: set[float], dropped: list[str],
-            forbid: re.Pattern | None = None) -> Iterator[str]:
-    """Gom luồng chữ thành câu, bỏ câu có số không nguồn hoặc khớp `forbid` (ghi vào `dropped`)."""
+            forbid: re.Pattern | None = None, checks: tuple = ()) -> Iterator[str]:
+    """Gom luồng chữ thành câu, bỏ câu có số không nguồn, khớp `forbid`, hoặc bị một hàm trong `checks` (Clinical
+    Verifier) đánh dấu — ghi vào `dropped`. Vẫn stream được: mỗi câu đi qua ngay khi đủ câu."""
     buf = ''
     for chunk in chunks:
         buf += chunk
         parts = SENTENCE.split(buf)
         for sent in parts[:-1]:
-            yield from _emit(sent, allowed, dropped, forbid)
+            yield from _emit(sent, allowed, dropped, forbid, checks)
         buf = parts[-1]
     if buf.strip():
-        yield from _emit(buf, allowed, dropped, forbid)
+        yield from _emit(buf, allowed, dropped, forbid, checks)
 
 
-def _emit(sentence: str, allowed: set[float], dropped: list[str], forbid: re.Pattern | None = None) -> Iterator[str]:
+def _emit(sentence: str, allowed: set[float], dropped: list[str], forbid: re.Pattern | None = None,
+          checks: tuple = ()) -> Iterator[str]:
     if not sentence.strip():
         return
-    if check_sentence(sentence, allowed) or (forbid is not None and forbid.search(sentence)):
+    if check_sentence(sentence, allowed) or (forbid is not None and forbid.search(sentence)) \
+            or any(c(sentence) for c in checks):
         dropped.append(sentence.strip())
         return
     yield sentence.strip() + ' '
