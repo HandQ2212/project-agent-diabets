@@ -94,6 +94,14 @@ chữ mới. Trước khi phát hành cần: (1) một bộ mù mới cho mỗi 
 - LLM bắt được thì engine hiện banner "Có thể là tình huống cấp cứu (…: "nguyên văn")" và thay câu trả lời kiến thức bằng
   hướng dẫn an toàn; không dừng luồng vì độ chính xác của model nhỏ còn thấp.
 
+Bước 5 có sửa bộ trích số `extract.py` (không đổi file luật):
+- "tien" (tiền) không còn khớp trong "tieng" (tiếng).
+- "t" sau số là giờ/tuổi ("2t", "41t").
+- "t" trước số chỉ là "type" khi số là 1 hoặc 2.
+- "FPG/FBG/FBS" là glucose lúc đói.
+
+Cả bốn sửa đều theo hướng nhận nhiều số đường huyết hơn. Chạy lại ba bộ: vẫn 0 bỏ sót, đúng mức 93/93, 60/60, 69/70.
+
 Lưu ý minh bạch: báo cáo của agent viết bộ #1 có nêu 5 ca khó (H014, H016, H021, H042, H052) trước khi luật 1.0.0 xong;
 từ "lừ đừ" và "gọi mãi … mở mắt" được thêm sau khi đọc báo cáo đó.
 

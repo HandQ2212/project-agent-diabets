@@ -3,8 +3,9 @@
     SafetyGateEngine (luật, Bước 3 — có thể dừng luồng)
       └─ ClinicalEngine
            extract ──► understand ──► orchestrate ──► (Composer stream)
-           (parser       (LLM: ý định,    (chính sách tất định:
-            tất định)     cấp cứu lớp 2)   hỏi / gọi mô hình / trả lời)
+           (parser       (LLM: ý định,    (chính sách tất định + Clinical
+            tất định,     cấp cứu lớp 2)   Interview: hỏi gì / gọi mô hình /
+            trí nhớ hỏi)                   trả lời)
 
 Đồ thị chỉ chạy phần "suy nghĩ" (nhanh, có kết quả `ClinicalState` đầy đủ để audit); phần viết câu trả lời được stream
 sau đó để người dùng thấy chữ ngay. `ClinicalState` của mỗi lượt được giữ ở `last_state` (Bước 9 sẽ lưu vào DB).
@@ -19,6 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from backend.app.engine import ChatTurn, EngineEvent
 from backend.clinical.composer import POSSIBLE_EMERGENCY_REPLIES, compose
 from backend.clinical.extract.parser import Facts, parse_conversation, user_messages
+from backend.clinical.interview import Memory, memory_from
 from backend.clinical.llm import LLM, get_llm
 from backend.clinical.orchestrator import Plan, plan
 from backend.clinical.safety.extract import GlucoseReading
@@ -31,6 +33,7 @@ class GraphState(TypedDict, total=False):
     turn: ChatTurn
     facts: Facts
     n_current: int
+    memory: Memory
     understanding: Understanding
     plan: Plan
     clinical: ClinicalState
@@ -72,7 +75,8 @@ class ClinicalEngine:
                                  triage=triage.to_state())
         trace = [f'Trích xuất: {len(clinical.observations)} chỉ số, trạng thái {facts.diabetes_status}'
                  + (f' ({facts.status_source})' if facts.status_source else '')] + facts.notes
-        return {'facts': facts, 'n_current': n_current, 'clinical': clinical, 'trace': trace}
+        return {'facts': facts, 'n_current': n_current, 'clinical': clinical, 'trace': trace,
+                'memory': memory_from(turn.question, turn.history)}
 
     def _understand(self, s: GraphState) -> dict[str, Any]:
         turn = s['turn']
@@ -88,7 +92,7 @@ class ClinicalEngine:
         return {'understanding': u, 'clinical': clinical, 'trace': trace}
 
     def _orchestrate(self, s: GraphState) -> dict[str, Any]:
-        p = plan(s['understanding'], s['facts'])
+        p = plan(s['understanding'], s['facts'], s['memory'])
         clinical = s['clinical'].model_copy(update={
             'next_action': p.next_action, 'missing_information': p.missing,
             'predictions': [p.prediction] if p.prediction else []})

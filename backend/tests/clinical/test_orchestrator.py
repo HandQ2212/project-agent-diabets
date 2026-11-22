@@ -31,7 +31,8 @@ def test_glucose_ambiguous_unit_asks_unit():
 
 def test_risk_missing_sex_asked_with_buttons_then_model_called():
     p = P('risk_assessment', 'Tôi 45 tuổi, BMI 29, đường huyết lúc đói 105 mg/dL')
-    assert p.missing == ['male'] and p.replies == ['Giới tính: nam', 'Giới tính: nữ']
+    # Giới tính bắt buộc; HbA1c tùy chọn đi kèm (FPG 105 trong miền mô hình 5 năm) — không tốn thêm lượt.
+    assert p.missing == ['sex', 'hba1c'] and p.replies == ['Giới tính: nam', 'Giới tính: nữ']
     p = P('risk_assessment', 'Tôi 45 tuổi, BMI 29, đường huyết lúc đói 105 mg/dL', 'Giới tính: nam')
     assert p.next_action == 'call_model' and p.prediction.model == 't2d_risk_3y_cn'
     p = P('risk_assessment', 'Tôi 45 tuổi, nam, BMI 29, HbA1c 5,9%, đường huyết lúc đói 105 mg/dL')
@@ -110,3 +111,13 @@ def test_engine_knowledge_answer_uses_llm_and_guard():
     text = ''.join(e.get('text', '') for e in ev if e['type'] == 'delta')
     assert 'vừa phải' in text and '3,7' not in text
     assert any('Bộ kiểm số bỏ 1 câu' in t for t in ev[-1]['trace'])
+
+
+def test_reading_in_message_overrides_llm_knowledge_intent():
+    # qwen3 từng xếp "HbA1c 6,1% là sao" vào kiến thức chung và tự cho là bệnh nhân type 2 "kiểm soát tốt".
+    llm = ScriptedLLM({'intent': 'general_knowledge', 'in_scope': True, 'current_emergency': False,
+                       'emergency_kind': '', 'evidence': ''})
+    f, n = parse_conversation(['HbA1c 6,1% là sao bác sĩ'])
+    assert understand(llm, 'HbA1c 6,1% là sao bác sĩ', [], f, n).intent == 'glucose_reading'
+    f, n = parse_conversation(['HbA1c trên 6,5% là tiểu đường phải không?'])          # câu kiến thức: giữ nguyên
+    assert understand(llm, 'HbA1c trên 6,5% là tiểu đường phải không?', [], f, n).intent == 'general_knowledge'

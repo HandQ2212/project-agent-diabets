@@ -34,7 +34,7 @@ def test_screening_rejects_bad_input():
     (50, 'unknown', 'hypo_level2'), (65, 'post_meal_2h', 'hypo_level1'),
     (75, 'fasting', 'below_target'), (110, 'fasting', 'in_target'), (131, 'pre_meal', 'above_target'),
     (179, 'post_meal_2h', 'in_target'), (180, 'post_meal_2h', 'above_target'),
-    (240, 'unknown', 'context_needed'), (260, 'unknown', 'high'), (320, 'fasting', 'very_high'),
+    (240, 'unknown', 'above_target'), (180, 'unknown', 'context_needed'), (260, 'unknown', 'high'), (320, 'fasting', 'very_high'),
 ])
 def test_classify_reading(mgdl, timing, category):
     assert classify_reading(mgdl, timing).category == category

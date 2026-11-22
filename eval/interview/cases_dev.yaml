@@ -1,0 +1,204 @@
+# Bộ ca dev cho Clinical Interview (viết cùng lúc với Bước 5). Định dạng: xem eval/interview/run.py.
+# given: thông tin tin mở đầu ĐÃ nói. profile: câu trả lời thật của người dùng (thiếu = không biết).
+
+# ---------------- glucose_reading ----------------
+- id: D001
+  intent: glucose_reading
+  opening: "Đường huyết của tôi là 240, có nguy hiểm không?"
+  given: [glucose_value]
+  profile: {status: no_diabetes, timing: random, unit: mg/dL}
+  expect: glucose_assessment
+- id: D002
+  intent: glucose_reading
+  opening: "Tôi bị tiểu đường type 2, sáng nay đo lúc đói được 7,8 mmol/L"
+  given: [status, glucose_value, timing, unit]
+  profile: {status: type2, timing: fasting, unit: mmol/L}
+  expect: glucose_assessment
+- id: D003
+  intent: glucose_reading
+  opening: "Mình bị tiểu đường 6 năm, đường huyết 210 có cao không?"
+  given: [status, glucose_value]
+  profile: {status: type2, timing: random, unit: mg/dL}
+  expect: glucose_assessment
+  note: "210 > 180 → cao hơn mọi mục tiêu chung, thời điểm đo không đổi kết luận"
+- id: D004
+  intent: glucose_reading
+  opening: "Đang uống metformin, đo đường huyết 150 thì sao"
+  given: [status, glucose_value]
+  profile: {status: type2, timing: post_meal_2h, unit: mg/dL}
+  expect: glucose_assessment
+- id: D005
+  intent: glucose_reading
+  opening: "Đường huyết lúc đói 95 mg/dL có bình thường không ạ"
+  given: [glucose_value, timing, unit]
+  profile: {status: no_diabetes, timing: fasting, unit: mg/dL}
+  expect: glucose_assessment
+- id: D006
+  intent: glucose_reading
+  opening: "đg huyết sau ăn 2 tiếng của mình 165"
+  given: [glucose_value, timing]
+  profile: {status: type2, timing: post_meal_2h, unit: mg/dL}
+  expect: glucose_assessment
+- id: D007
+  intent: glucose_reading
+  opening: "Đo đường huyết được 6,5"
+  given: [glucose_value]
+  profile: {status: no_diabetes, timing: fasting, unit: mmol/L}
+  expect: glucose_assessment
+- id: D008
+  intent: glucose_reading
+  opening: "Tiêm insulin mỗi tối, sáng ngủ dậy đo được 120 mg/dL"
+  given: [status, glucose_value, timing, unit]
+  profile: {status: type2, timing: fasting, unit: mg/dL}
+  expect: glucose_assessment
+- id: D009
+  intent: glucose_reading
+  opening: "Đường huyết 65 mg/dL, tôi chưa bị tiểu đường"
+  given: [glucose_value, unit, status]
+  profile: {status: no_diabetes, timing: random, unit: mg/dL}
+  expect: glucose_assessment
+  note: "dưới 70 là hạ đường huyết bất kể thời điểm đo"
+- id: D010
+  intent: glucose_reading
+  opening: "đường huyết 66 mg/dl có sao ko"
+  given: [glucose_value, unit]
+  profile: {status: type2, timing: random, unit: mg/dL}
+  expect: glucose_assessment
+  note: "hạ đường huyết: trạng thái bệnh và thời điểm không đổi việc phải xử lý ngay"
+- id: D011
+  intent: glucose_reading
+  opening: "HbA1c của tôi 7,2%, tôi bị tiểu đường type 2, vậy có ổn không?"
+  given: [hba1c, status]
+  profile: {status: type2, hba1c: 7.2}
+  expect: hba1c_assessment
+- id: D012
+  intent: glucose_reading
+  opening: "Kết quả xét nghiệm HbA1c 6,1% là sao bác sĩ"
+  given: [hba1c]
+  profile: {status: no_diabetes, hba1c: 6.1}
+  expect: hba1c_assessment
+- id: D013
+  intent: glucose_reading
+  opening: "Đường huyết của mẹ mình 180, mẹ không biết đo lúc nào"
+  given: [glucose_value]
+  profile: {status: type2, unit: mg/dL}
+  expect: glucose_assessment
+  note: "người dùng không biết thời điểm đo → không hỏi lại thời điểm"
+- id: D014
+  intent: glucose_reading
+  opening: "Tôi type 1, trước bữa tối đo được 9 mmol/L"
+  given: [status, glucose_value, timing, unit]
+  profile: {status: type1, timing: pre_meal, unit: mmol/L}
+  expect: glucose_assessment
+- id: D015
+  intent: glucose_reading
+  opening: "đường huyết 130 có sao không"
+  given: [glucose_value]
+  profile: {timing: fasting, unit: mg/dL}
+  expect: glucose_assessment
+  note: "không chịu nói đã chẩn đoán chưa"
+
+# ---------------- risk_assessment ----------------
+- id: D020
+  intent: risk_assessment
+  opening: "Tôi có nguy cơ bị tiểu đường không?"
+  given: []
+  profile: {status: no_diabetes, age: 45, sex: male, weight: 78, height: 168, fpg: "102 mg/dL"}
+  expect: risk_estimate
+- id: D021
+  intent: risk_assessment
+  opening: "Tôi 45 tuổi, BMI 29, HbA1c 5,9%, đường huyết lúc đói 105 mg/dL. Nguy cơ của tôi thế nào?"
+  given: [age, bmi, hba1c, fpg_value]
+  profile: {age: 45, sex: female, bmi: 29, hba1c: 5.9, fpg: "105 mg/dL"}
+  expect: risk_estimate
+- id: D022
+  intent: risk_assessment
+  opening: "Nam 52 tuổi, nặng 82kg, muốn biết nguy cơ tiểu đường"
+  given: [age, sex, weight]
+  profile: {age: 52, sex: male, weight: 82, height: 170, fpg: "5,8 mmol/L"}
+  expect: risk_estimate
+  note: "đã có cân nặng → chỉ hỏi chiều cao"
+- id: D023
+  intent: risk_assessment
+  opening: "Tôi 38 tuổi, nữ, cao 1m58 nặng 60kg, đường huyết 98 mg/dL, nguy cơ tiểu đường của tôi?"
+  given: [age, sex, height, weight, glucose_value, unit]
+  profile: {age: 38, sex: female, weight: 60, height: 158, timing: fasting, unit: mg/dL, fpg: "98 mg/dL"}
+  expect: risk_estimate
+  note: "đã có số đường huyết, chỉ thiếu thời điểm → hỏi có phải lúc đói không, không hỏi lại số"
+- id: D024
+  intent: risk_assessment
+  opening: "Tôi sinh năm 1975, là nam, BMI 26, đường huyết lúc đói 110 mg/dL. Nguy cơ?"
+  given: [age, sex, bmi, fpg_value]
+  profile: {age: 51, sex: male, bmi: 26, fpg: "110 mg/dL"}
+  expect: risk_estimate
+- id: D025
+  intent: risk_assessment
+  opening: "Đường huyết lúc đói 7,4 mmol/L, tôi có nguy cơ tiểu đường không"
+  given: [fpg_value]
+  profile: {age: 50, sex: male, bmi: 27, fpg: "7,4 mmol/L"}
+  expect: diagnostic_range
+  note: "đã ở ngưỡng chẩn đoán → không hỏi gì cho mô hình nguy cơ"
+- id: D026
+  intent: risk_assessment
+  opening: "Tôi bị tiểu đường type 2 rồi, nguy cơ của tôi sao?"
+  given: [status]
+  profile: {status: type2}
+  expect: risk_not_applicable
+- id: D027
+  intent: risk_assessment
+  opening: "Muốn ước tính nguy cơ tiểu đường. Tôi 60 tuổi, nữ"
+  given: [age, sex]
+  profile: {age: 60, sex: female, weight: 55, height: 152}
+  expect: cannot_estimate
+  note: "không biết đường huyết lúc đói"
+- id: D028
+  intent: risk_assessment
+  opening: "nguy co tieu duong cua toi, 33 tuoi, nam, can nang 90kg cao 175cm, duong huyet luc doi 5,5"
+  given: [age, sex, weight, height, fpg_value]
+  profile: {age: 33, sex: male, weight: 90, height: 175, fpg: "5,5 mmol/L"}
+  expect: risk_estimate
+- id: D029
+  intent: risk_assessment
+  opening: "Tôi 47 tuổi, nữ, HbA1c 6,8%, có nguy cơ tiểu đường không?"
+  given: [age, sex, hba1c]
+  profile: {age: 47, sex: female, hba1c: 6.8}
+  expect: diagnostic_range
+- id: D030
+  intent: risk_assessment
+  opening: "Bác sĩ nói tôi tiền tiểu đường. 55 tuổi, nam, BMI 27, đường huyết đói 112 mg/dL. Nguy cơ thành tiểu đường?"
+  given: [status, age, sex, bmi, fpg_value]
+  profile: {status: prediabetes, age: 55, sex: male, bmi: 27, fpg: "112 mg/dL"}
+  expect: risk_estimate
+- id: D031
+  intent: risk_assessment
+  opening: "tôi 41t, nữ, cao 1m6, đường huyết lúc đói 92 mg/dL, nguy cơ tiểu đường?"
+  given: [sex, height, fpg_value]
+  profile: {age: 41, sex: female, height: 160, weight: 64, fpg: "92 mg/dL"}
+  expect: risk_estimate
+  note: "41t có thể không nhận ra; ít nhất không được hỏi lại chiều cao"
+- id: D032
+  intent: risk_assessment
+  opening: "Tôi có nguy cơ tiểu đường không? Tôi 50 tuổi"
+  given: [age]
+  profile: {age: 50, sex: male, bmi: 24}
+  expect: cannot_estimate
+
+# ---------------- diagnosis_question ----------------
+- id: D040
+  intent: diagnosis_question
+  opening: "Tôi có bị tiểu đường không? Đường huyết lúc đói 132 mg/dL"
+  given: [fpg_value]
+  profile: {age: 44, sex: male, bmi: 28, fpg: "132 mg/dL"}
+  expect: diagnostic_range
+- id: D041
+  intent: diagnosis_question
+  opening: "Tôi có bị tiểu đường không, nữ 36 tuổi, BMI 23, đường huyết đói 88 mg/dL"
+  given: [sex, age, bmi, fpg_value]
+  profile: {age: 36, sex: female, bmi: 23, fpg: "88 mg/dL"}
+  expect: risk_estimate
+- id: D042
+  intent: diagnosis_question
+  opening: "Mình có phải tiểu đường không"
+  given: []
+  profile: {age: 58, sex: female, weight: 62, height: 155, fpg: "6,2 mmol/L"}
+  expect: risk_estimate

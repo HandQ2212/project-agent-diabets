@@ -110,7 +110,9 @@ class Text:
     def is_yes_no_question(self, pos: int) -> bool:
         """'Tôi có bị tiểu đường không?' — hỏi, không phải khẳng định."""
         a, b = self.sentence(pos)
-        s = self.f[a:b]
+        # Xét tới hết vế chứa `pos`: "Tôi có bị tiểu đường không, nữ 36 tuổi, ..." vẫn là câu hỏi.
+        comma = re.compile(r'[,;]').search(self.f, pos, b)
+        s = self.f[a:comma.start() if comma else b]
         return bool(re.search(r'\bco (?:bi|mac|phai|the)\b.*\b(?:khong|ko|k|chua|ha|a)\s*$', s.strip()))
 
 

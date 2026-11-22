@@ -248,7 +248,14 @@ Kế hoạch ban đầu:
 - **Xong khi**: ca "Đường huyết của tôi là 240, có nguy hiểm không?" → hỏi đơn vị/thời điểm/triệu chứng qua `clarify`;
   ca "Tôi 45 tuổi, BMI 29, HbA1c 5,9…" → gọi mô hình nguy cơ, diễn giải, không gọi là chẩn đoán.
 
-### Bước 5 — Clinical Interview
+### Bước 5 — Clinical Interview — ✅ xong 22/11/2026
+
+- Đã làm: [backend/clinical/README.md](backend/clinical/README.md#clinical-interview-bước-5) — `interview.py`: bảng slot,
+  biến bắt buộc lấy từ `missing_inputs` của mô hình sẽ gọi, chỉ hỏi khi câu trả lời đổi được kết luận, trí nhớ "đã hỏi /
+  không biết" suy từ history. Đo bằng người dùng giả lập (`python -m eval.interview.run`), bộ dev 31 ca + bộ mù 40 ca:
+  lần chạy đầu trên bộ mù hỏi lại 8 lần/7 ca (Bước 4: 14 lần/9 ca, 8 ca kẹt); trung bình 0,65 lượt hỏi (Bước 4: 1,85).
+
+Kế hoạch ban đầu:
 
 - Bảng thông tin bắt buộc theo intent **và theo feature của mô hình cần gọi**; chọn 1–3 câu hỏi có giá trị nhất.
 - **Xong khi**: không hỏi lại thông tin đã có; số lượt hỏi trung bình được đo.

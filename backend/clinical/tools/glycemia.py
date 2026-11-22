@@ -21,6 +21,7 @@ PRE_MEAL_TARGET = (80, 130)
 POST_MEAL_TARGET_MAX = 180
 HIGH = 250           # TAR mức 2
 VERY_HIGH = 300      # nên kiểm tra ceton nếu kèm triệu chứng/T1D
+HBA1C_TARGET = 7.0   # %, mục tiêu chung cho nhiều người lớn không mang thai (ADA SoC 2025 §6); cá thể hoá bởi bác sĩ
 
 
 def hypoglycemia_level(mgdl: float) -> Literal[0, 1, 2]:
@@ -59,7 +60,7 @@ class ReadingAssessment:
 
 
 def classify_reading(mgdl: float, timing: str, type1: bool = False) -> ReadingAssessment:
-    """Một lần đo của người đã chẩn đoán. Thời điểm chưa rõ → chỉ kết luận được ở hai đầu (hạ / rất cao)."""
+    """Một lần đo của người đã chẩn đoán. Thời điểm chưa rõ → chỉ kết luận được khi < 70 hoặc > 180 mg/dL."""
     if mgdl <= 0:
         raise ValueError('Giá trị phải dương')
     level = hypoglycemia_level(mgdl)
@@ -76,4 +77,7 @@ def classify_reading(mgdl: float, timing: str, type1: bool = False) -> ReadingAs
         return ReadingAssessment(category, 0, ketones)
     if timing == 'post_meal_2h':
         return ReadingAssessment('in_target' if mgdl < POST_MEAL_TARGET_MAX else 'above_target', 0, ketones)
+    if mgdl > POST_MEAL_TARGET_MAX:
+        # Cao hơn cả mục tiêu trước ăn lẫn sau ăn → kết luận như nhau dù đo lúc nào; không cần hỏi thời điểm.
+        return ReadingAssessment('above_target', 0, ketones)
     return ReadingAssessment('context_needed', 0, ketones)

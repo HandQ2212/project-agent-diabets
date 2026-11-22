@@ -1,4 +1,6 @@
 """Parser tất định nhiều lượt: nguồn duy nhất của số đưa vào công cụ/mô hình."""
+from datetime import date
+
 import pytest
 
 from backend.clinical.extract.parser import parse_conversation
@@ -65,3 +67,43 @@ def test_glucose_after_timing_phrase():
 
 def test_ambiguous_fpg_has_no_unit_for_models():
     assert facts('đường huyết lúc đói 45').risk_inputs()['fpg'] == {'value': 45, 'unit': None}
+
+
+def P(msg):
+    return facts(msg)
+
+
+# ---- Bước 5: cách nói lộ ra khi đo Clinical Interview -------------------------------------------------------------
+def test_age_forms():
+    assert P('tôi 41t, nữ, cao 1m6').age == 41
+    assert P('Tôi sinh năm 1975, là nam').age == date.today().year - 1975
+    assert P('đường huyết sau ăn 2t là 150').age is None                   # "2t" = 2 tiếng
+
+
+def test_sex_forms():
+    assert P('tôi 41t, nữ, cao 1m6').sex == 'female'
+    assert P('Mình nam, 1m72, 90kg').sex == 'male'
+    assert P('Mẹ tôi 58 tuổi, BMI 26').sex == 'female'
+    assert P('Tôi 45 tuổi, mẹ tôi bị tiểu đường').sex is None               # tiền sử gia đình, không phải người dùng
+    assert P('Tôi sống ở Việt Nam').sex is None
+
+
+def test_height_forms():
+    assert P('cao 1m6').height_cm == 160 and P('cao 1 mét 58').height_cm == 158 and P('cao 1,7m').height_cm == 170
+
+
+def test_status_not_inferred_from_worry_question_or_family():
+    for m in ['Tôi có bị tiểu đường không, nữ 36 tuổi', 'toi co nguy co tieu duong ko, nam 50t',
+              'dạo này hay lo mình bị tiểu đường', 'Vậy là em bị tiểu đường rồi phải không ạ?',
+              'Tôi 45 tuổi, mẹ tôi bị tiểu đường']:
+        assert P(m).diabetes_status == 'unknown', m
+    assert P('Mình bị tiểu đường 6 năm, đường huyết 210').diabetes_status == 'type2'
+    assert P('Bố em đang tiêm insulin, đo được 9.4 mmol/l').diabetes_status == 'type2'
+    assert P('Em ko bị ĐTĐ').diabetes_status == 'no_diabetes'
+
+
+def test_timing_forms():
+    assert P('Ăn tối xong khoảng 2 tiếng em đo được 8,9 mmol/L').timings == ['post_meal_2h']
+    assert P('tối trước khi đi ngủ đo được 9.4 mmol/l').timings == ['bedtime']
+    assert P('FPG 95 mg/dL').timings == ['fasting']
+    assert [g.value for g in P('đg huyết của t 185 có cao ko').glucose] == [185]   # "t" = tôi, không phải "type"

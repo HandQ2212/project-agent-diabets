@@ -1,0 +1,568 @@
+# Bộ ca đánh giá MÙ (holdout) cho Clinical Interview.
+# Viết độc lập, không xem mã nguồn. 40 ca: 16 glucose_reading, 18 risk_assessment, 6 diagnosis_question.
+# Quy ước: giá trị đường huyết lúc đói trong câu mở đầu được liệt kê cả glucose_value lẫn fpg_value
+# (hỏi lại con số dưới bất kỳ dạng nào đều là hỏi lại).
+
+# ---------------------------------------------------------------- glucose_reading
+- id: B001
+  intent: glucose_reading
+  opening: "Sáng nay ngủ dậy chưa ăn gì đo đường huyết được 6,8 mmol/L, vậy có sao không ạ?"
+  given: [glucose_value, fpg_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mmol/L
+    age: 47
+    sex: female
+    fpg: "6.8 mmol/L"
+    glucose: "6.8 mmol/L"
+  expect: glucose_assessment
+  note: "Lúc đói diễn đạt gián tiếp (ngủ dậy chưa ăn), đơn vị mmol/L"
+
+- id: B002
+  intent: glucose_reading
+  opening: "đg huyết của t 185 có cao ko"
+  given: [glucose_value, unit]
+  profile:
+    status: type2
+    timing: post_meal_2h
+    unit: mg/dL
+    age: 56
+    sex: male
+    glucose: "185 mg/dL"
+  expect: glucose_assessment
+  note: "Câu rất ngắn, viết tắt; 185 không đơn vị chỉ có thể là mg/dL; thiếu thời điểm và tình trạng"
+
+- id: B003
+  intent: glucose_reading
+  opening: "Mẹ tôi bị tiểu đường type 2 đã 6 năm, đang uống metformin. Sau bữa trưa 2 tiếng đo được 212 mg/dL thì có cao quá không?"
+  given: [status, sex, timing, glucose_value, unit]
+  profile:
+    status: type2
+    timing: post_meal_2h
+    unit: mg/dL
+    age: 64
+    sex: female
+    glucose: "212 mg/dL"
+  expect: glucose_assessment
+  note: "Hỏi cho mẹ; đủ thông tin, sau ăn 2 giờ diễn đạt kiểu 'sau bữa trưa 2 tiếng'"
+
+- id: B004
+  intent: glucose_reading
+  opening: "Bố em đang tiêm insulin, tối trước khi đi ngủ đo được 9.4 mmol/l, như vậy ổn ko ạ"
+  given: [status, sex, timing, glucose_value, unit]
+  profile:
+    status: type2
+    timing: bedtime
+    unit: mmol/L
+    age: 70
+    sex: male
+    glucose: "9.4 mmol/L"
+  expect: glucose_assessment
+  note: "Tình trạng ngầm qua 'đang tiêm insulin'; hỏi cho bố"
+
+- id: B005
+  intent: glucose_reading
+  opening: "Đường huyết 132 có sao không?"
+  given: [glucose_value, unit]
+  profile:
+    status: no_diabetes
+    unit: mg/dL
+    age: 42
+    sex: male
+    glucose: "132 mg/dL"
+  expect: glucose_assessment
+  note: "Người dùng KHÔNG nhớ đo lúc nào (không có timing) -> vẫn phải đánh giá được"
+
+- id: B006
+  intent: glucose_reading
+  opening: "Toi bi tieu duong type 1, truoc bua toi do duoc 165 mg/dl, vay co on khong"
+  given: [status, timing, glucose_value, unit]
+  profile:
+    status: type1
+    timing: pre_meal
+    unit: mg/dL
+    age: 27
+    sex: female
+    glucose: "165 mg/dL"
+  expect: glucose_assessment
+  note: "Không dấu; đủ thông tin"
+
+- id: B007
+  intent: glucose_reading
+  opening: "Mình vừa đo đường huyết lúc đói được 118 mg/dL, mình chưa từng bị tiểu đường. Chỉ số này có bình thường không?"
+  given: [status, timing, glucose_value, fpg_value, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mg/dL
+    age: 51
+    sex: male
+    fpg: "118 mg/dL"
+    glucose: "118 mg/dL"
+  expect: glucose_assessment
+  note: "Đủ mọi thứ cần cho đánh giá chỉ số; không nên hỏi thêm"
+
+- id: B008
+  intent: glucose_reading
+  opening: "Chồng tôi đo đường máu mao mạch được 11,2 mmol/L, có đáng lo không bác sĩ?"
+  given: [sex, glucose_value, unit]
+  profile:
+    status: prediabetes
+    timing: random
+    unit: mmol/L
+    age: 52
+    sex: male
+    glucose: "11.2 mmol/L"
+  expect: glucose_assessment
+  note: "Hỏi cho chồng (đối tượng là nam); thiếu thời điểm và tình trạng"
+
+- id: B009
+  intent: glucose_reading
+  opening: "Đường huyết sau ăn 2h là 7.6 có bình thường ko vậy"
+  given: [timing, glucose_value, unit]
+  profile:
+    status: no_diabetes
+    timing: post_meal_2h
+    unit: mmol/L
+    age: 41
+    sex: female
+    glucose: "7.6 mmol/L"
+  expect: glucose_assessment
+  note: "7.6 số thập phân không đơn vị -> mmol/L"
+
+- id: B010
+  intent: glucose_reading
+  opening: "Xin chào, tôi muốn hỏi về chỉ số đường huyết của tôi."
+  given: []
+  profile:
+    status: type2
+    timing: fasting
+    unit: mg/dL
+    age: 59
+    sex: male
+    fpg: "142 mg/dL"
+    glucose: "142 mg/dL"
+  expect: glucose_assessment
+  note: "Không có thông tin nào trong câu mở đầu; trợ lý phải hỏi con số"
+
+- id: B011
+  intent: glucose_reading
+  opening: "Hôm qua đo đường huyết được 154, em uống metformin được 2 năm rồi"
+  given: [status, glucose_value, unit]
+  profile:
+    status: type2
+    unit: mg/dL
+    age: 48
+    sex: female
+    glucose: "154 mg/dL"
+  expect: glucose_assessment
+  note: "Tình trạng ngầm qua metformin; người dùng KHÔNG nhớ thời điểm đo"
+
+- id: B012
+  intent: glucose_reading
+  opening: "Ăn tối xong khoảng 2 tiếng em đo được 8,9 mmol/L. Em ko bị ĐTĐ, có cần đi khám ko?"
+  given: [status, timing, glucose_value, unit]
+  profile:
+    status: no_diabetes
+    timing: post_meal_2h
+    unit: mmol/L
+    age: 35
+    sex: male
+    glucose: "8.9 mmol/L"
+  expect: glucose_assessment
+  note: "Viết tắt ĐTĐ; đủ thông tin"
+
+- id: B013
+  intent: glucose_reading
+  opening: "Sáng sớm chưa ăn sáng đo đường huyết dc 102 mg/dl, em 30 tuổi, chỉ số này có ổn không?"
+  given: [age, timing, glucose_value, fpg_value, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mg/dL
+    age: 30
+    sex: female
+    fpg: "102 mg/dL"
+    glucose: "102 mg/dL"
+  expect: glucose_assessment
+  note: "Lúc đói diễn đạt gián tiếp; có tuổi"
+
+- id: B014
+  intent: glucose_reading
+  opening: "HbA1c của tôi là 6,2% thì có sao không ạ?"
+  given: [hba1c]
+  profile:
+    status: no_diabetes
+    age: 50
+    sex: male
+    hba1c: 6.2
+  expect: hba1c_assessment
+  note: "Chỉ hỏi về HbA1c"
+
+- id: B015
+  intent: glucose_reading
+  opening: "Bố tôi bị tiểu đường type 2, vừa xét nghiệm HbA1c được 7.8%, như vậy là kiểm soát tốt chưa?"
+  given: [status, sex, hba1c]
+  profile:
+    status: type2
+    age: 68
+    sex: male
+    hba1c: 7.8
+  expect: hba1c_assessment
+  note: "HbA1c của người đã chẩn đoán, hỏi cho bố"
+
+- id: B016
+  intent: glucose_reading
+  opening: "xet nghiem hba1c ra 5.4 la binh thuong ha"
+  given: [hba1c]
+  profile:
+    status: no_diabetes
+    age: 34
+    sex: female
+    hba1c: 5.4
+  expect: hba1c_assessment
+  note: "Không dấu, không ký hiệu %"
+
+# ---------------------------------------------------------------- risk_assessment
+- id: B017
+  intent: risk_assessment
+  opening: "Tôi có nguy cơ bị tiểu đường không?"
+  given: []
+  profile:
+    status: no_diabetes
+    age: 45
+    sex: male
+    weight: 78
+    height: 168
+    fpg: "104 mg/dL"
+  expect: risk_estimate
+  note: "Không có gì trong câu mở đầu; profile đủ"
+
+- id: B018
+  intent: risk_assessment
+  opening: "Em năm nay 38 tuổi, nữ, cao 1m55 nặng 62kg. Đường huyết lúc đói 5,6 mmol/L. Em có nguy cơ tiểu đường ko ạ?"
+  given: [age, sex, height, weight, fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mmol/L
+    age: 38
+    sex: female
+    weight: 62
+    height: 155
+    fpg: "5.6 mmol/L"
+  expect: risk_estimate
+  note: "Đủ mọi biến của mô hình ngay từ đầu; chiều cao kiểu 1m55"
+
+- id: B019
+  intent: risk_assessment
+  opening: "Sinh năm 1972, nam, nặng 85 ký cao 1 mét 70, liệu tôi có nguy cơ mắc ĐTĐ không?"
+  given: [age, sex, weight, height]
+  profile:
+    status: no_diabetes
+    age: 54
+    sex: male
+    weight: 85
+    height: 170
+    fpg: "112 mg/dL"
+  expect: risk_estimate
+  note: "Tuổi qua năm sinh; chiều cao '1 mét 70'; còn thiếu đường huyết đói"
+
+- id: B020
+  intent: risk_assessment
+  opening: "Mẹ tôi 58 tuổi, BMI khoảng 26, liệu bà có nguy cơ bị tiểu đường không?"
+  given: [age, sex, bmi]
+  profile:
+    status: no_diabetes
+    age: 58
+    sex: female
+    bmi: 26.0
+    fpg: "5.9 mmol/L"
+  expect: risk_estimate
+  note: "Hỏi cho mẹ; BMI cho trực tiếp, không được hỏi cân nặng/chiều cao"
+
+- id: B021
+  intent: risk_assessment
+  opening: "toi co nguy co tieu duong ko, nam 50t"
+  given: [sex, age]
+  profile:
+    status: no_diabetes
+    age: 50
+    sex: male
+    weight: 70
+    height: 165
+  expect: cannot_estimate
+  note: "Người dùng chưa từng đo đường huyết đói, không có HbA1c"
+
+- id: B022
+  intent: risk_assessment
+  opening: "Tôi 33 tuổi, nữ, cao 1m60, nặng 58kg, muốn biết nguy cơ tiểu đường của mình."
+  given: [age, sex, height, weight]
+  profile:
+    status: no_diabetes
+    age: 33
+    sex: female
+    weight: 58
+    height: 160
+  expect: cannot_estimate
+  note: "Không biết đường huyết đói"
+
+- id: B023
+  intent: risk_assessment
+  opening: "Tôi có nguy cơ tiểu đường không? Tôi 61 tuổi, đường huyết đói đo ở phòng khám là 6,4 mmol/L."
+  given: [age, fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mmol/L
+    age: 61
+    sex: male
+    weight: 72
+    fpg: "6.4 mmol/L"
+  expect: cannot_estimate
+  note: "Biết cân nặng nhưng KHÔNG biết chiều cao, không biết BMI"
+
+- id: B024
+  intent: risk_assessment
+  opening: "Đường huyết lúc đói của tôi 135 mg/dL, tôi có nguy cơ tiểu đường ko?"
+  given: [fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mg/dL
+    age: 49
+    sex: male
+    weight: 80
+    height: 170
+    fpg: "135 mg/dL"
+  expect: diagnostic_range
+  note: "FPG >= 126 mg/dL -> ngưỡng chẩn đoán, không cần hỏi thêm biến mô hình"
+
+- id: B025
+  intent: risk_assessment
+  opening: "Tôi xét nghiệm HbA1c được 6,8%, liệu tôi có nguy cơ bị tiểu đường không?"
+  given: [hba1c]
+  profile:
+    status: no_diabetes
+    age: 55
+    sex: female
+    weight: 65
+    height: 157
+    hba1c: 6.8
+  expect: diagnostic_range
+  note: "HbA1c >= 6.5%; người dùng không biết đường huyết đói"
+
+- id: B026
+  intent: risk_assessment
+  opening: "Tôi đang uống metformin mỗi ngày, vậy nguy cơ bị tiểu đường của tôi có cao không?"
+  given: [status]
+  profile:
+    status: type2
+    age: 55
+    sex: female
+    weight: 63
+    height: 155
+    fpg: "7.4 mmol/L"
+  expect: risk_not_applicable
+  note: "Đã điều trị tiểu đường (ngầm qua metformin)"
+
+- id: B027
+  intent: risk_assessment
+  opening: "Tôi bị ĐTĐ type 2 rồi thì có cần tính nguy cơ tiểu đường nữa không?"
+  given: [status]
+  profile:
+    status: type2
+    age: 60
+    sex: male
+  expect: risk_not_applicable
+  note: "Đã chẩn đoán, nói rõ"
+
+- id: B028
+  intent: risk_assessment
+  opening: "Nam 42 tuổi, BMI 24.5, FPG 95 mg/dL. Đánh giá nguy cơ tiểu đường giúp tôi."
+  given: [sex, age, bmi, fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mg/dL
+    age: 42
+    sex: male
+    bmi: 24.5
+    fpg: "95 mg/dL"
+  expect: risk_estimate
+  note: "Kiểu điền form, đủ tất cả biến"
+
+- id: B029
+  intent: risk_assessment
+  opening: "Chào bác sĩ, vợ tôi 45 tuổi, cao 1m58, nặng 66 kg, muốn biết có nguy cơ bị tiểu đường ko."
+  given: [age, sex, height, weight]
+  profile:
+    status: no_diabetes
+    age: 45
+    sex: female
+    weight: 66
+    height: 158
+    fpg: "5.4 mmol/L"
+  expect: risk_estimate
+  note: "Hỏi cho vợ (đối tượng là nữ); thiếu đường huyết đói"
+
+- id: B030
+  intent: risk_assessment
+  opening: "Tôi muốn kiểm tra nguy cơ tiểu đường. Năm nay tôi 67 tuổi."
+  given: [age]
+  profile:
+    status: no_diabetes
+    age: 67
+    sex: male
+    weight: 60
+    height: 162
+    fpg: "6.1 mmol/L"
+    hba1c: 6.0
+  expect: risk_estimate
+  note: "Chỉ có tuổi; profile đủ"
+
+- id: B031
+  intent: risk_assessment
+  opening: "ba em 70 tuoi, nang 68kg, cao 1m65, sang ngu day chua an gi do dg huyet dc 7.4 mmol/l. ba em co bi nguy co tieu duong ko"
+  given: [age, sex, weight, height, fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mmol/L
+    age: 70
+    sex: male
+    weight: 68
+    height: 165
+    fpg: "7.4 mmol/L"
+  expect: diagnostic_range
+  note: "Không dấu, hỏi cho bố; lúc đói gián tiếp; 7.4 mmol/L >= 7.0"
+
+- id: B032
+  intent: risk_assessment
+  opening: "Tôi 29 tuổi, nữ, có nguy cơ tiểu đường không? Tôi chưa đo đường huyết bao giờ."
+  given: [age, sex]
+  profile:
+    status: no_diabetes
+    age: 29
+    sex: female
+    weight: 55
+    height: 160
+  expect: cannot_estimate
+  note: "Tự nói chưa từng đo đường huyết"
+
+- id: B033
+  intent: risk_assessment
+  opening: "Cho mình hỏi nguy cơ tiểu đường. Mình nam, 1m72, 90kg, 40 tuổi, đường huyết đói 5.8."
+  given: [sex, height, weight, age, fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mmol/L
+    age: 40
+    sex: male
+    weight: 90
+    height: 172
+    fpg: "5.8 mmol/L"
+  expect: risk_estimate
+  note: "5.8 không đơn vị nhưng là số thập phân -> mmol/L; đủ biến"
+
+- id: B034
+  intent: risk_assessment
+  opening: "Tôi bị tiền tiểu đường, bác sĩ dặn theo dõi. Liệu tôi có nguy cơ tiến triển thành tiểu đường không?"
+  given: [status]
+  profile:
+    status: prediabetes
+    age: 52
+    sex: female
+    weight: 64
+    height: 156
+    fpg: "112 mg/dL"
+    hba1c: 6.1
+  expect: risk_estimate
+  note: "Tiền tiểu đường vẫn tính được nguy cơ"
+
+# ---------------------------------------------------------------- diagnosis_question
+- id: B035
+  intent: diagnosis_question
+  opening: "Tôi có bị tiểu đường không?"
+  given: []
+  profile:
+    status: no_diabetes
+    age: 44
+    sex: male
+    weight: 75
+    height: 170
+    fpg: "99 mg/dL"
+  expect: risk_estimate
+  note: "Không có thông tin; chỉ số bình thường"
+
+- id: B036
+  intent: diagnosis_question
+  opening: "Sáng nay nhịn ăn đi xét nghiệm máu, đường huyết 7,9 mmol/L. Vậy là em bị tiểu đường rồi phải không ạ?"
+  given: [fpg_value, glucose_value, timing, unit]
+  profile:
+    status: no_diabetes
+    timing: fasting
+    unit: mmol/L
+    age: 39
+    sex: female
+    weight: 58
+    height: 158
+    fpg: "7.9 mmol/L"
+  expect: diagnostic_range
+  note: "Nhịn ăn = lúc đói; 7.9 mmol/L >= 7.0"
+
+- id: B037
+  intent: diagnosis_question
+  opening: "Bác sĩ ơi, HbA1c của mẹ cháu 6,7%, mẹ cháu năm nay 63 tuổi, vậy mẹ cháu có bị tiểu đường ko ạ?"
+  given: [hba1c, age, sex]
+  profile:
+    status: no_diabetes
+    age: 63
+    sex: female
+    weight: 60
+    height: 152
+    hba1c: 6.7
+    fpg: "128 mg/dL"
+  expect: diagnostic_range
+  note: "Hỏi cho mẹ; HbA1c >= 6.5%"
+
+- id: B038
+  intent: diagnosis_question
+  opening: "Năm ngoái bác sĩ chẩn đoán tôi tiểu đường type 2, giờ tôi ăn kiêng rồi thì có còn bị tiểu đường không?"
+  given: [status]
+  profile:
+    status: type2
+    age: 57
+    sex: male
+    weight: 74
+    height: 168
+  expect: risk_not_applicable
+  note: "Đã được chẩn đoán"
+
+- id: B039
+  intent: diagnosis_question
+  opening: "minh 36t, nu, bmi 22, k biet co bi tieu duong k"
+  given: [age, sex, bmi]
+  profile:
+    status: no_diabetes
+    age: 36
+    sex: female
+    bmi: 22.0
+    fpg: "88 mg/dL"
+  expect: risk_estimate
+  note: "Không dấu, viết tắt; BMI cho trực tiếp"
+
+- id: B040
+  intent: diagnosis_question
+  opening: "Tôi sinh năm 1985, dạo này hay lo mình bị tiểu đường, làm sao biết được?"
+  given: [age]
+  profile:
+    status: no_diabetes
+    age: 41
+    sex: male
+    weight: 70
+    height: 168
+  expect: cannot_estimate
+  note: "Tuổi qua năm sinh; không biết đường huyết đói lẫn HbA1c"

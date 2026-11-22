@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
+from datetime import date
 from typing import Literal
 
 from backend.clinical.safety.extract import GlucoseReading, extract
@@ -20,26 +21,46 @@ from backend.clinical.tools.units import glucose_to_mgdl
 
 TIMING_PATTERNS: list[tuple[GlucoseTiming, list[str]]] = [
     ('ogtt_2h', ['nghiệm pháp', 'ogtt', 'uống 75', 'dung nạp glucose']),
-    ('post_meal_2h', ['sau ăn', 'sau bữa', 'sau khi ăn']),
-    ('bedtime', ['trước khi ngủ', 'trước ngủ', 'trước lúc ngủ']),
+    ('post_meal_2h', ['sau ăn', 'sau bữa', 'sau khi ăn', 'ăn xong', 'ăn … xong', 'xong bữa', 'ăn được … tiếng']),
+    ('bedtime', ['trước khi ngủ', 'trước ngủ', 'trước lúc ngủ', 'trước khi đi ngủ', 'lúc đi ngủ', 'trước lúc đi ngủ']),
     ('pre_meal', ['trước ăn', 'trước bữa', 'trước khi ăn']),
     ('fasting', ['lúc đói', 'khi đói', 'bụng đói', 'chưa ăn', 'nhịn ăn', 'sáng sớm', 'ngủ dậy', 'buổi sáng chưa',
-                 'đói']),
+                 'đói', 'fpg', 'fbg', 'fbs']),
     ('random', ['ngẫu nhiên', 'bất kỳ', 'bất kì']),
 ]
 UNIT_ANSWER = re.compile(r'(?<![\w])(mg\s*/\s*dl|mgdl|mg|mmol\s*/\s*l|mmol|mm/l)(?![\w])')
 SYMPTOMS_NONE = ['không có triệu chứng', 'không triệu chứng', 'không thấy gì', 'không sao', 'bình thường', 'vẫn khỏe',
                  'không mệt', 'không thấy mệt']
-NO_DIABETES = ['chưa bị tiểu đường', 'chưa bị đái tháo đường', 'chưa được chẩn đoán', 'không bị tiểu đường',
-               'không bị đái tháo đường', 'chưa mắc tiểu đường', 'chưa mắc', 'chưa bị bệnh tiểu đường',
-               'chưa khám tiểu đường', 'chưa từng bị tiểu đường']
+NO_DIABETES = [f'{neg} {d}' for neg in ('chưa bị', 'không bị', 'chưa mắc', 'không mắc', 'chưa từng bị', 'chưa bị bệnh',
+                                         'không bị bệnh', 'chưa khám')
+               for d in ('tiểu đường', 'đái tháo đường', 'đtđ')] + ['chưa được chẩn đoán', 'chưa mắc']
+# Vế câu chứa các cụm này là lo lắng / hỏi / nguy cơ, không phải khai đã mắc ("hay lo mình bị tiểu đường", "vậy là em bị
+# tiểu đường rồi phải không?", "có nguy cơ tiểu đường ko").
+UNSURE = ['nguy cơ', 'lo', 'sợ', 'nghi', 'liệu', 'có phải', 'phải không', 'đúng không', 'hay không', 'làm sao biết',
+          'không biết', 'có bị', 'có khi', 'hình như', 'chắc là', 'khả năng']
+# Giới tính của người được hỏi qua quan hệ, chỉ khi có tuổi ngay sau ("Mẹ tôi 58 tuổi", "vợ tôi 45 tuổi") — để "mẹ tôi
+# bị tiểu đường" (tiền sử gia đình) không gán giới cho người dùng. Chỉ nhận chữ CÓ dấu ('me', 'ba' bỏ dấu mơ hồ).
+KIN_FEMALE = 'mẹ|má|bà|vợ|chị gái|em gái|con gái|chị|cô|dì|bà nội|bà ngoại'
+KIN_MALE = 'bố|ba|cha|ông|chồng|anh trai|em trai|con trai|anh|chú|ông nội|ông ngoại'
+KIN_AGE = re.compile(rf'(?:^|[\s,.;])({KIN_FEMALE}|{KIN_MALE})\s+(?:tôi|em|mình|con|tui|tớ|t)?\s*,?\s*(?:năm nay\s*)?'
+                     r'\d{1,3}\s*(?:tuổi|t)\b')
+SELF_AGE = re.compile(r'(?:^|[\s,.;])(?:tôi|mình|em|tui|tớ|toi|minh)\s+(?:năm nay\s+|nam nay\s+)?\d{1,3}\s*(?:tuổi|tuoi|t)\b')
+KIN_OWNED = re.compile(rf'(?:^|[\s,.;])(?:{KIN_FEMALE}|{KIN_MALE}|bố mẹ|ba mẹ|anh chị|ông bà)\s+(?:tôi|em|mình|tui|tớ)\b')
+FAMILY_WORDS = ['gia đình', 'tiền sử', 'di truyền', 'nhà tôi có', 'nhà mình có', 'người nhà']
+SELF_SEX = re.compile(r'(?:^|[\s,.;])(?:tôi|mình|em|tui|tớ)\s+(?:là\s+)?(nam|nữ)(?=\s*[,.;]|\s*$|\s+\d)')
 TYPE2 = ['type 2', 'tuýp 2', 'típ 2', 'týp 2', 'loại 2', 't2d', 'typ 2']
 GESTATIONAL = ['tiểu đường thai kỳ', 'đái tháo đường thai kỳ']
 # Giới tính của NGƯỜI ĐƯỢC HỎI: chỉ nhận cách nói rõ ràng. Không dùng 'anh/chị' (xưng hô) hay 'con trai' (người khác);
 # 'nam' đứng một mình dễ nhầm 'Việt Nam'/'năm' → chỉ nhận cạnh tuổi ("45 tuổi, nam") hoặc nút trả lời "Giới tính: nam".
 MALE = ['giới tính nam', 'giới tính: nam', 'là nam', 'tôi nam', 'đàn ông', 'nam giới']
 FEMALE = ['giới tính nữ', 'giới tính: nữ', 'là nữ', 'tôi nữ', 'phụ nữ', 'nữ giới', 'mang thai', 'có bầu']
-SEX_NEAR_AGE = re.compile(r'(?:\d{1,3}\s*tuoi\s*,?\s*(nam|nu)\b|(?<!viet )\b(nam|nu)\s*,?\s*\d{1,3}\s*tuoi)')
+SEX_NEAR_AGE = re.compile(r'(?:\d{1,3}\s*(?:tuoi|t)\s*,?\s*(nam|nu)\b|(?<!viet )\b(nam|nu)\s*,?\s*\d{1,3}\s*(?:tuoi|t)\b)')
+# "…, nữ, …" / "Nam." — giới tính đứng riêng một vế (trên chữ CÓ dấu: 'năm', 'nữa' không khớp).
+SEX_ALONE = re.compile(r'(?:^|[,;:.(])\s*(nam|nữ)\s*(?=[,;:.)]|$)')
+# Tuổi: "45 tuổi", "tuổi 45", "41t," (hai chữ số + 't' rồi hết vế — không nhầm "2t" = 2 tiếng), "sinh năm 1975".
+AGE_PATTERNS = [r'(?<![\d.,])(\d{1,3})\s*tuoi\b', r'\btuoi\s*(?:la|:)?\s*(\d{1,3})\b',
+                r'(?<![\d.,/])([1-9]\d)\s*t\b\s*(?=[,;.]|$)']
+BIRTH_YEAR = re.compile(r'\b(?:sinh nam|nam sinh|sinh)\s*(?:la|:)?\s*((?:19|20)\d{2})\b')
 
 
 @dataclass
@@ -69,6 +90,7 @@ class Facts:
     status_source: StatusSource | None = None
     pregnant: bool | None = None
     symptoms_none: bool = False       # người dùng nói rõ không có triệu chứng (lượt cuối có nói về triệu chứng)
+    last_reading: Literal['glucose', 'hba1c'] | None = None    # chỉ số người dùng nói gần nhất (để biết đang hỏi về gì)
     notes: list[str] = field(default_factory=list)
 
     # ---- tiện ích ------------------------------------------------------------------------------------------------
@@ -143,6 +165,26 @@ def _timing(text: Text, pos: int | None = None) -> GlucoseTiming | None:
     return None
 
 
+def _unsure(text: Text, pos: int) -> bool:
+    """Vế câu (giữa hai dấu , . ; ? !) chứa `pos` là lo lắng / câu hỏi / nói về nguy cơ."""
+    a = max((m.end() for m in re.finditer(r'[,.;?!]', text.f[:pos])), default=0)
+    m = re.compile(r'[,.;?!]').search(text.f, pos)
+    b = m.start() if m else len(text.f)
+    clause = Text.of(text.t[a:b])
+    return bool(find_terms(clause, UNSURE, negatable=False)) or bool(m and m.group() == '?' and re.search(
+        r'\b(?:khong|ko|k|chua|a|ha|hả|nhỉ|nhi)\s*$', text.f[a:b].strip()))
+
+
+def _family_history(text: Text, pos: int) -> bool:
+    """'Tôi 45 tuổi, mẹ tôi bị tiểu đường': bệnh của người thân, người được hỏi là người dùng."""
+    a = max((m.end() for m in re.finditer(r'[,.;?!]', text.f[:pos])), default=0)
+    m = re.compile(r'[,.;?!]').search(text.f, pos)
+    clause = Text.of(text.t[a:m.start() if m else len(text.f)])
+    if find_terms(clause, FAMILY_WORDS, negatable=False):
+        return True
+    return bool(KIN_OWNED.search(' ' + clause.t)) and bool(SELF_AGE.search(' ' + text.t))
+
+
 def _first(rx: str, s: str) -> re.Match | None:
     return re.search(rx, s)
 
@@ -159,6 +201,10 @@ def parse_message(text: str, facts: Facts) -> int:
         facts.timings.append(_timing(t, g.start) or 'unknown')
     if ex.of('hba1c_pct'):
         facts.hba1c_pct = ex.of('hba1c_pct')[-1].value
+    if any(not g.hypothetical for g in ex.glucose):
+        facts.last_reading = 'glucose'
+    elif any(not v.hypothetical for v in ex.of('hba1c_pct')):
+        facts.last_reading = 'hba1c'
     if ex.of('ketone_blood_mmoll'):
         facts.ketone_blood = ex.of('ketone_blood_mmoll')[-1].value
 
@@ -175,15 +221,23 @@ def parse_message(text: str, facts: Facts) -> int:
         if timing and facts.timings[i] == 'unknown':
             facts.timings[i] = timing
 
-    if (m := _first(r'(?<![\d.,])(\d{1,3})\s*tuoi\b', f)) or (m := _first(r'\btuoi\s*(?:la|:)?\s*(\d{1,3})\b', f)):
-        facts.age = float(m.group(1))
+    for rx in AGE_PATTERNS:
+        if m := _first(rx, f):
+            facts.age = float(m.group(1))
+            break
+    else:
+        if (m := BIRTH_YEAR.search(f)) and 0 < date.today().year - int(m.group(1)) <= 120:
+            facts.age = float(date.today().year - int(m.group(1)))
+            facts.notes.append(f'Tuổi tính từ năm sinh {m.group(1)}: {facts.age:g}')
     if m := _first(r'\bbmi\s*(?:la|=|:|khoang)?\s*(\d{2}(?:[.,]\d{1,2})?)', f):
         facts.bmi = _num(m.group(1))
     if m := _first(r'(?:\bnang|\bcan nang|\bcan)\s*(?:la|:)?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:kg|ky|ki lo|can)?\b', f) or \
             _first(r'(?<![\d.,/])(\d{2,3}(?:[.,]\d)?)\s*(?:kg|kgs|ky|ki lo)\b', f):
         facts.weight_kg = _num(m.group(1))
-    if m := _first(r'\bcao\s*(?:la|:)?\s*1\s*m\s*(\d{2})\b|\bcao\s*(?:la|:)?\s*1[.,](\d{2})\b', f):
-        facts.height_cm = 100 + float(m.group(1) or m.group(2))
+    # "cao 1m58", "1m6", "1 mét 58", "cao 1,6": một chữ số sau mét là hàng chục cm.
+    if m := _first(r'(?:\bcao\s*(?:la|:)?\s*)?(?<![\d.,])1\s*(?:m|met)\s*(\d{1,2})\b|\bcao\s*(?:la|:)?\s*1[.,](\d{1,2})(?!\d)', f):
+        d = m.group(1) or m.group(2)
+        facts.height_cm = 100 + float(d) * (10 if len(d) == 1 else 1)
     elif m := _first(r'(?:\bcao\s*(?:la|:)?\s*)?(?<![\d.,])(1\d{2})\s*cm\b|\bcao\s*(?:la|:)?\s*(1\d{2})\b', f):
         facts.height_cm = float(m.group(1) or m.group(2))
     if m := _first(r'(?<![\d.,])(\d{2,3})\s*/\s*(\d{2,3})(?:\s*mmhg)?', f):
@@ -211,6 +265,10 @@ def parse_message(text: str, facts: Facts) -> int:
         word = t.t[near.start(g):near.end(g)]
         if word in ('nam', 'nữ', 'nu'):                      # 'năm' (có dấu) không phải giới tính
             facts.sex = 'male' if word == 'nam' else 'female'
+    elif alone := (SEX_ALONE.search(t.t) or SELF_SEX.search(t.t)):
+        facts.sex = 'male' if alone.group(1) == 'nam' else 'female'
+    elif kin := KIN_AGE.search(t.t):
+        facts.sex = 'female' if re.fullmatch(KIN_FEMALE, kin.group(1)) else 'male'
     if _has(t, FEMALE):
         facts.sex = 'female'
     elif _has(t, MALE):
@@ -231,7 +289,9 @@ def parse_message(text: str, facts: Facts) -> int:
         status = ('prediabetes', 'self_reported')
     elif find_terms(t, NO_DIABETES, negatable=False):
         status = ('no_diabetes', 'self_reported')
-    elif any(not t.is_yes_no_question(m.start) and not m.hypothetical for m in find_terms(t, lex['diagnosed_cue'])):
+    elif any(not t.is_yes_no_question(m.start) and not m.hypothetical and not _unsure(t, m.start)
+             and not _family_history(t, m.start)
+             for m in find_terms(t, lex['diagnosed_cue'])):
         status = ('type2', 'inferred')
         facts.notes.append('Người dùng nói đã có đái tháo đường nhưng chưa nói típ — tạm xếp luồng theo dõi (inferred)')
     if status and not (facts.status_source == 'self_reported' and status[1] == 'inferred'):

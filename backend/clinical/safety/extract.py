@@ -21,13 +21,14 @@ NUMBER = re.compile(r'(?<![\w.,])(\d{1,4}(?:[.,]\d{1,2})?)(?![\d])')
 GLUCOSE_UNIT = re.compile(r'\s*(mg\s*/\s*dl|mg\s*/\s*100\s*ml|mgdl|mg%|mg|mmol\s*/\s*l|mmol/l|mmol|mmoll|mm/l)(?![\w])')
 # Đơn vị khác glucose. Bản bỏ dấu chỉ gồm từ không nhầm được; từ nhầm khi bỏ dấu ("nam" = năm/nằm, "gio" = giờ/giờ đây,
 # "ngay" = ngày/ngay, "can" = cân/cần, "goi" = gói/gọi) chỉ nhận khi gõ có dấu — gõ không dấu thì vẫn coi là glucose.
+# 't' sau số: "2t" = 2 tiếng, "41t" = 41 tuổi; 'tr' = triệu.
 OTHER_UNIT = re.compile(
-    r'\s*(%|h|mmhg|kgs?|cm|tuoi|tuan|phut|vien|don vi|dv|ui|iu|ml|gr|gram|lit|kcal|cal|do c|°c?|nghin|ngan|trieu|vnd|'
+    r'\s*(%|h|t|tr|mmhg|kgs?|cm|tuoi|tuan|phut|vien|don vi|dv|ui|iu|ml|gr|gram|lit|kcal|cal|do c|°c?|nghin|ngan|trieu|vnd|'
     r'bpm|nhip|mmol\s*/\s*mol|tieng|ly|coc|muong|thia|chai|lan)(?![\w])')
 OTHER_UNIT_ACCENTED = re.compile(
     r'\s*(năm|tháng|ngày|giờ|cân|ký|ki lô|đồng|lần|gói|cái|người|bữa|g|tuổi|tuần|tiếng)(?![\w])')
 GLUCOSE_KW = re.compile(
-    r'(?:duong huyet|duong mau|duong trong mau|glucose|glucoza|glu\b|chi so duong|muc duong|do duong|thu duong|'
+    r'(?:duong huyet|duong mau|\bfpg\b|\bfbg\b|\bfbs\b|duong trong mau|glucose|glucoza|glu\b|chi so duong|muc duong|do duong|thu duong|'
     r'(?<!tieu )(?<!thao )(?<!an )(?<!uong )(?<!banh )(?<!nuoc )(?<!keo )\bduong\b|\bdh\b|\bdg\b|may do|'
     r'may bao|may hien|\bdo (?:duoc|dc|dk|ra)\b|\bdo(?=\s*$)|\bdo (?:luc|khi|sau|truoc|vao|buoi|sang|toi|chieu)\b[^,.;!?\d]{0,20}(?=$))')
 # "đo 180", "đo lúc đói 150": 'đo' ngay trước số hoặc cách bởi cụm thời điểm (before kết thúc tại số)
@@ -35,14 +36,15 @@ GLUCOSE_KW = re.compile(
 LAB_KW = re.compile(r'(?:cholesterol|cholesteron|triglycerid|trigliceride|\btg\b|\bhdl|\bldl|mo mau|\bure\b|urea|'
                     r'creatinin|axit uric|acid uric|\bkali|natri|canxi|\bck\b|lactat)')
 # Chỉ số khác: số gần các từ này hơn từ khoá glucose thì không phải glucose ("đo được huyết áp 140").
-OTHER_MEASURE_KW = re.compile(r'(?:huyet ap|\bha\b|can nang|nang|nhiet do|sot|nhip tim|mach|chieu cao|cao|vong eo|'
-                              r'spo2|oxy|tuoi|ngay|thang|nam|gia|tien|so dien thoai|sdt)')
+# Ranh giới từ: 'tien' (tiền) không được khớp trong 'tieng' (tiếng) — "sau ăn 2 tiếng của mình 165".
+OTHER_MEASURE_KW = re.compile(r'\b(?:huyet ap|ha|can nang|nang|nhiet do|sot|nhip tim|mach|chieu cao|cao|vong eo|'
+                              r'spo2|oxy|tuoi|ngay|thang|nam|gia|tien|so dien thoai|sdt)\b')
 KETONE_KW = re.compile(r'(?:ceton|xeton|keton|ketone|beta[ -]?hydroxy|bhb|the ceton|the xeton)')
 URINE_KW = re.compile(r'(?:nieu|nuoc tieu|que thu|que nhung)')
 HBA1C_KW = re.compile(r'(?:hba1c|hb a1c|a1c|hemoglobin a1c|hba1|duong huyet trung binh 3 thang)')
 TYPE_BEFORE = re.compile(r'\b(?:type|typ|tuyp|tip|loai|t)\s*$')
 FASTING_KW = re.compile(r'(?:luc doi|khi doi|bung doi|\bdoi\b|chua an|truoc an sang|truoc khi an sang|nhin an|'
-                        r'sang som|fasting|ngay khi ngu day|vua ngu day)')
+                        r'sang som|fasting|ngay khi ngu day|vua ngu day|\bfpg\b|\bfbg\b|\bfbs\b)')
 METER_FLAG = re.compile(r'(?:may|man hinh|may do|que)\b[^.!?;]{0,25}?\b(hi|high|lo|low)\b')
 URINE_PLUS = re.compile(r'(\d)\s*\+|(\+{1,4})')
 
@@ -114,7 +116,7 @@ def extract(text: Text) -> Extracted:
         a, _ = text.sentence(start)
         before = f[max(a, start - 40):start]
         after = f[end:end + 14]
-        if TYPE_BEFORE.search(before):
+        if TYPE_BEFORE.search(before) and value in (1, 2):      # "type 2", "t2" — không phải "của t 185" (t = tôi)
             continue
         hyp = _hypothetical_number(text, start)
         d_glu, d_ket, d_a1c = _nearest(GLUCOSE_KW, before), _nearest(KETONE_KW, before), _nearest(HBA1C_KW, before)

@@ -13,6 +13,7 @@ from typing import Literal
 
 from backend.clinical.extract.parser import Facts
 from backend.clinical.llm import LLM, LLMError
+from backend.clinical.safety.extract import extract
 from backend.clinical.safety.text import Text, find_terms, fold
 
 Intent = Literal['glucose_reading', 'risk_assessment', 'diagnosis_question', 'medication', 'lifestyle', 'complication',
@@ -73,12 +74,18 @@ class Understanding:
     error: str | None = None
 
 
+def has_reading(question: str) -> bool:
+    """Tin nhắn có một chỉ số cụ thể (đường huyết hoặc HbA1c) của người dùng — không phải câu hỏi kiến thức chung."""
+    ex = extract(Text.of(question))
+    return any(not g.hypothetical for g in ex.glucose) or any(not v.hypothetical for v in ex.of('hba1c_pct'))
+
+
 def keyword_intent(question: str, facts: Facts, n_current_glucose: int) -> tuple[str, bool]:
     t = Text.of(question)
     for intent, terms in KEYWORDS[:3]:
         if find_terms(t, terms, negatable=False):
             return intent, True
-    if n_current_glucose or (facts.last_glucose and len(question) < 40):
+    if n_current_glucose or has_reading(question) or (facts.last_glucose and len(question) < 40):
         return 'glucose_reading', True
     risk_fields = sum(x is not None for x in (facts.age, facts.bmi, facts.hba1c_pct, facts.sex))
     if risk_fields >= 2:
@@ -119,8 +126,9 @@ def understand(llm: LLM, question: str, history: list[dict], facts: Facts, n_cur
     except LLMError as e:
         return Understanding(kw_intent, kw_scope, 'keywords', error=str(e))
     intent = out.get('intent') if out.get('intent') in INTENTS else kw_intent
-    # Có lần đo glucose trong tin nhắn mà LLM xếp vào kiến thức chung → tin phần tất định.
-    if n_current_glucose and intent in ('general_knowledge', 'out_of_scope'):
+    # Có chỉ số (glucose/HbA1c) trong tin nhắn mà LLM xếp vào kiến thức chung → tin phần tất định. Đã thấy qwen3 xếp
+    # "HbA1c 6,1% là sao" vào kiến thức rồi tự cho là người bệnh type 2 "kiểm soát tốt" — sai với người chưa chẩn đoán.
+    if intent in ('general_knowledge', 'out_of_scope') and (n_current_glucose or has_reading(question)):
         intent = 'glucose_reading'
     in_scope = bool(out.get('in_scope', kw_scope)) or kw_scope or intent not in ('out_of_scope', 'greeting')
     u = Understanding(intent, in_scope, 'llm')

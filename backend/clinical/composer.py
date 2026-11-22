@@ -14,8 +14,8 @@ from backend.clinical.guard import allowed_numbers, guarded
 from backend.clinical.llm import LLM, LLMError
 from backend.clinical.orchestrator import Plan
 from backend.clinical.predictive.base import Prediction
-from backend.clinical.tools.glycemia import (POST_MEAL_TARGET_MAX, PRE_MEAL_TARGET, classify_reading,
-                                             screening_category)
+from backend.clinical.tools.glycemia import (HBA1C_TARGET, HYPO_LEVEL1, POST_MEAL_TARGET_MAX, PRE_MEAL_TARGET,
+                                             classify_reading, screening_category)
 from backend.clinical.tools.units import mgdl_to_mmoll
 
 TIMING_LABEL = {'fasting': 'lúc đói', 'pre_meal': 'trước bữa ăn', 'post_meal_2h': 'sau ăn khoảng 2 giờ',
@@ -33,12 +33,17 @@ def both_units(mgdl: float) -> str:
     return f'{vn(mgdl, 0)} mg/dL (≈ {vn(mgdl_to_mmoll(mgdl))} mmol/L)'
 
 
-def glucose_monitoring(plan: Plan, facts: Facts) -> str:
-    d = plan.data
-    a = classify_reading(d['mgdl'], d['timing'], type1=facts.diabetes_status == 'type1')
+HYPO_TEXT = ('Dưới 70 mg/dL là hạ đường huyết (dưới 54 mg/dL là mức nặng) — cần xử lý ngay, xem hướng dẫn ở trên. '
+             'Người đang dùng insulin hoặc thuốc hạ đường huyết nên báo bác sĩ về lần hạ này; người chưa được chẩn '
+             'đoán đái tháo đường nên đi khám để tìm nguyên nhân.')
+
+
+def monitoring_body(mgdl: float, timing: str, type1: bool) -> str:
+    a = classify_reading(mgdl, timing, type1=type1)
     lo, hi = PRE_MEAL_TARGET
-    head = f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[d["timing"]]}.'
-    body = {
+    if a.hypo_level:
+        return HYPO_TEXT
+    return {
         'in_target': 'Chỉ số nằm trong mục tiêu chung cho người lớn không mang thai '
                      f'(trước ăn {lo}–{hi} mg/dL, sau ăn 1–2 giờ dưới {POST_MEAL_TARGET_MAX} mg/dL).',
         'below_target': f'Chỉ số thấp hơn mục tiêu trước ăn ({lo}–{hi} mg/dL) nhưng chưa tới mức hạ đường huyết '
@@ -49,20 +54,41 @@ def glucose_monitoring(plan: Plan, facts: Facts) -> str:
         'high': 'Chỉ số cao (từ 250 mg/dL). Uống đủ nước, đo lại sau 1–2 giờ; với đái tháo đường type 1 nên thử ceton. '
                 'Liên hệ bác sĩ nếu vẫn cao hoặc có triệu chứng.',
         'very_high': 'Chỉ số rất cao (từ 300 mg/dL) — xem hướng dẫn xử lý ở trên.',
-        'context_needed': 'Cần biết thời điểm đo (lúc đói, trước hay sau ăn) để so với mục tiêu phù hợp.',
-        'hypo_level1': 'Đây là hạ đường huyết — xem hướng dẫn xử lý ở trên.',
-        'hypo_level2': 'Đây là hạ đường huyết nặng — xem hướng dẫn xử lý ở trên.',
+        'context_needed': context_needed_text(mgdl, timing),
     }[a.category]
-    return (f'{head} {body} Mục tiêu cá nhân (thai kỳ, người cao tuổi, trẻ em) có thể khác — do bác sĩ đặt.\n\n'
-            f'{DISCLAIM}')
 
 
-def glucose_screening(plan: Plan, facts: Facts) -> str:
+CATEGORY_WORD = {'below_target': 'thấp hơn mục tiêu', 'in_target': 'trong mục tiêu', 'above_target': 'cao hơn mục tiêu'}
+
+
+def context_needed_text(mgdl: float, timing: str = 'unknown') -> str:
+    """Không rõ thời điểm đo (người dùng không biết): nêu kết luận theo từng thời điểm thay vì đòi hỏi lại."""
+    lo, hi = PRE_MEAL_TARGET
+    pre = CATEGORY_WORD[classify_reading(mgdl, 'fasting').category]
+    post = CATEGORY_WORD[classify_reading(mgdl, 'post_meal_2h').category]
+    if timing == 'bedtime':
+        return (f'Không có mục tiêu chung riêng cho lúc trước khi ngủ; so với mục tiêu trước ăn ({lo}–{hi} mg/dL) thì '
+                f'chỉ số này {pre}.')
+    return (f'Không biết đo lúc đói hay sau ăn nên chưa so chính xác được: nếu đo lúc đói hoặc trước ăn thì chỉ số này {pre} '
+            f'({lo}–{hi} mg/dL); nếu đo sau ăn 1–2 giờ thì {post} (dưới {POST_MEAL_TARGET_MAX} mg/dL). '
+            'Lần sau hãy ghi kèm thời điểm đo.')
+
+
+TARGET_NOTE = 'Mục tiêu cá nhân (thai kỳ, người cao tuổi, trẻ em) có thể khác — do bác sĩ đặt.'
+
+
+def glucose_monitoring(plan: Plan, facts: Facts) -> str:
     d = plan.data
-    timing = d['timing']
-    head = f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[timing]}, ở người chưa được chẩn đoán đái tháo đường.'
+    head = f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[d["timing"]]}.'
+    body = monitoring_body(d['mgdl'], d['timing'], facts.diabetes_status == 'type1')
+    return f'{head} {body} {TARGET_NOTE}\n\n{DISCLAIM}'
+
+
+def screening_body(mgdl: float, timing: str) -> str:
+    if mgdl < HYPO_LEVEL1:
+        return HYPO_TEXT
     if timing == 'fasting':
-        cat = screening_category('fpg', d['mgdl'])
+        cat = screening_category('fpg', mgdl)
         body = {'normal': 'Theo ngưỡng của Hiệp hội Đái tháo đường Hoa Kỳ (ADA), đường huyết lúc đói dưới 100 mg/dL là '
                           'bình thường.',
                 'prediabetes': 'Mức 100–125 mg/dL lúc đói thuộc khoảng tiền đái tháo đường theo ADA. Đây chưa phải '
@@ -75,19 +101,79 @@ def glucose_screening(plan: Plan, facts: Facts) -> str:
     elif timing == 'post_meal_2h':
         body = ('Đường huyết sau ăn ở người chưa chẩn đoán không dùng để phân loại theo ngưỡng chẩn đoán (ngưỡng 2 giờ '
                 'là của nghiệm pháp dung nạp glucose chuẩn). ' + (
-                    'Mức từ 200 mg/dL là cao — nên đi khám để làm xét nghiệm.' if d['mgdl'] >= 200 else
+                    'Mức từ 200 mg/dL là cao — nên đi khám để làm xét nghiệm.' if mgdl >= 200 else
                     'Nếu lo lắng, nên đo đường huyết lúc đói hoặc làm HbA1c.'))
     elif timing == 'ogtt_2h':
-        cat = screening_category('ogtt_2h', d['mgdl'])
+        cat = screening_category('ogtt_2h', mgdl)
         body = {'normal': 'Dưới 140 mg/dL sau nghiệm pháp là bình thường theo ADA.',
                 'prediabetes': 'Mức 140–199 mg/dL thuộc khoảng tiền đái tháo đường (rối loạn dung nạp glucose).',
                 'diabetes_range': 'Mức từ 200 mg/dL ở ngưỡng chẩn đoán — cần bác sĩ xác nhận.'}[cat]
     else:
         body = ('Đường huyết đo ngẫu nhiên chỉ có ý nghĩa chẩn đoán khi từ 200 mg/dL kèm triệu chứng (khát nhiều, tiểu '
                 'nhiều, sụt cân). ' + ('Chỉ số này từ 200 mg/dL — nên đi khám sớm để làm xét nghiệm xác nhận.'
-                                        if d['mgdl'] >= 200 else
+                                        if mgdl >= 200 else
                                         'Để đánh giá chính xác hơn, nên đo đường huyết lúc đói hoặc làm HbA1c.'))
+    return body
+
+
+def glucose_screening(plan: Plan, facts: Facts) -> str:
+    d = plan.data
+    head = (f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[d["timing"]]}, ở người chưa được chẩn đoán '
+            'đái tháo đường.')
+    return f'{head} {screening_body(d["mgdl"], d["timing"])}\n\n{DISCLAIM}'
+
+
+def glucose_unknown_status(plan: Plan, facts: Facts) -> str:
+    """Người dùng không biết/không nói đã được chẩn đoán chưa → nêu cả hai cách hiểu, không đoán thay."""
+    d = plan.data
+    head = f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[d["timing"]]}.'
+    if d['mgdl'] < HYPO_LEVEL1:
+        return f'{head} {HYPO_TEXT}\n\n{DISCLAIM}'
+    return (f'{head} Cách hiểu chỉ số này khác nhau tùy bạn đã được chẩn đoán đái tháo đường hay chưa:\n'
+            f'• Nếu CHƯA được chẩn đoán: {screening_body(d["mgdl"], d["timing"])}\n'
+            f'• Nếu ĐÃ được chẩn đoán: {monitoring_body(d["mgdl"], d["timing"], False)} {TARGET_NOTE}\n\n{DISCLAIM}')
+
+
+def hba1c_screening_body(x: float) -> str:
+    cat = screening_category('hba1c', x)
+    return {'normal': 'Theo ADA, HbA1c dưới 5,7% là bình thường.',
+            'prediabetes': 'Mức 5,7–6,4% thuộc khoảng tiền đái tháo đường theo ADA. Đây chưa phải chẩn đoán: nên khám để '
+                           'được tư vấn; giảm cân và vận động đều đặn giúp giảm nguy cơ tiến triển.',
+            'diabetes_range': 'Mức từ 6,5% nằm ở ngưỡng chẩn đoán đái tháo đường theo ADA. Một kết quả CHƯA đủ để chẩn '
+                              'đoán: cần xét nghiệm lại để bác sĩ xác nhận. Nên đi khám sớm.'}[cat]
+
+
+def hba1c_monitoring_body(x: float) -> str:
+    target = vn(HBA1C_TARGET)
+    if x < HBA1C_TARGET:
+        return (f'Với nhiều người lớn không mang thai, mục tiêu chung của ADA là HbA1c dưới {target}% — chỉ số này đạt '
+                'mục tiêu chung. Nếu hay bị hạ đường huyết, hãy báo bác sĩ vì mục tiêu có thể cần nới.')
+    return (f'Mục tiêu chung của ADA cho nhiều người lớn không mang thai là HbA1c dưới {target}%; chỉ số này cao hơn mục '
+            'tiêu. HbA1c phản ánh đường huyết trung bình khoảng 3 tháng — hãy trao đổi với bác sĩ để xem lại kế hoạch '
+            'điều trị, chế độ ăn và vận động. Không tự ý đổi liều thuốc.')
+
+
+def hba1c_answer(plan: Plan, facts: Facts) -> str:
+    x = plan.data['hba1c']
+    head = f'HbA1c {vn(x)}%.'
+    if plan.kind == 'hba1c_screening':
+        body = 'Ở người chưa được chẩn đoán đái tháo đường: ' + hba1c_screening_body(x)
+    elif plan.kind == 'hba1c_monitoring':
+        body = hba1c_monitoring_body(x) + ' Mục tiêu cá nhân do bác sĩ đặt.'
+    else:
+        body = ('Cách hiểu khác nhau tùy bạn đã được chẩn đoán đái tháo đường hay chưa:\n'
+                f'• Nếu CHƯA được chẩn đoán: {hba1c_screening_body(x)}\n'
+                f'• Nếu ĐÃ được chẩn đoán: {hba1c_monitoring_body(x)}')
     return f'{head} {body}\n\n{DISCLAIM}'
+
+
+def risk_incomplete(plan: Plan) -> str:
+    items = ', '.join(plan.data['missing'])
+    return (f'Mình chưa ước tính được nguy cơ mắc đái tháo đường vì còn thiếu: {items}. Mô hình cần đủ các thông tin này '
+            'và mình không đoán thay.\n'
+            'Nếu chưa từng đo đường huyết lúc đói, bạn có thể làm xét nghiệm ở cơ sở y tế (lấy máu buổi sáng, nhịn ăn ít '
+            'nhất 8 giờ trước đó), rồi quay lại để mình ước tính. Tuổi cao, thừa cân, ít vận động và có người thân bị đái '
+            'tháo đường là các yếu tố liên quan đến nguy cơ cao hơn — nên kiểm tra đường huyết định kỳ.\n\n' + DISCLAIM)
 
 
 def factor_text(e) -> str:
@@ -203,7 +289,7 @@ def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace:
 
 def questions_text(plan: Plan) -> str:
     lead = {'glucose': 'Để đánh giá đúng chỉ số này, cho mình hỏi thêm:',
-            'risk': 'Để ước tính nguy cơ mắc đái tháo đường, mình cần thêm:'}.get(plan.kind, 'Cho mình hỏi thêm:')
+            'risk': 'Để ước tính nguy cơ mắc đái tháo đường, mình cần thêm (của bạn hoặc người cần ước tính):'}.get(plan.kind, 'Cho mình hỏi thêm:')
     return lead + '\n' + '\n'.join(f'• {q}' for q in plan.questions)
 
 
@@ -218,6 +304,15 @@ def compose(plan: Plan, facts: Facts, llm: LLM, question: str, history: list[dic
         yield glucose_monitoring(plan, facts)
     elif plan.kind == 'glucose_screening':
         yield glucose_screening(plan, facts)
+    elif plan.kind == 'glucose_unknown_status':
+        yield glucose_unknown_status(plan, facts)
+    elif plan.kind.startswith('hba1c_'):
+        yield hba1c_answer(plan, facts)
+    elif plan.kind == 'risk_incomplete':
+        yield risk_incomplete(plan)
+    elif plan.kind == 'glucose_unit_unknown':
+        yield (f'Mình chưa đánh giá được chỉ số {vn(plan.data["value"])} vì không rõ đơn vị (mg/dL hay mmol/L) — hai cách '
+               'hiểu khác nhau rất xa. Bạn xem lại trên máy đo hoặc phiếu xét nghiệm giúp mình nhé.\n\n' + DISCLAIM)
     elif plan.kind == 'risk_refused':
         yield ('Mình không ước tính được nguy cơ với thông tin này:\n' + '\n'.join(f'• {e}' for e in plan.data['errors'])
                + '\n\nMô hình chỉ dùng được trong phạm vi dữ liệu đã huấn luyện, nên mình không ngoại suy.')
