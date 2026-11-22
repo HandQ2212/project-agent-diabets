@@ -273,7 +273,14 @@ Kế hoạch ban đầu:
 - Truy xuất lọc theo chuyên khoa và nhóm bệnh nhân. Nguồn lưu nội bộ, **không hiển thị trích dẫn**.
 - **Xong khi**: recall@k trên bộ câu hỏi có nhãn.
 
-### Bước 7 — 4 Agent chuyên môn + Data Agent
+### Bước 7 — 4 Agent chuyên môn + Data Agent — ✅ xong 23/11/2026
+
+- Đã làm: [backend/clinical/README.md](backend/clinical/README.md#agent-chuyên-môn-bước-7) — `agents.py`: vai trò logic
+  kích hoạt có điều kiện (ý định + từ khoá + thực thể KG), quy tắc + công cụ riêng, một lần gọi LLM; Treatment Agent: luật
+  OR LLM nhận diện yêu cầu liều (bộ mù #2 lần đầu: nhạy 1,00, báo nhầm 0,37) + chặn "số + đơn vị liều" ở đầu ra; Data
+  Agent đọc các lần đo trong hội thoại (lịch sử thật ở Bước 9); kho thêm 12 tài liệu thuốc (kb 1.1.0).
+
+Kế hoạch ban đầu:
 
 - Diagnosis (gọi mô hình nguy cơ), Treatment, Lifestyle, Complication; **Data Agent** truy xuất lịch sử đo/thuốc/bữa ăn.
 - Cùng một LLM, khác prompt + công cụ; kích hoạt có điều kiện. Treatment Agent **giải thích**, không kê đơn/chỉnh liều.

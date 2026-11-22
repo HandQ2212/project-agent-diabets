@@ -9,7 +9,7 @@ import yaml
 from backend.clinical.extract.parser import parse_conversation
 from backend.clinical.knowledge.corpus import (CORPUS_PATH, SENTENCE, CorpusError, get_corpus, load_corpus,
                                               split_text)
-from backend.clinical.knowledge.search import (DEFAULT_EMBED_MODEL, FOLDED, MemoryStore, PgVectorStore,
+from backend.clinical.knowledge.search import (DEFAULT_EMBED_MODEL, FOLDED, MemoryStore, PgVectorStore, base_id,
                                                Retriever, index_texts, load_index, tokens)
 from backend.clinical.llm import ScriptedLLM
 from backend.clinical.orchestrator import plan
@@ -38,7 +38,7 @@ def hash_retriever(corpus=None):
 # ---- kho & chia đoạn -----------------------------------------------------------------------------------------------
 def test_corpus_metadata_complete():
     c = get_corpus()
-    assert len(c.documents) == 54 and c.label.startswith('kb-1.0.0+')
+    assert len(c.documents) == 66 and c.label.startswith('kb-1.1.0+')
     for d in c.documents:
         assert d.source['publisher'] and d.reviewer and d.valid_from and d.audience
     assert not any(d.source['publisher'] in ('Vinmec', 'Long Châu') for d in c.documents)   # nguồn thương mại đã bỏ
@@ -121,7 +121,9 @@ def test_pgvector_store_roundtrip():
         assert store.corpus_label() == c.label
         mem = MemoryStore(ids, vecs)
         q = HashEmbedder().embed(['uống rượu bia'], query=True)[0]
-        assert [i for i, _ in store.search(q, 5)][:3] == [i for i, _ in mem.search(q, 5)][:3]   # HNSW ≈ quét đủ
+        def top(hits):                                      # theo đoạn gốc (gộp bản có dấu / bỏ dấu)
+            return list(dict.fromkeys(base_id(i) for i, _ in hits))[:3]
+        assert top(store.search(q, 10)) == top(mem.search(q, 10))         # HNSW ≈ quét đủ
     finally:
         store.conn.execute(f'DROP TABLE IF EXISTS {store.table}')
 

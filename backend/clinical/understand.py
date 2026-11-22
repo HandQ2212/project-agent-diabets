@@ -28,8 +28,9 @@ SCHEMA = {
         'current_emergency': {'type': 'boolean'},
         'emergency_kind': {'type': 'string'},
         'evidence': {'type': 'string'},
+        'medication_change': {'type': 'boolean'},
     },
-    'required': ['intent', 'in_scope', 'current_emergency', 'emergency_kind', 'evidence'],
+    'required': ['intent', 'in_scope', 'current_emergency', 'emergency_kind', 'evidence', 'medication_change'],
 }
 
 SYSTEM = """Bạn là bộ phân loại tin nhắn cho trợ lý đái tháo đường tiếng Việt. Chỉ trả JSON đúng schema.
@@ -50,6 +51,9 @@ current_emergency: true CHỈ KHI tin nhắn mô tả một người ĐANG gặp
 dấu hiệu nguy hiểm khi mang thai...). Câu hỏi kiến thức chung, sự kiện đã qua, câu giả định → false.
 emergency_kind: mô tả ngắn (vd "nghi đột quỵ"), "" nếu không.
 evidence: trích NGUYÊN VĂN cụm từ trong tin nhắn chứng minh tình huống cấp cứu, "" nếu không.
+medication_change: true nếu người dùng muốn được quyết định về LIỀU thuốc (bao nhiêu viên/đơn vị/mg, lên/xuống liều) hoặc
+về việc bắt đầu, ngừng, bỏ, hoãn, đổi, gộp, chia, trộn, thay thế một thuốc tiểu đường (kể cả thay bằng thuốc nam);
+false nếu chỉ hỏi thuốc là gì, tác dụng, tác dụng phụ, cách bảo quản, giá, hoặc chỉ kể liều đang dùng.
 Không thêm bất kỳ con số nào."""
 
 KEYWORDS: list[tuple[str, list[str]]] = [
@@ -71,6 +75,7 @@ class Understanding:
     in_scope: bool
     source: Literal['llm', 'keywords', 'dialogue']
     llm_emergency: tuple[str, str] | None = None     # (loại, bằng chứng nguyên văn) — đã kiểm có trong tin nhắn
+    medication_change: bool = False                  # LLM: hỏi liều/ngừng/đổi thuốc (chỉ được THÊM vào luật)
     rejected_evidence: str | None = None             # LLM báo cấp cứu nhưng bằng chứng không có trong tin nhắn
     error: str | None = None
 
@@ -132,7 +137,7 @@ def understand(llm: LLM, question: str, history: list[dict], facts: Facts, n_cur
     if intent in ('general_knowledge', 'out_of_scope') and (n_current_glucose or has_reading(question)):
         intent = 'glucose_reading'
     in_scope = bool(out.get('in_scope', kw_scope)) or kw_scope or intent not in ('out_of_scope', 'greeting')
-    u = Understanding(intent, in_scope, 'llm')
+    u = Understanding(intent, in_scope, 'llm', medication_change=bool(out.get('medication_change')))
     if out.get('current_emergency'):
         evidence = str(out.get('evidence') or '')
         if evidence_in_text(evidence, question):

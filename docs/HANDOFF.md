@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 22/11/2026 (Bước 6: Knowledge Engine RAG + pgvector; Bước 3–5 xong trước đó). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 23/11/2026 (Bước 7: agent chuyên môn + an toàn thuốc; Bước 3–6 xong trước đó). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -28,7 +28,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   7. Bước 3 — Safety Gate/Triage (`40c38c8`).
   8. Bước 4 — trích xuất, Orchestrator, LLM (`b9f7e60`).
   9. Bước 5 — Clinical Interview (`f18b409`).
-  10. Bước 6 — Knowledge Engine (xem `git log`).
+  10. Bước 6 — Knowledge Engine (`373bcb2`).
+  11. Bước 7 — agent chuyên môn (xem `git log`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -100,6 +101,8 @@ eval/interview/            cases_dev.yaml (31), cases_holdout.yaml (40, bộ mù
 backend/clinical/knowledge/ Bước 6 (README.md): corpus.yaml (54 tài liệu), graph.yaml, search.py (BM25 + vector + RRF),
                            ingest.py (→ pgvector + index/*.npz), graph.py
 eval/knowledge/            questions_dev.yaml (60), questions_holdout.yaml (80, bộ mù — đã chạy 1 lần), run.py (recall@k)
+backend/clinical/agents.py Bước 7: kích hoạt agent, dose_request, data_summary, graph_notes
+eval/agents/               dose_dev (20), dose_holdout (60, đã dùng chỉnh), dose_holdout2 (80, đã chạy 1 lần), run.py
 backend/db/init.sql        bật extension vector cho Postgres
 backend/tests/             test_api.py + clinical/ — xem `pytest` (conftest tắt LLM thật)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
@@ -154,9 +157,9 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 
 ## 8. Việc tiếp theo
 
-1. **Bước 7 — 4 agent chuyên môn + Data Agent** (dùng `Retriever.search(specialties=…)` và `KnowledgeGraph.neighbors`).
-   Bước 6 xong: `backend/clinical/knowledge/README.md`. Kho chưa có tài liệu về thuốc — cần soạn cho Treatment Agent.
-   Bộ mù phỏng vấn và bộ mù tri thức đều đã dùng — lần chỉnh sau cần bộ mới.
+1. **Bước 8 — Clinical Verifier**: kiểm từng khẳng định của LLM so với tài liệu đã truy xuất (đã thấy qwen3 nói
+   "metformin không gây tổn thương thận" — tài liệu không nói vậy), liều/ngừng thuốc, mâu thuẫn hồ sơ, intended_use.
+   Bước 7 xong: `backend/clinical/README.md` (mục Agent chuyên môn). Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
 2. Safety Gate: bộ mù #3 cho phiên bản luật mới; lớp LLM đã có (xem `backend/clinical/safety/README.md`).
 3. Bước 10: tải ShanghaiT1DM/T2DM (hỏi trước).
 4. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.

@@ -1,0 +1,256 @@
+# Kho tri thức bổ sung — THUỐC ĐÁI THÁO ĐƯỜNG (Bước 7). Cùng định dạng với corpus.yaml.
+# Mục đích: GIẢI THÍCH thuốc (cơ chế, tác dụng phụ, cảnh báo, nguy cơ hạ đường huyết).
+# Không chứa liều, số viên, số đơn vị hay lịch chỉnh liều; không khuyên bắt đầu/ngừng/đổi thuốc.
+# Mỗi tài liệu tóm tắt từ đúng một nguồn đã mở và đọc; nội dung không kiểm chứng được trên trang nguồn đã bị lược bỏ.
+# Lưu ý giấy phép: trang MedlinePlus Drug Information (druginfo) là AHFS Patient Medication Information
+# của ASHP — có bản quyền, KHÔNG phải phạm vi công cộng; ở đây chỉ dùng bản tóm tắt tiếng Việt, phi thương mại.
+version: '1.0.0'
+documents:
+- id: med-metformin
+  title: "Metformin: cơ chế, tác dụng phụ và cảnh báo nhiễm toan lactic"
+  specialty: medications
+  audience: [type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: MedlinePlus (NLM) — AHFS Patient Medication Information, ASHP
+    url: https://medlineplus.gov/druginfo/meds/a696005.html
+    license: "AHFS Patient Medication Information © ASHP, đăng trên MedlinePlus — có bản quyền (không phải phạm vi công cộng); tóm tắt tiếng Việt phi thương mại, không sao chép nguyên văn"
+  text: "Metformin là thuốc uống dùng trong đái tháo đường típ 2; thuốc không dùng cho đái tháo đường típ 1. Theo
+    MedlinePlus, metformin hạ đường huyết bằng ba cách: giảm lượng đường ruột hấp thu từ thức ăn, giảm lượng đường
+    do gan tạo ra và giúp cơ thể đáp ứng với insulin tốt hơn. Tác dụng phụ thường gặp gồm tiêu chảy, buồn nôn,
+    khó chịu ở bụng, đầy hơi, khó tiêu và táo bón. Cảnh báo quan trọng là nhiễm toan lactic: hiếm gặp nhưng có thể
+    đe dọa tính mạng; nguy cơ cao hơn khi có bệnh thận, gan, tim, nhiễm trùng nặng, nôn hoặc tiêu chảy nặng, uống
+    ít nước hơn bình thường, trên 65 tuổi hoặc uống nhiều rượu. Dấu hiệu cần liên hệ bác sĩ ngay gồm mệt lả, nôn,
+    đau bụng, thở nhanh hoặc sâu, chóng mặt, tim đập bất thường, đau cơ, lạnh tay chân. Cần báo bác sĩ trước khi
+    phẫu thuật hoặc chụp X-quang có tiêm thuốc cản quang, vì bác sĩ có thể cho tạm ngừng thuốc quanh thủ thuật.
+    Rượu có thể làm tăng nguy cơ nhiễm toan lactic hoặc làm hạ đường huyết. Mọi thay đổi về thuốc phải do bác sĩ
+    điều trị quyết định."
+- id: med-sulfonylureas
+  title: "Nhóm sulfonylurea (ví dụ glipizide): cơ chế, tác dụng phụ và nguy cơ hạ đường huyết"
+  specialty: medications
+  audience: [type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: MedlinePlus (NLM) — AHFS Patient Medication Information, ASHP
+    url: https://medlineplus.gov/druginfo/meds/a684060.html
+    license: "AHFS Patient Medication Information © ASHP, đăng trên MedlinePlus — có bản quyền (không phải phạm vi công cộng); tóm tắt tiếng Việt phi thương mại, không sao chép nguyên văn"
+  text: "Glipizide thuộc nhóm sulfonylurea, dùng trong đái tháo đường típ 2. Theo MedlinePlus,
+    thuốc hạ đường huyết bằng cách kích thích tụy tiết insulin, vì vậy chỉ có tác dụng ở người mà cơ thể vẫn còn
+    tự tạo insulin; thuốc không dùng cho đái tháo đường típ 1 hay nhiễm toan ceton do đái tháo đường. Về hạ đường
+    huyết: thuốc có thể làm thay đổi đường huyết, nên người dùng cần biết các triệu chứng của đường huyết thấp và
+    cao; quá liều có thể gây triệu chứng hạ đường huyết, co giật, mất ý thức. Tác dụng phụ thường gặp gồm
+    tiêu chảy, đầy hơi, chóng mặt, run và phát ban. Dấu hiệu nghiêm trọng cần gọi bác sĩ ngay gồm vàng
+    da, vàng mắt, phân bạc màu, nước tiểu sẫm, đau bụng trên bên phải, bầm tím bất thường, sốt, đau họng.
+    Cảnh báo khác: một nghiên cứu với thuốc tương tự ghi nhận nguy cơ tử vong do bệnh tim cao hơn; người thiếu
+    men G6PD cần báo bác sĩ; thuốc có thể làm da nhạy cảm với ánh nắng; rượu có thể làm tác dụng phụ nặng hơn.
+    Mọi thay đổi về thuốc phải do bác sĩ điều trị quyết định."
+- id: med-dpp4-inhibitors
+  title: "Nhóm ức chế DPP-4 (ví dụ sitagliptin): cơ chế, tác dụng phụ và cảnh báo"
+  specialty: medications
+  audience: [type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: MedlinePlus (NLM) — AHFS Patient Medication Information, ASHP
+    url: https://medlineplus.gov/druginfo/meds/a606023.html
+    license: "AHFS Patient Medication Information © ASHP, đăng trên MedlinePlus — có bản quyền (không phải phạm vi công cộng); tóm tắt tiếng Việt phi thương mại, không sao chép nguyên văn"
+  text: "Sitagliptin thuộc nhóm ức chế dipeptidyl peptidase-4 (DPP-4), dùng để hạ đường huyết ở người lớn mắc đái
+    tháo đường típ 2; thuốc không dùng cho đái tháo đường típ 1. Theo MedlinePlus, thuốc làm tăng lượng một số
+    chất tự nhiên có tác dụng hạ đường huyết khi đường huyết tăng cao. Tác dụng phụ thường gặp gồm nghẹt hoặc
+    chảy mũi, đau họng, đau đầu, tiêu chảy và buồn nôn. Dấu hiệu nghiêm trọng cần liên hệ bác sĩ ngay gồm: sốt,
+    nôn, chán ăn kèm đau bụng trên kéo dài có thể lan ra sau lưng; khó thở, mệt bất thường, tăng cân nhanh, phù
+    bàn chân hoặc mắt cá; da phồng rộp hoặc bong tróc; đau khớp; phản ứng dị ứng như sưng mặt, môi, họng hoặc khó
+    thở. Cần báo bác sĩ nếu từng bị viêm tụy, nhiễm toan ceton, bệnh thận, suy tim, sỏi mật
+    hoặc uống nhiều rượu. Về hạ đường huyết, trang thông tin khuyên trao đổi với bác sĩ về triệu chứng của đường
+    huyết thấp và cao; sốt, nhiễm trùng hoặc chấn thương cũng có thể làm thay đổi đường huyết. Mọi thay đổi về
+    thuốc phải do bác sĩ điều trị quyết định."
+- id: med-sglt2-inhibitors
+  title: "Nhóm ức chế SGLT2 (ví dụ empagliflozin): cơ chế, nhiễm trùng sinh dục, nhiễm toan ceton"
+  specialty: medications
+  audience: [type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: MedlinePlus (NLM) — AHFS Patient Medication Information, ASHP
+    url: https://medlineplus.gov/druginfo/meds/a614043.html
+    license: "AHFS Patient Medication Information © ASHP, đăng trên MedlinePlus — có bản quyền (không phải phạm vi công cộng); tóm tắt tiếng Việt phi thương mại, không sao chép nguyên văn"
+  text: "Empagliflozin thuộc nhóm ức chế SGLT2. Theo MedlinePlus, thuốc hạ
+    đường huyết bằng cách giúp thận thải nhiều glucose hơn qua nước tiểu. Thuốc dùng trong đái tháo đường típ 2
+    (không dùng cho típ 1), và còn dùng ở người suy tim hoặc bệnh thận. Tác dụng phụ thường gặp là đi tiểu nhiều,
+    kể cả ban đêm, và khát; thuốc có thể gây mất nước, chóng mặt khi đứng dậy nhanh. Cảnh báo:
+    nhiễm toan ceton (buồn nôn, nôn, đau bụng, mệt, khó thở); trang thông tin khuyên kiểm tra ceton niệu khi có
+    các dấu hiệu này ngay cả khi đường huyết dưới 250 mg/dL, tức là nhiễm toan ceton có thể xảy ra khi đường huyết
+    không cao. Thuốc liên quan đến nhiễm nấm vùng sinh dục (nữ: ngứa, khí hư bất thường; nam: ngứa, sưng
+    dương vật) và nhiễm trùng tiểu; sốt kèm đau, sưng đỏ vùng sinh dục cần gọi bác sĩ ngay. Bác sĩ có thể tạm
+    ngừng thuốc trước phẫu thuật. Thuốc có thể làm thay đổi đường huyết; cần biết triệu chứng đường huyết thấp
+    và cao. Mọi thay đổi về thuốc phải do bác sĩ điều trị quyết định."
+- id: med-glp1-receptor-agonists
+  title: "Nhóm GLP-1 / thuốc mô phỏng incretin (ví dụ semaglutide tiêm): cơ chế và cảnh báo"
+  specialty: medications
+  audience: [type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: MedlinePlus (NLM) — AHFS Patient Medication Information, ASHP
+    url: https://medlineplus.gov/druginfo/meds/a618008.html
+    license: "AHFS Patient Medication Information © ASHP, đăng trên MedlinePlus — có bản quyền (không phải phạm vi công cộng); tóm tắt tiếng Việt phi thương mại, không sao chép nguyên văn"
+  text: "Semaglutide tiêm dưới da thuộc nhóm thuốc mô phỏng incretin. Theo MedlinePlus, thuốc giúp tụy giải
+    phóng insulin khi đường huyết cao, làm chậm quá trình làm rỗng dạ dày và có thể làm giảm cảm giác thèm ăn.
+    Thuốc dùng để kiểm soát đường huyết ở người lớn mắc đái tháo đường típ 2, giảm nguy cơ biến cố tim
+    mạch và bệnh thận nặng thêm, và hỗ trợ giảm cân ở một số người. Tác dụng phụ thường gặp gồm buồn nôn, nôn,
+    tiêu chảy, đau bụng, táo bón. Cảnh báo quan trọng: thuốc có thể làm tăng nguy cơ u tuyến giáp, kể
+    cả một loại ung thư tuyến giáp (ghi nhận trên chuột, chưa rõ ở người); người có tiền sử bản thân hoặc gia đình
+    ung thư tuyến giáp hoặc hội chứng MEN 2 thường được khuyên không dùng. Dấu hiệu cần đi khám ngay gồm đau bụng
+    trên dữ dội kéo dài lan ra sau lưng, vàng da, phân bạc màu, tiểu ít, thay đổi thị lực, phản ứng dị ứng.
+    Thuốc có thể làm thay đổi đường huyết; dấu hiệu đường huyết thấp gồm
+    chóng mặt, cáu gắt, vã mồ hôi, đói. Mọi thay đổi về thuốc phải do bác sĩ điều trị quyết định."
+- id: med-insulin-types
+  title: "Các loại insulin: tác dụng nhanh, ngắn, trung bình, dài và insulin trộn sẵn"
+  specialty: medications
+  audience: [type1, type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: CDC
+    url: https://www.cdc.gov/diabetes/about/how-to-use-insulin.html
+    license: "CDC — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Theo CDC, người mắc đái tháo đường típ 1 thường dùng phối hợp nhiều loại insulin, và một số người mắc
+    đái tháo đường típ 2 cũng cần insulin. Insulin được phân loại theo thời điểm bắt đầu tác dụng, thời điểm đạt
+    đỉnh và thời gian tác dụng. Insulin tác dụng nhanh (có cả dạng hít) bắt đầu tác dụng sớm nhất, thường dùng
+    ngay trước bữa ăn và hay phối hợp với một insulin tác dụng dài hơn. Insulin thường (tác dụng ngắn) dùng trước
+    bữa ăn và có tác dụng trong vài giờ; hai loại này được hiểu là insulin theo bữa ăn. Insulin tác dụng trung
+    bình đáp ứng nhu cầu insulin trong khoảng nửa ngày hoặc qua đêm; insulin tác dụng dài đáp ứng nhu cầu trong
+    khoảng cả ngày, không có đỉnh rõ; insulin siêu dài còn ổn định lâu hơn. Các loại
+    này được hiểu là insulin nền. Insulin trộn sẵn kết hợp insulin tác dụng trung bình và tác dụng ngắn, thường
+    dùng trước bữa sáng và bữa tối. Cách dùng cụ thể theo hướng dẫn kèm sản phẩm và chỉ định của bác sĩ. Mọi thay đổi về thuốc phải do bác sĩ điều trị quyết định."
+- id: med-insulin-storage-injection
+  title: "Bảo quản insulin, luân phiên vị trí tiêm và không dùng chung dụng cụ tiêm"
+  specialty: medications
+  audience: [type1, type2, gestational, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: FDA (Office of Women's Health — Free Publications for Women)
+    url: https://www.fda.gov/consumers/free-publications-women/insulin
+    license: "FDA — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Tài liệu về insulin của FDA dành cho người bệnh nêu một số điểm cơ bản về bảo quản và sử dụng insulin.
+    Về bảo quản: không cất insulin ở nơi quá nóng hoặc quá lạnh, và nên tính trước cách bảo quản insulin khi đi
+    xa cũng như trong tình huống khẩn cấp. Không dùng kim tiêm, bút tiêm và dụng cụ tiêm đã quá hạn sử dụng in
+    trên nhãn hoặc trên hộp, và không dùng insulin nếu thấy có vật lạ lơ lửng bên trong. Về vị trí tiêm: không
+    nên tiêm insulin vào đúng một chỗ mỗi lần, vì da ở chỗ tiêm lặp lại có thể dày lên hoặc mỏng đi; người bệnh
+    nên luân phiên điểm tiêm trong cùng một vùng cơ thể. Về an toàn: tuyệt đối không dùng chung kim tiêm, bút
+    tiêm, ống thuốc (cartridge) hay dụng cụ tiêm insulin với bất kỳ ai. FDA cũng gợi ý người bệnh hỏi bác sĩ về
+    dấu hiệu đường huyết quá thấp hoặc quá cao, và có nên mang theo viên glucose hay không. Cách bảo quản và vùng
+    tiêm cụ thể của từng loại insulin nên hỏi bác sĩ hoặc dược sĩ. Mọi thay đổi về thuốc phải do bác sĩ điều trị
+    quyết định."
+- id: med-hypoglycemia-by-class
+  title: "Thuốc đái tháo đường nào có thể gây hạ đường huyết"
+  specialty: medications
+  audience: [type1, type2, gestational, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: NIDDK (NIH)
+    url: https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/low-blood-glucose-hypoglycemia
+    license: "NIDDK/NIH — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Theo NIDDK, với nhiều người mắc đái tháo đường, hạ đường huyết là khi đường huyết dưới 70 mg/dL; ngưỡng
+    của mỗi người có thể khác, nên cần hỏi bác sĩ hoặc nhóm điều trị. Hạ đường huyết có thể là tác dụng phụ của
+    insulin hoặc của một số thuốc khác giúp tụy giải phóng insulin vào máu. NIDDK nêu hai nhóm thuốc viên có thể
+    gây hạ đường huyết: nhóm sulfonylurea, làm tăng insulin trong vài giờ, và nhóm meglitinide, dùng trước bữa ăn
+    để tăng insulin trong thời gian ngắn. Nguy cơ hạ đường huyết cao hơn ở người mắc đái tháo đường típ 1, người
+    dùng insulin hoặc thuốc đái tháo đường khác, người từ 65 tuổi trở lên, người từng bị hạ đường huyết, và người
+    có bệnh thận, bệnh tim hoặc suy giảm nhận thức. Triệu chứng thường xuất hiện nhanh, khác nhau ở mỗi người,
+    như run, đói, mệt, chóng mặt, lú lẫn, cáu gắt, đau đầu, tim đập nhanh, nhìn mờ.
+    Người bệnh có thể hỏi bác sĩ xem thuốc mình đang dùng có gây hạ đường huyết hay không. Mọi thay đổi về thuốc
+    phải do bác sĩ điều trị quyết định."
+- id: med-general-safety
+  title: "Dùng thuốc đái tháo đường an toàn: danh sách thuốc, nhãn thuốc, quên liều"
+  specialty: medications
+  audience: [type1, type2, gestational, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: FDA
+    url: https://www.fda.gov/drugs/information-consumers-and-patients-drugs/think-it-through-managing-benefits-and-risks-medicines
+    license: "FDA — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Người mắc đái tháo đường thường dùng nhiều thuốc cùng lúc. FDA khuyên giữ một danh sách viết sẵn, luôn cập nhật, gồm mọi thuốc kê đơn, thuốc không kê
+    đơn và thực phẩm bổ sung như vitamin, thảo dược, kể cả những thuốc chỉ thỉnh thoảng mới dùng, và chia sẻ danh
+    sách này với tất cả nhân viên y tế mình gặp, cùng với thông tin dị ứng. Như vậy, mỗi bác sĩ đều biết người
+    bệnh đang dùng thuốc đái tháo đường nào. Cần đọc và làm theo hướng dẫn trên nhãn thuốc, xin thông tin bằng văn
+    bản để mang về, và tìm hiểu trước với từng thuốc: nên làm gì nếu quên một liều, thuốc có tương tác với thuốc
+    khác, thực phẩm bổ sung, đồ uống hay thức ăn không, tác dụng phụ có thể gặp và khi nào cần báo bác sĩ. Khi có
+    thắc mắc về quên liều, người bệnh có thể hỏi bác sĩ, dược sĩ hoặc đọc tờ hướng dẫn kèm thuốc. Nếu muốn ngừng
+    một thuốc hoặc dùng khác với chỉ dẫn, FDA khuyên tham khảo ý kiến nhân viên y tế trước. Mọi thay đổi về thuốc
+    phải do bác sĩ điều trị quyết định."
+- id: med-sick-days
+  title: "Thuốc đái tháo đường trong những ngày bị ốm"
+  specialty: medications
+  audience: [type1, type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: CDC
+    url: https://www.cdc.gov/diabetes/living-with/managing-sick-days.html
+    license: "CDC — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Theo CDC, khi bị ốm, cơ thể tiết ra các hormone để chống lại bệnh, và các hormone này cũng có thể làm
+    tăng đường huyết. Hướng dẫn chung của CDC cho người mắc đái tháo đường là tiếp tục dùng insulin và thuốc viên
+    đái tháo đường như thường lệ; tuy nhiên, với người dùng insulin, việc bị ốm có thể làm thay đổi lượng insulin
+    cơ thể cần, và bác sĩ có thể yêu cầu kiểm tra đường huyết thường xuyên hơn. Vì vậy, việc có cần điều chỉnh
+    hay tạm ngừng thuốc nào trong lúc ốm hay không là quyết định của bác sĩ. Khi cơ thể thiếu insulin, cơ thể đốt
+    mỡ làm nhiên liệu và tạo ra ceton; có thể thử ceton niệu bằng bộ thử bán sẵn, và nếu có ceton cần gọi bác sĩ
+    ngay. Nên uống nhiều nước để tránh mất nước, và chuẩn bị sẵn insulin, các thuốc đái tháo đường khác cùng đồ
+    ăn dễ chế biến. CDC khuyên đến cấp cứu ngay nếu khó thở, có ceton trong nước tiểu, không giữ được chất lỏng
+    quá 4 giờ, nôn hoặc tiêu chảy nặng quá 6 giờ, hoặc đường huyết dưới 60 mg/dL. Mọi thay đổi về thuốc phải do
+    bác sĩ điều trị quyết định."
+- id: med-pregnancy
+  title: "Thuốc đái tháo đường khi mang thai"
+  specialty: medications
+  audience: [type1, type2, gestational, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: NIDDK (NIH)
+    url: https://www.niddk.nih.gov/health-information/diabetes/diabetes-pregnancy
+    license: "NIDDK/NIH — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Theo NIDDK, khi người mắc đái tháo đường mang thai, nhân viên y tế thường kê insulin cùng với liệu pháp
+    dinh dưỡng y khoa để kiểm soát đường huyết; trong một số trường hợp, bác sĩ có thể kê thuốc uống. Nhu cầu
+    insulin thay đổi trong thai kỳ: có thể giảm trong ba tháng đầu và tăng nhiều khi gần đến ngày sinh, nên việc
+    điều chỉnh do bác sĩ theo dõi và quyết định. Một số thuốc không an toàn khi mang thai. Người bệnh nên báo cho
+    nhân viên y tế tất cả các thuốc đang dùng, gồm thuốc kê đơn, thuốc không kê đơn và thực phẩm bổ sung; bác sĩ
+    sẽ cho biết thuốc nào cần ngừng và có thể kê thuốc khác an toàn trong thai kỳ. Bác sĩ cũng có thể đề nghị
+    thay đổi thuốc huyết áp trước khi mang thai hoặc ở giai đoạn sớm của thai kỳ. Khi dự định mang thai, mục tiêu
+    đường huyết có thể khác. Sau sinh, đường huyết có thể giảm rất nhanh, và cho con bú làm tăng nguy cơ hạ đường
+    huyết về đêm. Mọi thay đổi về thuốc phải do bác sĩ điều trị quyết định."
+- id: med-alcohol
+  title: "Rượu bia và thuốc đái tháo đường"
+  specialty: medications
+  audience: [type1, type2, other, unknown]
+  version: '1.0'
+  valid_from: '2026-11-22'
+  reviewer: chưa thẩm định chuyên môn (nhóm đồ án soạn, AI hỗ trợ)
+  source:
+    publisher: NIDDK (NIH)
+    url: https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/low-blood-glucose-hypoglycemia
+    license: "NIDDK/NIH — U.S. government public domain; tóm tắt tiếng Việt"
+  text: "Theo NIDDK, rượu làm cơ thể khó giữ đường huyết ổn định, nhất là khi đã lâu chưa ăn. Rượu còn có thể
+    khiến người bệnh không nhận ra những triệu chứng đầu tiên của hạ đường huyết, từ đó dẫn tới triệu chứng nặng.
+    Điều này đặc biệt đáng lưu ý với người đang dùng các thuốc có thể gây hạ đường huyết: insulin và một số thuốc
+    giúp tụy giải phóng insulin vào máu, gồm nhóm thuốc viên sulfonylurea và nhóm meglitinide. Với nhiều người mắc
+    đái tháo đường, hạ đường huyết là khi đường huyết dưới 70 mg/dL. Các triệu chứng sớm như run, đói, mệt, chóng
+    mặt, lú lẫn, cáu gắt hoặc đau đầu thường xuất hiện nhanh và có thể bị che lấp khi đã uống rượu. Nguy cơ hạ
+    đường huyết cũng cao hơn ở người từ 65 tuổi trở lên, người từng bị hạ đường huyết và người có bệnh thận, bệnh
+    tim. Người bệnh nên trao đổi với bác sĩ về việc uống rượu bia khi đang dùng thuốc đái tháo đường. Mọi thay
+    đổi về thuốc phải do bác sĩ điều trị quyết định."

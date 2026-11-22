@@ -20,7 +20,9 @@ from langgraph.graph import END, START, StateGraph
 from backend.app.engine import ChatTurn, EngineEvent
 from backend.clinical.composer import POSSIBLE_EMERGENCY_REPLIES, compose
 from backend.clinical.extract.parser import Facts, parse_conversation, user_messages
+from backend.clinical.agents import activate
 from backend.clinical.interview import Memory, memory_from
+from backend.clinical.knowledge.graph import get_graph
 from backend.clinical.llm import LLM, get_llm
 from backend.clinical.orchestrator import Plan, plan
 from backend.clinical.safety.extract import GlucoseReading
@@ -94,11 +96,22 @@ class ClinicalEngine:
 
     def _orchestrate(self, s: GraphState) -> dict[str, Any]:
         p = plan(s['understanding'], s['facts'], s['memory'], s['turn'].question)
+        specialists: list[str] = []
+        agent_trace: list[str] = []
+        if p.kind == 'knowledge':
+            act = activate(s['understanding'].intent, s['turn'].question, s['facts'], get_graph(),
+                           s['understanding'].medication_change)
+            p.data['activation'] = act
+            specialists = act.all
+            agent_trace = [f'Agent: {", ".join(act.all) or "không (RAG chung)"}'
+                           + (f' — {"; ".join(act.reasons)}' if act.reasons else '')]
+        elif p.kind in ('risk_result', 'diagnostic_range', 'risk_incomplete', 'risk_not_applicable'):
+            specialists = ['diagnosis']                 # Diagnosis Agent: công cụ mô hình nguy cơ
         clinical = s['clinical'].model_copy(update={
-            'next_action': p.next_action, 'missing_information': p.missing,
+            'next_action': p.next_action, 'missing_information': p.missing, 'required_specialists': specialists,
             'predictions': [p.prediction] if p.prediction else []})
         trace = [*s['trace'], f'Orchestrator: {p.next_action} ({p.kind})'
-                              + (f', thiếu: {", ".join(p.missing)}' if p.missing else ''), *p.trace]
+                              + (f', thiếu: {", ".join(p.missing)}' if p.missing else ''), *p.trace, *agent_trace]
         return {'plan': p, 'clinical': clinical, 'trace': trace}
 
     # ---- stream -----------------------------------------------------------------------------------------------------

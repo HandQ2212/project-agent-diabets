@@ -11,7 +11,7 @@ câu hỏi ──► BM25 (bỏ dấu, đồng nghĩa) ─┐
 
 | File | Vai trò |
 |---|---|
-| `corpus.yaml` | Kho đã kiểm soát. Mỗi tài liệu có `specialty`, `audience` (nhóm theo `diabetes_status`), `version`, `valid_from`, `reviewer`, `source` |
+| `corpus.yaml` (+ `corpus_*.yaml`) | Kho đã kiểm soát. Mỗi tài liệu có `specialty`, `audience` (nhóm theo `diabetes_status`), `version`, `valid_from`, `reviewer`, `source` |
 | `corpus.py` | Nạp và kiểm tra metadata (thiếu trường, chuyên khoa hoặc nhóm lạ, trùng id → lỗi). Chia đoạn ≤ 550 ký tự, lặp lại 1 câu giữa hai đoạn. Nhãn kho `kb-<version>+<sha8>` |
 | `search.py` | BM25, `OllamaEmbedder`, `MemoryStore`, `PgVectorStore`, `Retriever` (lai, RRF, lọc), `get_retriever()` |
 | `ingest.py` | `python -m backend.clinical.knowledge.ingest [--model …]`: embedding rồi ghi pgvector và file chỉ mục |
@@ -80,6 +80,12 @@ Quyết định trên dev:
     qua tài liệu không liên quan.
 
 Bộ mù giờ đã được dùng. Lần chỉnh sau (ngưỡng, xử lý câu không dấu) cần bộ mù mới.
+
+**Kho 1.1.0 (Bước 7):** thêm 12 tài liệu thuốc (`corpus_medications.yaml`).
+- Chạy lại cùng cấu hình: dev MRR 0,957; bộ mù MRR 0,886 (trước đó 0,913), recall@5 0,830.
+- Phần giảm chủ yếu là **nhãn chưa đủ**: bộ câu hỏi viết trước khi có tài liệu thuốc, nên câu về rượu bia và hạ đường huyết
+  giờ lấy được `med-alcohol`, `med-hypoglycemia-by-class` (liên quan thật) nhưng không được tính.
+- Bộ câu hỏi tri thức tiếp theo cần gán nhãn cả tài liệu thuốc.
 
 ## Giới hạn
 

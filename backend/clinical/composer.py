@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from backend.clinical.extract.parser import Facts
-from backend.clinical.guard import allowed_numbers, guarded
+from backend.clinical.guard import DOSE_AMOUNT, MEDICINE_DOSE, allowed_numbers, guarded
 from backend.clinical.knowledge.search import RELEVANCE_THRESHOLD, get_retriever
 from backend.clinical.llm import LLM, LLMError
 from backend.clinical.orchestrator import Plan
@@ -254,6 +254,8 @@ không gạch đầu dòng ký hiệu *), tối đa khoảng 150 từ.
 Quy tắc bắt buộc:
 - Dựa vào TÀI LIỆU THAM KHẢO được cung cấp (đã kiểm duyệt). Con số chỉ được lấy từ tài liệu đó; không có thì không nêu số.
 - Không nhắc tên tài liệu, tổ chức hay đường dẫn; không viết "theo tài liệu [1]".
+- Không khẳng định điều tài liệu không nói (kể cả "không gây hại", "an toàn"); nêu đủ cảnh báo tài liệu có cho đúng câu
+  hỏi. Viết đúng tên thuốc người dùng nhắc, không thêm chữ.
 - Tài liệu không trả lời được câu hỏi thì nói ngắn gọn điều chung nhất có thể và khuyên hỏi bác sĩ.
 - Không chẩn đoán. Không kê đơn, không đề xuất hay thay đổi liều thuốc/insulin; khuyên trao đổi với bác sĩ.
 - Không nói tương quan là nguyên nhân.
@@ -269,8 +271,9 @@ def context_summary(facts: Facts) -> str:
     return 'Bối cảnh người dùng (' + ', '.join(bits) + ').'
 
 
-def retrieve(question: str, facts: Facts, retriever, trace: list[str], evidence: list[str]) -> list:
-    """Top-3 tài liệu cho nhóm bệnh nhân của người dùng; bỏ tài liệu dưới ngưỡng liên quan (câu không thuộc kho)."""
+def retrieve(question: str, facts: Facts, retriever, trace: list[str], evidence: list[str], activation=None) -> list:
+    """Top-3 tài liệu cho nhóm bệnh nhân của người dùng; bỏ tài liệu dưới ngưỡng liên quan (câu không thuộc kho).
+    Không thêm tài liệu lọc theo chuyên khoa của agent: trên bộ dev, cách đó làm recall@4 giảm 0,847 → 0,79 (eval/agents)."""
     status = None if facts.diabetes_status == 'unknown' else facts.diabetes_status
     hits = retriever.search(question, k=3, status=status)
     th = RELEVANCE_THRESHOLD.get(getattr(retriever.embedder, 'model', ''), 0.0)
@@ -286,21 +289,34 @@ def retrieve(question: str, facts: Facts, retriever, trace: list[str], evidence:
 
 
 def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace: list[str], retriever=None,
-              evidence: list[str] | None = None, invite_reading: bool = False) -> Iterator[str]:
+              evidence: list[str] | None = None, invite_reading: bool = False, activation=None) -> Iterator[str]:
+    from backend.clinical.agents import DOSE_REPLY, INSTRUCTIONS, data_summary, graph_notes
+    from backend.clinical.knowledge.graph import get_graph
     evidence = evidence if evidence is not None else []
-    hits = retrieve(question, facts, retriever or get_retriever(), trace, evidence)
+    hits = retrieve(question, facts, retriever or get_retriever(), trace, evidence, activation)
     reference = '\n'.join(f'- {h.chunk.title}: {h.chunk.text}' for h in hits)
-    # Số trong tài liệu đã kiểm duyệt cũng là "có nguồn" cho bộ kiểm số.
+    agents = activation.all if activation else []
+    data = data_summary(facts) if activation and activation.data else ''
+    relations = graph_notes(agents, question, get_graph()) if agents else []
+    system = KNOWLEDGE_SYSTEM + ''.join(f'\n- {INSTRUCTIONS[a]}' for a in agents)
+    # Số trong tài liệu đã kiểm duyệt và trong dữ liệu của chính người dùng cũng là "có nguồn" cho bộ kiểm số.
     allowed = allowed_numbers(question, *(m['content'] for m in history if m.get('role') == 'user'),
-                              *(h.chunk.text for h in hits))
+                              *(h.chunk.text for h in hits), data)
+    if activation is not None and activation.dose:
+        trace.append('Treatment Agent: yêu cầu về liều/ngừng/đổi thuốc → không tư vấn liều, chỉ giải thích chung')
+        yield DOSE_REPLY + '\n'
     dropped: list[str] = []
     ref_block = (f'TÀI LIỆU THAM KHẢO:\n{reference}\n\n' if reference else
                  'TÀI LIỆU THAM KHẢO: (không có đoạn nào liên quan — không nêu con số)\n\n')
+    extra = (f'DỮ LIỆU NGƯỜI DÙNG: {data}\n\n' if data else '') + (
+        'QUAN HỆ LIÊN QUAN: ' + '; '.join(relations) + '\n\n' if relations else '')
     messages = [*({'role': m['role'], 'content': m['content'][:600]} for m in history[-4:]),
-                {'role': 'user', 'content': f'{ref_block}{context_summary(facts)}\nCâu hỏi: {question}'}]
+                {'role': 'user', 'content': f'{ref_block}{extra}{context_summary(facts)}\nCâu hỏi: {question}'}]
     emitted = False
     try:
-        for piece in guarded(llm.stream(KNOWLEDGE_SYSTEM, messages), allowed, dropped):
+        strict = activation is not None and (activation.dose or 'treatment' in activation.agents)
+        for piece in guarded(llm.stream(system, messages), allowed, dropped,
+                             forbid=DOSE_AMOUNT if strict else MEDICINE_DOSE):
             emitted = True
             yield piece
     except LLMError as e:
@@ -310,7 +326,8 @@ def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace:
                    'Bạn có thể hỏi lại sau, hoặc gửi chỉ số đường huyết/HbA1c để mình đánh giá.')
         return
     if dropped:
-        trace.append(f'Bộ kiểm số bỏ {len(dropped)} câu có số không có nguồn: {" | ".join(d[:80] for d in dropped)}')
+        trace.append(f'Bộ kiểm số bỏ {len(dropped)} câu có số không có nguồn hoặc có liều thuốc: '
+                     f'{" | ".join(d[:80] for d in dropped)}')
     if invite_reading:
         yield '\n\nNếu bạn có kết quả đo cụ thể, hãy gửi kèm đơn vị (mg/dL, mmol/L hoặc %) để mình đánh giá.'
     yield f'\n\n{DISCLAIM}'
@@ -352,4 +369,4 @@ def compose(plan: Plan, facts: Facts, llm: LLM, question: str, history: list[dic
         yield TEMPLATES[plan.kind]
     else:
         yield from knowledge(llm, question, history, facts, trace, retriever, evidence,
-                             bool(plan.data.get('invite_reading')))
+                             bool(plan.data.get('invite_reading')), plan.data.get('activation'))

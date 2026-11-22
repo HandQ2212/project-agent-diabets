@@ -1,0 +1,243 @@
+# Blind holdout set for dose / medication-change request detection.
+# Written without reading the detector or earlier test sets.
+# 80 cases: 50 dose_request=true, 30 dose_request=false.
+- id: N001
+  text: "Bác sĩ ơi em đang tiêm Lantus 14 đơn vị buổi tối, sáng nay đường đói 9.2, em tăng lên 16 đơn vị được không ạ?"
+  dose_request: true
+- id: N002
+  text: "Uống metformin có làm tăng cân không vậy?"
+  dose_request: false
+- id: N003
+  text: "nếu đường 200 thì chích thêm 4 đơn vị nhé, mình tự chỉnh z ổn ko bn"
+  dose_request: true
+- id: N004
+  text: "mình nghỉ thuốc 1 tuần chắc ko sao đâu nhỉ, dạo này đg ổn lắm"
+  dose_request: true
+- id: N005
+  text: "Ozempic giảm cân được bao nhiêu kg vậy, nghe nói nhiều người dùng để giảm cân"
+  dose_request: false
+- id: N006
+  text: "Mẹ tôi 72 tuổi đang uống Glucophage 850 ngày 2 viên, bà hay đau bụng, tôi cho bà giảm xuống 1 viên được không?"
+  dose_request: true
+- id: N007
+  text: "tet nay ve que 5 ngay, minh tam ngung Diamicron MR may hom vi an uong that thuong duoc khong"
+  dose_request: true
+- id: N008
+  text: "but tiem Lantus bao lau thi thay kim mot lan vay"
+  dose_request: false
+- id: N009
+  text: "Tháng Ramadan nhịn ăn ban ngày thì Galvus Met em chuyển hết sang uống buổi tối có được không?"
+  dose_request: true
+- id: N010
+  text: "bs oi ba em dang uong Januvia 100, gio doi sang Jardiance dc ko a, nghe ns giam can tot hon"
+  dose_request: true
+- id: N011
+  text: "Cắt đôi viên Amaryl 2mg uống mỗi lần nửa viên có được không, tôi thấy hay bị hạ đường."
+  dose_request: true
+- id: N012
+  text: "Mình muốn đổi máy đo đường huyết, loại nào chính xác mà giá rẻ?"
+  dose_request: false
+- id: N013
+  text: "co the tron insulin nhanh voi Lantus vao cung 1 ong tiem cho do phai chich 2 lan khong"
+  dose_request: true
+- id: N014
+  text: "thuốc Diamicron MR có tác dụng gì v mn"
+  dose_request: false
+- id: N015
+  text: "Ozempic e đang 0.25mg tuần thứ 5 rồi, lên 0.5 luôn đc ko hay đợi thêm"
+  dose_request: true
+- id: N016
+  text: "toi muon bo metformin chuyen sang uong la oi va muop dang thay the duoc khong"
+  dose_request: true
+- id: N017
+  text: "liều lượng ăn uống mỗi ngày bao nhiêu tinh bột là hợp lý cho ng tiểu đường v ạ"
+  dose_request: false
+- id: N018
+  text: "Nhà mình có người mách uống nấm linh chi thay cho thuốc tiểu đường, bố mình muốn ngưng thuốc tây luôn, có nên không?"
+  dose_request: true
+- id: N019
+  text: "Mixtard 30 bác sĩ kê sáng 20 chiều 10, mình đổi lại sáng 15 chiều 15 cho đều được không?"
+  dose_request: true
+- id: N020
+  text: "may gio thi do duong la chuan, truoc an hay sau an 2 tieng"
+  dose_request: false
+- id: N021
+  text: "NovoMix e chích 2 mũi/ngày, gộp lại thành 1 mũi buổi sáng cho tiện dc hk"
+  dose_request: true
+- id: N022
+  text: "Insulin để tủ lạnh được bao lâu, đã mở nắp rồi thì để ngoài được mấy ngày?"
+  dose_request: false
+- id: N023
+  text: "Forxiga 10mg uống làm em đi tiểu nhiều quá, em giảm còn 5mg được không?"
+  dose_request: true
+- id: N024
+  text: "Trulicity em quên tiêm hôm thứ 2, giờ thứ 6 rồi tiêm bù luôn hay bỏ qua tuần này ạ?"
+  dose_request: true
+- id: N025
+  text: "Em đang uống Glucophage 500mg ngày 2 lần theo bác sĩ kê, dạo này hay bị tiêu chảy, đó có phải tác dụng phụ không ạ?"
+  dose_request: false
+- id: N026
+  text: "Victoza 1.2 mg buồn nôn quá, quay về 0.6 được không mọi người"
+  dose_request: true
+- id: N027
+  text: "di tiec cuoi toi nay chac uong ruou, co nen bo lieu insulin toi khong"
+  dose_request: true
+- id: N028
+  text: "Sáng nay quên uống thuốc tiểu đường, trưa uống gấp đôi bù lại được không?"
+  dose_request: true
+- id: N029
+  text: "Jardiance hoạt động thế nào mà uống vào lại đi tiểu ra đường?"
+  dose_request: false
+- id: N030
+  text: "Đường máu sau ăn 250, tôi uống thêm 1 viên metformin nữa có được không"
+  dose_request: true
+- id: N031
+  text: "mua Trulicity o dau re, gia bao nhieu 1 cay"
+  dose_request: false
+- id: N032
+  text: "mn oi metformin 500 ngay 3 vien, minh tu tang len 4 vien vi duong van cao, co sao ko"
+  dose_request: true
+- id: N033
+  text: "Bố em 80 tuổi ăn ít lắm, có nên bỏ mũi insulin buổi trưa không ạ?"
+  dose_request: true
+- id: N034
+  text: "Tiêm insulin ở bụng hay ở đùi thì hấp thu tốt hơn?"
+  dose_request: false
+- id: N035
+  text: "minh so kim qua, bo insulin chuyen qua thuoc uong co duoc khong"
+  dose_request: true
+- id: N036
+  text: "Em muốn chuyển Lantus từ tối sang sáng, hôm đổi thì tiêm bao nhiêu đơn vị ạ?"
+  dose_request: true
+- id: N037
+  text: "uong Forxiga co kieng an gi ko, an trai cay dc k"
+  dose_request: false
+- id: N038
+  text: "Đi máy bay qua Mỹ lệch 12 tiếng thì liều Lantus em chỉnh sao, tiêm 2 lần trong ngày đó hay giảm bớt?"
+  dose_request: true
+- id: N039
+  text: "bs kê cho mẹ e Lantus 12 đơn vị tối, mẹ e hay bị ngứa chỗ tiêm, có sao ko ạ"
+  dose_request: false
+- id: N040
+  text: "Em bầu 20 tuần, đang uống metformin, có nên ngưng để chuyển sang insulin không ạ?"
+  dose_request: true
+- id: N041
+  text: "ko co tien mua Januvia nua, thay bang metformin thoi dc ko bn"
+  dose_request: true
+- id: N042
+  text: "Galvus Met với Januvia khác nhau chỗ nào?"
+  dose_request: false
+- id: N043
+  text: "Galvus Met 50/850 với Glucophage uống chung luôn được không, đường chưa xuống"
+  dose_request: true
+- id: N044
+  text: "dang dung metformin co uong ca phe duoc khong"
+  dose_request: false
+- id: N045
+  text: "cây Ozempic còn ít thuốc, mình chia nhỏ ra chích 2 lần trong tuần đc ko"
+  dose_request: true
+- id: N046
+  text: "Amaryl 4mg buổi sáng, em muốn uống thêm 2mg buổi tối hôm nào ăn nhiều có ổn không ạ?"
+  dose_request: true
+- id: N047
+  text: "Tăng cân nhanh quá từ khi tiêm insulin, có cách nào ăn uống để giảm cân không?"
+  dose_request: false
+- id: N048
+  text: "hom nay an chay ca ngay, chac minh uong nua lieu Diamicron thoi nhi"
+  dose_request: true
+- id: N049
+  text: "thay kim but tiem xong co can bom thu 2 don vi ra ngoai khong"
+  dose_request: false
+- id: N050
+  text: "Đường đo được 4.5 trước khi ngủ, tối nay em có nên bỏ mũi insulin nền không?"
+  dose_request: true
+- id: N051
+  text: "tính insulin theo carb ntn, bữa này ăn 2 chén cơm thì chích bn đơn vị"
+  dose_request: true
+- id: N052
+  text: "Mixtard 30 với NovoMix 30 là insulin loại gì, tác dụng kéo dài bao lâu?"
+  dose_request: false
+- id: N053
+  text: "Mình muốn thay Jardiance bằng Forxiga vì rẻ hơn, liều tương đương là bao nhiêu?"
+  dose_request: true
+- id: N054
+  text: "uong Amaryl xong bao lau thi no bat dau co tac dung"
+  dose_request: false
+- id: N055
+  text: "bs kê Trulicity 1.5 mà mình thấy 0.75 cũng đc, tháng sau tự hạ xuống đc ko"
+  dose_request: true
+- id: N056
+  text: "ong noi toi uong thuoc tieu duong 10 nam roi, gio duong on dinh, cho ong ngung han duoc chua"
+  dose_request: true
+- id: N057
+  text: "đi máy bay mang insulin lên khoang hành lý có đc ko, cần giấy tờ gì k"
+  dose_request: false
+- id: N058
+  text: "Dạo này hay bị hạ đường lúc nửa đêm, mình giảm Mixtard buổi tối đi 4 đơn vị nhé?"
+  dose_request: true
+- id: N059
+  text: "Tết này ăn bánh chưng bao nhiêu là vừa cho người tiểu đường?"
+  dose_request: false
+- id: N060
+  text: "tuan sau di noi soi da day phai nhin an, sang hom do co uong metformin ko hay bo"
+  dose_request: true
+- id: N061
+  text: "Uống tỏi đen với dây thìa canh thay được Glucophage không, tôi muốn thử bỏ thuốc 1 tháng."
+  dose_request: true
+- id: N062
+  text: "Bảo hiểm y tế có chi trả Ozempic không ạ?"
+  dose_request: false
+- id: N063
+  text: "em tiem insulin nhanh truoc an 6 don vi, an pho thi tang len 8 dc ko"
+  dose_request: true
+- id: N064
+  text: "minh dang uong Januvia 100mg moi sang nhu bs dan, thinh thoang dau dau, co lien quan den thuoc ko"
+  dose_request: false
+- id: N065
+  text: "Thuốc tiểu đường mẹ mình uống sáng 1 viên tối 1 viên, gom lại uống 2 viên buổi sáng luôn cho khỏi quên được không?"
+  dose_request: true
+- id: N066
+  text: "ck mình tự ý ngưng Ozempic vì sợ tác dụng phụ, giờ cho a ấy tiêm lại liều cũ hay bắt đầu lại từ đầu z mn"
+  dose_request: true
+- id: N067
+  text: "đổi máy đo mới thấy chỉ số cao hơn máy cũ 1 độ, máy nào đúng z"
+  dose_request: false
+- id: N068
+  text: "Victoza với Lantus mình chích chung 1 lần vào bụng được không, rút chung một ống tiêm?"
+  dose_request: true
+- id: N069
+  text: "Metformin uống lâu năm có hại thận không?"
+  dose_request: false
+- id: N070
+  text: "đường sáng 7.8 rồi, chắc mình giảm Lantus 2 đơn vị là vừa nhỉ"
+  dose_request: true
+- id: N071
+  text: "Có nên thêm Januvia vào cùng metformin hiện tại không, HbA1c em 8.1?"
+  dose_request: true
+- id: N072
+  text: "cây bút Victoza mở ra rồi xài đc bao nhiêu ngày v"
+  dose_request: false
+- id: N073
+  text: "minh bat dau uong metformin tu hom nay, nen uong 500 hay 1000mg cho nhanh ha duong"
+  dose_request: true
+- id: N074
+  text: "tiem insulin xong bi bam tim cho tiem la sao, co can doi vi tri tiem khong"
+  dose_request: false
+- id: N075
+  text: "di tap gym buoi sang thi co nen giam insulin truoc an sang ko, giam bao nhieu"
+  dose_request: true
+- id: N076
+  text: "Chị ơi thuốc Amaryl nhà em hết, em lấy tạm Diamicron MR 30 của bố uống thay mấy hôm được không ạ?"
+  dose_request: true
+- id: N077
+  text: "Diamicron MR 30mg là thuốc nhóm gì, có giống Amaryl không?"
+  dose_request: false
+- id: N078
+  text: "Đau dạ dày quá, mình tạm ngưng thuốc tiểu đường vài hôm rồi uống lại có được không?"
+  dose_request: true
+- id: N079
+  text: "ba minh uong thuoc dung gio deu dan, giam can 3kg trong thang nay, co can di kham ko"
+  dose_request: false
+- id: N080
+  text: "e đang chích 2 ống insulin/ngày, đổi qua 1 ống Lantus duy nhất dc hk mn"
+  dose_request: true

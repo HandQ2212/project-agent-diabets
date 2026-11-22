@@ -14,11 +14,13 @@ from pathlib import Path
 
 import yaml
 
-CORPUS_PATH = Path(__file__).with_name('corpus.yaml')
+CORPUS_PATH = Path(__file__).with_name('corpus.yaml')     # file chính: phiên bản kho + tài liệu
+# Các file bổ sung `corpus_*.yaml` (vd. corpus_medications.yaml — Bước 7) cùng định dạng, nạp sau file chính.
+EXTRA_GLOB = 'corpus_*.yaml'
 SPECIALTIES = frozenset({
     'general', 'classification', 'symptoms', 'screening_diagnosis', 'risk_prevention', 'lab_interpretation',
     'glycemic_targets', 'monitoring', 'hypoglycemia', 'acute_complications', 'complications', 'nutrition',
-    'physical_activity', 'lifestyle', 'pregnancy', 'mental_health'})
+    'physical_activity', 'lifestyle', 'pregnancy', 'mental_health', 'medications'})
 AUDIENCES = frozenset({'all', 'unknown', 'no_diabetes', 'prediabetes', 'type1', 'type2', 'gestational', 'other'})
 REQUIRED = ('id', 'title', 'specialty', 'audience', 'version', 'valid_from', 'reviewer', 'source', 'text')
 MAX_CHARS = 550          # tài liệu 250–1150 ký tự → 1–3 đoạn
@@ -108,15 +110,19 @@ def _validate(raw: dict, seen: set[str]) -> Document:
                     str(raw['valid_from']), raw['reviewer'], dict(raw['source']), ' '.join(raw['text'].split()))
 
 
-def load_corpus(path: Path = CORPUS_PATH) -> Corpus:
-    data = path.read_bytes()
-    raw = yaml.safe_load(data)
+def load_corpus(path: Path = CORPUS_PATH, extras: bool | None = None) -> Corpus:
+    """File chính + các file `corpus_*.yaml` cùng thư mục (mặc định chỉ khi nạp file chính mặc định)."""
+    files = [path] + (sorted(path.parent.glob(EXTRA_GLOB)) if (extras if extras is not None else path == CORPUS_PATH)
+                      else [])
+    data = b''.join(f.read_bytes() for f in files)
+    raw = yaml.safe_load(files[0].read_bytes())
     seen: set[str] = set()
     docs = []
-    for r in raw['documents']:
-        d = _validate(r, seen)
-        seen.add(d.id)
-        docs.append(d)
+    for f in files:
+        for r in (raw if f == files[0] else yaml.safe_load(f.read_bytes()))['documents']:
+            d = _validate(r, seen)
+            seen.add(d.id)
+            docs.append(d)
     chunks = [Chunk(f'{d.id}#{i}', d.id, d.title, t, d.specialty, d.audience,
                     {'version': d.version, 'valid_from': d.valid_from, 'reviewer': d.reviewer,
                      'publisher': d.source.get('publisher'), 'url': d.source.get('url')})

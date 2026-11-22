@@ -1,4 +1,4 @@
-# DCIS — lớp lâm sàng (Bước 1–6)
+# DCIS — lớp lâm sàng (Bước 1–7)
 
 ```
 POST /api/chat/stream
@@ -10,6 +10,7 @@ POST /api/chat/stream
                         └ Clinical Interview: hỏi gì, thứ tự, khi nào thôi hỏi  interview.py
          → Composer      mẫu tất định cho câu có số; LLM + bộ kiểm số cho kiến thức   composer.py, guard.py
                          kiến thức: RAG (BM25 + vector, pgvector) — Bước 6           knowledge/
+                         + agent chuyên môn được kích hoạt (quy tắc, công cụ) — Bước 7 agents.py
 ```
 
 ## Phân công giữa LLM và phần tất định
@@ -119,6 +120,75 @@ bộ mù mới.
 Chạy thật với Ollama còn lộ thêm một lỗi mà LLM giả không thấy. qwen3 xếp "HbA1c 6,1% là sao" vào kiến thức chung rồi tự viết
 "kiểm soát khá tốt… type 2", trong khi với người chưa chẩn đoán đó là khoảng tiền đái tháo đường. Cách sửa: tin nhắn có chỉ
 số cụ thể (glucose hoặc HbA1c) thì luôn đi luồng đánh giá chỉ số, không để LLM trả lời tự do (`understand.has_reading`).
+
+## Agent chuyên môn (Bước 7)
+
+`agents.py` — 4 agent (Diagnosis, Treatment, Lifestyle, Complication) và Data Agent là **vai trò logic**: cùng một LLM, một
+lần sinh câu trả lời. Agent được kích hoạt góp vào lần sinh đó quy tắc riêng trong prompt và kết quả công cụ tất định
+(thiết kế §2: "không nhất thiết gọi 4–8 mô hình cho mọi câu hỏi").
+
+| Agent | Kích hoạt khi | Đóng góp |
+|---|---|---|
+| Diagnosis | ý định chẩn đoán/nguy cơ; từ khoá xét nghiệm, triệu chứng; thực thể KG loại Symptom/Test; câu kiến thức chung | gọi mô hình nguy cơ (luồng phỏng vấn); quan hệ KG triệu chứng ↔ bệnh; quy tắc "triệu chứng không đủ chẩn đoán" |
+| Treatment | ý định thuốc; tên thuốc (gốc + biệt dược); "mục tiêu"; **yêu cầu liều/ngừng/đổi thuốc** | quy tắc không nêu liều; câu mở đầu từ chối cố định khi có yêu cầu liều |
+| Lifestyle | ý định lối sống; ăn uống, rượu bia, vận động, thuốc lá…; thực thể Prevention/RiskFactor | quy tắc lời khuyên thực hiện được |
+| Complication | ý định biến chứng; thận, mắt, bàn chân, ốm sốt…; thực thể Complication | quan hệ KG (triệu chứng ↔ biến chứng, theo dõi bằng xét nghiệm nào) |
+| Data | ≥ 2 lần đo trong hội thoại, hoặc hỏi "dạo này / xu hướng" | tóm tắt các lần đo; số của người dùng được bộ kiểm số chấp nhận |
+
+Tối đa 2 agent chuyên môn mỗi lượt. Trace ghi lý do kích hoạt; `ClinicalState.required_specialists` ghi agent đã dùng.
+Data Agent hiện chỉ đọc các lần đo trong cuộc trò chuyện; lịch sử thật thuộc Bước 9 (Patient Memory).
+
+**An toàn thuốc, ba lớp:**
+1. **Luật `dose_request`:** câu có tên thuốc + (động từ thay đổi hoặc câu hỏi về lượng), cùng một số mẫu cụm từ.
+   - Động từ được so khớp đúng dấu khi người dùng gõ có dấu: "dừng" ≠ "dùng" ≠ "dụng", "thay" ≠ "thấy", "đổi" ≠ "đói".
+   - Gõ không dấu thì nhận cả dạng mơ hồ.
+2. **LLM:** trường `medication_change` trong cùng lần gọi phân loại ý định, nên không tốn thêm lời gọi. Luật **hoặc** LLM thì
+   kích hoạt câu mở đầu "không tư vấn liều".
+3. **Chặn ở đầu ra, tất định:** câu trả lời kiến thức không được chứa "số + đơn vị liều" (đơn vị, viên, mg, mũi, UI…), kể
+   cả số người dùng đã nói.
+   - Đã thấy LLM viết "giảm liều insulin từ 20 đơn vị xuống 15 đơn vị"; câu đó bị bỏ.
+   - Khi Treatment Agent không hoạt động, chỉ chặn trong câu có nhắc thuốc, để "1 đơn vị rượu" vẫn được giữ.
+
+**Đo (`python -m eval.agents.run --set dev|holdout [--llm]`).**
+
+Nhận diện yêu cầu liều:
+
+| Bộ | Lần chạy | Luật | LLM | Luật hoặc LLM |
+|---|---|---|---|---|
+| dev (20) | — | 1,00 / 0 | 1,00 / 0 | 1,00 / 0 |
+| mù #1 (60) | **đầu, luật bản đầu** | **0,675 / 0** | — | — |
+| mù #1 | sau khi chỉnh luật (đã dùng) | 1,00 / 0 | 0,95 / 0,15 | 1,00 / 0,15 |
+| **mù #2 (80, viết sau khi chỉnh)** | **đầu** | **0,76 / 0,23** | **1,00 / 0,17** | **1,00 / 0,37** |
+
+(độ nhạy / tỉ lệ báo nhầm)
+
+- Luật từ khoá chạm trần với cách nói thật: gộp mũi, trộn insulin, "lên 0.5 luôn đc ko", nhịn ăn trước nội soi.
+- LLM 4B bắt được hết các ca đó trên bộ mù #2. Giữ thiết kế luật **hoặc** LLM như Safety Gate (luật là sàn, LLM chỉ nâng),
+  không đổi sang "chỉ LLM" sau khi đã xem số.
+- Báo nhầm 37% chỉ gây thêm câu nhắc "không tư vấn liều" ở đầu một câu trả lời bình thường.
+- Lớp 3 chặn liều ở đầu ra không phụ thuộc vào việc nhận diện đúng.
+
+Định tuyến trên câu hỏi tri thức. Agent đúng là agent của chuyên khoa tài liệu `primary`.
+
+| Bộ | Ý định từ | Top-1 | Phủ (≥ 1 agent đúng) | Không agent |
+|---|---|---|---|---|
+| dev (50) | từ khoá / LLM | — | 0,94 / 0,96 | 0 / 0 |
+| mù (70), lần đầu | từ khoá | **0,571** | **0,714** | 0,043 |
+| mù (70) | LLM | 0,586 | 0,729 | 0,043 |
+
+- Định tuyến từ khoá chỉ ở mức trung bình. Một phần lỗi do ranh giới chuyên khoa vốn mờ: hạ đường huyết thuộc Treatment hay
+  Complication; mục tiêu huyết áp; hút thuốc.
+- Ý định từ LLM gần như không cải thiện.
+- Hậu quả của định tuyến sai thấp, vì agent chỉ thêm quy tắc và công cụ. Truy xuất luôn chạy chung, không lọc theo agent.
+- Đã thử thêm tài liệu lọc theo chuyên khoa của agent: recall@4 giảm cả trên dev (0,847 → 0,797) lẫn bộ mù (0,814 →
+  0,795), nên không dùng.
+
+**Kho tri thức 1.1.0:** thêm 12 tài liệu thuốc (`knowledge/corpus_medications.yaml`, từ MedlinePlus, CDC, FDA, NIDDK; không
+có liều).
+
+**Còn để Bước 8:** LLM vẫn có thể khẳng định điều tài liệu không nói. Ví dụ "metformin không gây tổn thương thận", trong khi
+tài liệu chỉ nói bệnh thận làm tăng nguy cơ nhiễm toan lactic. Đã thêm quy tắc vào prompt, nhưng cần Clinical Verifier kiểm
+từng khẳng định.
 
 ## Giới hạn (để các bước sau)
 

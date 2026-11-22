@@ -1,8 +1,9 @@
 # Kho tri thức đã kiểm soát (Bước 6). Chuyển từ knowledge/sources*.json trên nhánh develop.
 # Mỗi đoạn: specialty (chuyên khoa), audience (nhóm bệnh nhân theo diabetes_status; 'all' = mọi người),
 # version, valid_from, reviewer, source. Nguồn chỉ lưu nội bộ — không hiển thị trích dẫn cho người dùng.
+# 1.1.0 (Bước 7): thêm corpus_medications.yaml — 12 tài liệu về thuốc (MedlinePlus, CDC, FDA, NIDDK), không có liều.
 # Bỏ: vinmec-*, longchau-* (nguồn thương mại, giấy phép không rõ), kb2-hieu-ket-qua-mo-hinh (mô tả mô hình cũ).
-version: 1.0.0
+version: 1.1.0
 documents:
 - id: who-diabetes-overview
   title: 'WHO: Bệnh đái tháo đường (Fact Sheet)'

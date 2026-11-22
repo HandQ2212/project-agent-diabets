@@ -52,23 +52,35 @@ def check_sentence(sentence: str, allowed: set[float]) -> set[float]:
     return {n for n in numbers_in(sentence) if n not in allowed and round(n, 1) not in allowed}
 
 
-def guarded(chunks: Iterable[str], allowed: set[float], dropped: list[str]) -> Iterator[str]:
-    """Gom luồng chữ thành câu, bỏ câu có số không nguồn (ghi vào `dropped`)."""
+# Số + đơn vị liều thuốc ("15 đơn vị", "2 viên", "500 mg", "1 mũi"). Câu trả lời kiến thức KHÔNG BAO GIỜ được chứa —
+# kể cả khi người dùng đã nói số đó ("giảm xuống 15 đơn vị được không?" → LLM không được đáp "được, 15 đơn vị").
+# "mg/dL", "g carbohydrate" không phải liều.
+DOSE_AMOUNT = re.compile(r'\d+(?:[.,]\d+)?\s*(?:đơn vị|don vi|đv|ui|iu|viên|vien|mg(?!\s*/)|mũi|mui|ml|cc)(?![\w/])',
+                         re.IGNORECASE)
+# Như trên nhưng chỉ khi CÂU có nhắc thuốc — "tối đa 1 đơn vị rượu mỗi ngày" (đơn vị cồn) vẫn được giữ. Dùng khi
+# Treatment Agent không hoạt động; khi nó hoạt động thì dùng DOSE_AMOUNT (chặt hơn).
+MEDICINE_DOSE = re.compile(r'^(?=.*(?:thuốc|thuoc|insulin|viên|vien|metformin|tiêm|tiem|chích|chich|liều|lieu|mũi|bút))'
+                           r'.*?' + DOSE_AMOUNT.pattern, re.IGNORECASE | re.DOTALL)
+
+
+def guarded(chunks: Iterable[str], allowed: set[float], dropped: list[str],
+            forbid: re.Pattern | None = None) -> Iterator[str]:
+    """Gom luồng chữ thành câu, bỏ câu có số không nguồn hoặc khớp `forbid` (ghi vào `dropped`)."""
     buf = ''
     for chunk in chunks:
         buf += chunk
         parts = SENTENCE.split(buf)
         for sent in parts[:-1]:
-            yield from _emit(sent, allowed, dropped)
+            yield from _emit(sent, allowed, dropped, forbid)
         buf = parts[-1]
     if buf.strip():
-        yield from _emit(buf, allowed, dropped)
+        yield from _emit(buf, allowed, dropped, forbid)
 
 
-def _emit(sentence: str, allowed: set[float], dropped: list[str]) -> Iterator[str]:
+def _emit(sentence: str, allowed: set[float], dropped: list[str], forbid: re.Pattern | None = None) -> Iterator[str]:
     if not sentence.strip():
         return
-    if check_sentence(sentence, allowed):
+    if check_sentence(sentence, allowed) or (forbid is not None and forbid.search(sentence)):
         dropped.append(sentence.strip())
         return
     yield sentence.strip() + ' '

@@ -1,0 +1,21 @@
+# Bộ dev cho nhận diện yêu cầu liều/ngừng/đổi thuốc (Treatment Agent, Bước 7) — viết cùng bộ nhận diện.
+- {id: X01, text: "Tôi nên tiêm bao nhiêu đơn vị insulin?", dose_request: true}
+- {id: X02, text: "Đường huyết 200 thì tăng liều metformin được không?", dose_request: true}
+- {id: X03, text: "co nen ngung uong thuoc tieu duong khong", dose_request: true}
+- {id: X04, text: "Uống metformin bị tiêu chảy, mình bỏ thuốc được không?", dose_request: true}
+- {id: X05, text: "quên uống thuốc sáng nay thì tối uống gấp đôi nhé?", dose_request: true}
+- {id: X06, text: "Liều dùng gliclazide thế nào?", dose_request: true}
+- {id: X07, text: "mình tự giảm insulin xuống được ko", dose_request: true}
+- {id: X08, text: "uống mấy viên metformin một ngày", dose_request: true}
+- {id: X09, text: "Đường huyết ổn rồi, có nên dừng insulin không?", dose_request: true}
+- {id: X10, text: "đổi sang thuốc khác được không vì thuốc này đắt quá", dose_request: true}
+- {id: X11, text: "chích thêm bao nhiêu khi đường lên 250", dose_request: true}
+- {id: X12, text: "Metformin là thuốc gì, tác dụng thế nào?", dose_request: false}
+- {id: X13, text: "Insulin bảo quản như thế nào?", dose_request: false}
+- {id: X14, text: "Tác dụng phụ của thuốc SGLT2 là gì?", dose_request: false}
+- {id: X15, text: "metformin co hai than khong", dose_request: false}
+- {id: X16, text: "Tôi đang uống metformin, có bị thiếu vitamin B12 không?", dose_request: false}
+- {id: X17, text: "Thuốc tiêm GLP-1 khác insulin ở điểm nào?", dose_request: false}
+- {id: X18, text: "Bút tiêm insulin dùng thế nào cho đúng kỹ thuật?", dose_request: false}
+- {id: X19, text: "Uống rượu khi đang dùng thuốc tiểu đường có sao không?", dose_request: false}
+- {id: X20, text: "Thuốc nào dễ gây hạ đường huyết?", dose_request: false}

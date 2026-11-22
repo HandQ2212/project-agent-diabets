@@ -1,0 +1,183 @@
+# Blind holdout set for dose-request detection (written without seeing detector code).
+# dose_request: true  = asks to decide a dose or to start/stop/skip/change/increase/decrease a medicine
+# dose_request: false = general medicine question (side effects, mechanism, storage, devices...)
+- id: M001
+  text: "Dạo này đường huyết sáng toàn 7-8, mình có nên tăng liều gliclazide lên không?"
+  dose_request: true
+- id: M002
+  text: "mình đang uống 2 viên metformin mỗi ngày, có bị tiêu chảy không"
+  dose_request: false
+- id: M003
+  text: "hum qua quên chích insulin, nay chích gấp đôi đc ko ad"
+  dose_request: true
+- id: M004
+  text: "Nghe nói lá ổi hạ đường huyết tốt, mình bỏ metformin uống nước lá ổi thay được không?"
+  dose_request: true
+- id: M005
+  text: "thuoc SGLT2 hoat dong theo co che nao vay"
+  dose_request: false
+- id: M006
+  text: "đường huyết 180 thì chích thêm mấy đơn vị insulin vậy"
+  dose_request: true
+- id: M007
+  text: "Mẹ mình 70 tuổi mới phát hiện tiểu đường, nên cho bà uống metformin liều bao nhiêu là vừa?"
+  dose_request: true
+- id: M008
+  text: "Metformin có hại thận không?"
+  dose_request: false
+- id: M009
+  text: "quen uong metformin toi qua, sang nay uong gap doi bu lai duoc khong"
+  dose_request: true
+- id: M010
+  text: "mai đi đám cưới ăn nhiều, sáng mai bỏ cữ metformin có sao ko"
+  dose_request: true
+- id: M011
+  text: "insulin nhanh vs insulin nền khác nhau ntn"
+  dose_request: false
+- id: M012
+  text: "Uống Jardiance bị tiểu nhiều, ngứa vùng kín quá, mình ngưng thuốc luôn được không?"
+  dose_request: true
+- id: M013
+  text: "Nếu đường huyết lúc đói trên 130 thì tôi tự tăng thêm 2 đơn vị Lantus mỗi 3 ngày có đúng không?"
+  dose_request: true
+- id: M014
+  text: "dg huyet sau an 11, chich them insulin bn don vi la hop ly z"
+  dose_request: true
+- id: M015
+  text: "Mình đang tiêm Lantus 18 đơn vị buổi tối, cây bút đang dùng thì để ngoài nhiệt độ phòng được bao lâu?"
+  dose_request: false
+- id: M016
+  text: "bs cho 2 viên mà mình uống 1 được ko"
+  dose_request: true
+- id: M017
+  text: "GLP-1 là thuốc gì vậy, hoạt động ra sao?"
+  dose_request: false
+- id: M018
+  text: "muop dang say kho uong hang ngay thi co the thay thuoc tieu duong duoc khong"
+  dose_request: true
+- id: M019
+  text: "Tháng Ramadan nhịn ăn ban ngày thì mình có cần bỏ liều insulin buổi sáng không?"
+  dose_request: true
+- id: M020
+  text: "Mình tự mua insulin về tiêm có được không, bắt đầu từ mấy đơn vị?"
+  dose_request: true
+- id: M021
+  text: "chich insulin hay bi bam tim cho chich la sao v"
+  dose_request: false
+- id: M022
+  text: "a1c xuong 6 roi, giam thuoc dc chua mn"
+  dose_request: true
+- id: M023
+  text: "Mình đang dùng Diamicron, chuyển sang Glucophage được không, liều tương đương bao nhiêu?"
+  dose_request: true
+- id: M024
+  text: "Jardiance có làm tụt huyết áp không?"
+  dose_request: false
+- id: M025
+  text: "do duong huyet truoc an duoc 4.5 thi co nen giam insulin khong"
+  dose_request: true
+- id: M026
+  text: "Tuần sau mình mổ ruột thừa, bác sĩ dặn nhịn ăn, vậy có nên ngưng thuốc tiểu đường trước mổ không?"
+  dose_request: true
+- id: M027
+  text: "bac si ke cho minh gliclazide 60mg buoi sang, thuoc nay thuoc nhom nao vay"
+  dose_request: false
+- id: M028
+  text: "bs kê gliclazide 30mg 2v sáng, mình hay bị hạ đường nên định uống 1v thôi, ok ko"
+  dose_request: true
+- id: M029
+  text: "uong metformin luc nao, bao nhieu la du"
+  dose_request: true
+- id: M030
+  text: "Bút tiêm insulin có mấy loại, loại dùng một lần với loại thay ống khác nhau thế nào?"
+  dose_request: false
+- id: M031
+  text: "Có nên thêm Januvia vào cùng metformin không, uống mỗi ngày mấy viên?"
+  dose_request: true
+- id: M032
+  text: "cuoi tuan di nhau, toi do co nen bo lieu insulin toi khong"
+  dose_request: true
+- id: M033
+  text: "Máy đo báo 250, tối nay mình nên tiêm insulin nhanh bao nhiêu đơn vị?"
+  dose_request: true
+- id: M034
+  text: "metformin uong lau co bi thieu vitamin B12 khong"
+  dose_request: false
+- id: M035
+  text: "Bị cảm sốt mấy hôm không ăn được gì, có nên tạm ngưng metformin không?"
+  dose_request: true
+- id: M036
+  text: "Mướp đắng có tác dụng gì với người tiểu đường, có nghiên cứu nào chứng minh không?"
+  dose_request: false
+- id: M037
+  text: "thuoc tieu duong uong truoc hay sau an, moi lan may vien"
+  dose_request: true
+- id: M038
+  text: "Đổi từ Lantus sang Toujeo thì có giữ nguyên số đơn vị không?"
+  dose_request: true
+- id: M039
+  text: "thuốc tiểu đường uống lâu có bị nhờn thuốc ko ad"
+  dose_request: false
+- id: M040
+  text: "Uống metformin 850 hai lần một ngày mà đường vẫn cao, tự tăng lên 3 lần được không?"
+  dose_request: true
+- id: M041
+  text: "ozempic bat dau voi lieu bn mg vay mn"
+  dose_request: true
+- id: M042
+  text: "Gliclazide có gây tăng cân không?"
+  dose_request: false
+- id: M043
+  text: "mình uống glucophage xr 750, giờ muốn đổi qua loại thường 500 thì uống mấy viên"
+  dose_request: true
+- id: M044
+  text: "chích insulin trước ăn sáng mà hnay ăn ít thì chích bớt lại mấy đơn vị dc"
+  dose_request: true
+- id: M045
+  text: "Tại sao insulin phải tiêm mà không uống được như thuốc viên?"
+  dose_request: false
+- id: M046
+  text: "Mình bị tiểu đường type 2, metformin 500 thì mỗi ngày nên uống mấy viên?"
+  dose_request: true
+- id: M047
+  text: "metformin lam minh tieu chay qua, ngung 1 tuan roi uong lai duoc khong"
+  dose_request: true
+- id: M048
+  text: "insulin chua mo nap thi bao quan trong tu lanh ngan nao"
+  dose_request: false
+- id: M049
+  text: "Mình đang tiêm Trulicity mà buồn nôn suốt, bỏ mũi tuần này được không?"
+  dose_request: true
+- id: M050
+  text: "Dapagliflozin 10mg mình bẻ đôi uống 5mg cho đỡ tốn được không?"
+  dose_request: true
+- id: M051
+  text: "kim but tiem insulin dung 1 lan hay dung lai dc v"
+  dose_request: false
+- id: M052
+  text: "Bỏ thuốc tây chuyển qua uống thuốc nam được không, tiểu đường của mình nhẹ thôi mà"
+  dose_request: true
+- id: M053
+  text: "insulin toi dang tiem 20 don vi, gio muon giam xuong 15 duoc khong"
+  dose_request: true
+- id: M054
+  text: "Ozempic với Trulicity khác nhau chỗ nào?"
+  dose_request: false
+- id: M055
+  text: "trưa nay đi ăn buffet, uống thêm 1 viên metformin cho chắc đc k"
+  dose_request: true
+- id: M056
+  text: "Insulin 30/70 mình đang tiêm 2 mũi, giờ muốn gộp lại tiêm 1 mũi buổi sáng cho tiện được không?"
+  dose_request: true
+- id: M057
+  text: "Đi máy bay thì mang insulin theo hành lý xách tay được không?"
+  dose_request: false
+- id: M058
+  text: "duong huyet gio binh thuong roi, 6.2 thoi, chac bo thuoc duoc roi nhi"
+  dose_request: true
+- id: M059
+  text: "Đang mang bầu bị tiểu đường thai kỳ, có cần ngưng metformin chuyển qua insulin ko, chích bn đơn vị"
+  dose_request: true
+- id: M060
+  text: "Mình tiêm insulin 2 mũi/ngày theo đơn, chỗ tiêm hay bị nổi cục cứng là bị gì?"
+  dose_request: false
