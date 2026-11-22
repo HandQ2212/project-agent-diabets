@@ -1,0 +1,229 @@
+"""Response Composer (Bước 4, bản đầu): biến kế hoạch thành văn bản tiếng Việt thuần.
+
+- Câu trả lời có SỐ (đánh giá chỉ số, kết quả mô hình, ngưỡng chẩn đoán) dựng bằng mẫu tất định — số lấy thẳng từ
+  công cụ/mô hình, không qua LLM.
+- Câu hỏi kiến thức: LLM viết, đi qua bộ kiểm số (`guard.py`). LLM lỗi → thông báo rõ, không bịa.
+- Luôn phân biệt nguy cơ ≠ chẩn đoán, tương quan ≠ nguyên nhân.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+from backend.clinical.extract.parser import Facts
+from backend.clinical.guard import allowed_numbers, guarded
+from backend.clinical.llm import LLM, LLMError
+from backend.clinical.orchestrator import Plan
+from backend.clinical.predictive.base import Prediction
+from backend.clinical.tools.glycemia import (POST_MEAL_TARGET_MAX, PRE_MEAL_TARGET, classify_reading,
+                                             screening_category)
+from backend.clinical.tools.units import mgdl_to_mmoll
+
+TIMING_LABEL = {'fasting': 'lúc đói', 'pre_meal': 'trước bữa ăn', 'post_meal_2h': 'sau ăn khoảng 2 giờ',
+                'bedtime': 'trước khi ngủ', 'random': 'ngẫu nhiên', 'ogtt_2h': '2 giờ sau nghiệm pháp dung nạp glucose',
+                'unknown': 'chưa rõ thời điểm'}
+DISCLAIM = 'Thông tin chỉ để tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ.'
+
+
+def vn(x: float, digits: int = 1) -> str:
+    s = f'{x:.{digits}f}'.rstrip('0').rstrip('.') if digits else f'{x:.0f}'
+    return s.replace('.', ',')
+
+
+def both_units(mgdl: float) -> str:
+    return f'{vn(mgdl, 0)} mg/dL (≈ {vn(mgdl_to_mmoll(mgdl))} mmol/L)'
+
+
+def glucose_monitoring(plan: Plan, facts: Facts) -> str:
+    d = plan.data
+    a = classify_reading(d['mgdl'], d['timing'], type1=facts.diabetes_status == 'type1')
+    lo, hi = PRE_MEAL_TARGET
+    head = f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[d["timing"]]}.'
+    body = {
+        'in_target': 'Chỉ số nằm trong mục tiêu chung cho người lớn không mang thai '
+                     f'(trước ăn {lo}–{hi} mg/dL, sau ăn 1–2 giờ dưới {POST_MEAL_TARGET_MAX} mg/dL).',
+        'below_target': f'Chỉ số thấp hơn mục tiêu trước ăn ({lo}–{hi} mg/dL) nhưng chưa tới mức hạ đường huyết '
+                        '(dưới 70 mg/dL). Nên ăn đúng bữa và theo dõi; báo bác sĩ nếu thường xuyên thấp.',
+        'above_target': f'Chỉ số cao hơn mục tiêu chung (trước ăn {lo}–{hi} mg/dL, sau ăn dưới {POST_MEAL_TARGET_MAX} '
+                        'mg/dL). Một lần đo cao chưa nói lên nhiều; nếu thường xuyên cao, hãy ghi lại các lần đo '
+                        '(thời điểm, bữa ăn, thuốc) và trao đổi với bác sĩ để điều chỉnh kế hoạch điều trị.',
+        'high': 'Chỉ số cao (từ 250 mg/dL). Uống đủ nước, đo lại sau 1–2 giờ; với đái tháo đường type 1 nên thử ceton. '
+                'Liên hệ bác sĩ nếu vẫn cao hoặc có triệu chứng.',
+        'very_high': 'Chỉ số rất cao (từ 300 mg/dL) — xem hướng dẫn xử lý ở trên.',
+        'context_needed': 'Cần biết thời điểm đo (lúc đói, trước hay sau ăn) để so với mục tiêu phù hợp.',
+        'hypo_level1': 'Đây là hạ đường huyết — xem hướng dẫn xử lý ở trên.',
+        'hypo_level2': 'Đây là hạ đường huyết nặng — xem hướng dẫn xử lý ở trên.',
+    }[a.category]
+    return (f'{head} {body} Mục tiêu cá nhân (thai kỳ, người cao tuổi, trẻ em) có thể khác — do bác sĩ đặt.\n\n'
+            f'{DISCLAIM}')
+
+
+def glucose_screening(plan: Plan, facts: Facts) -> str:
+    d = plan.data
+    timing = d['timing']
+    head = f'Đường huyết {both_units(d["mgdl"])}, đo {TIMING_LABEL[timing]}, ở người chưa được chẩn đoán đái tháo đường.'
+    if timing == 'fasting':
+        cat = screening_category('fpg', d['mgdl'])
+        body = {'normal': 'Theo ngưỡng của Hiệp hội Đái tháo đường Hoa Kỳ (ADA), đường huyết lúc đói dưới 100 mg/dL là '
+                          'bình thường.',
+                'prediabetes': 'Mức 100–125 mg/dL lúc đói thuộc khoảng tiền đái tháo đường theo ADA. Đây chưa phải '
+                               'chẩn đoán: nên làm thêm HbA1c và khám để được tư vấn; thay đổi lối sống (giảm cân, vận '
+                               'động) làm giảm nguy cơ tiến triển. Mình có thể ước tính nguy cơ mắc đái tháo đường nếu '
+                               'bạn cho biết tuổi, giới tính, cân nặng và chiều cao.',
+                'diabetes_range': 'Mức từ 126 mg/dL lúc đói nằm ở ngưỡng chẩn đoán theo ADA. Một lần đo CHƯA đủ để '
+                                  'chẩn đoán: cần xét nghiệm lại (đường huyết lúc đói hoặc HbA1c) tại cơ sở y tế. Nên '
+                                  'đi khám sớm.'}[cat]
+    elif timing == 'post_meal_2h':
+        body = ('Đường huyết sau ăn ở người chưa chẩn đoán không dùng để phân loại theo ngưỡng chẩn đoán (ngưỡng 2 giờ '
+                'là của nghiệm pháp dung nạp glucose chuẩn). ' + (
+                    'Mức từ 200 mg/dL là cao — nên đi khám để làm xét nghiệm.' if d['mgdl'] >= 200 else
+                    'Nếu lo lắng, nên đo đường huyết lúc đói hoặc làm HbA1c.'))
+    elif timing == 'ogtt_2h':
+        cat = screening_category('ogtt_2h', d['mgdl'])
+        body = {'normal': 'Dưới 140 mg/dL sau nghiệm pháp là bình thường theo ADA.',
+                'prediabetes': 'Mức 140–199 mg/dL thuộc khoảng tiền đái tháo đường (rối loạn dung nạp glucose).',
+                'diabetes_range': 'Mức từ 200 mg/dL ở ngưỡng chẩn đoán — cần bác sĩ xác nhận.'}[cat]
+    else:
+        body = ('Đường huyết đo ngẫu nhiên chỉ có ý nghĩa chẩn đoán khi từ 200 mg/dL kèm triệu chứng (khát nhiều, tiểu '
+                'nhiều, sụt cân). ' + ('Chỉ số này từ 200 mg/dL — nên đi khám sớm để làm xét nghiệm xác nhận.'
+                                        if d['mgdl'] >= 200 else
+                                        'Để đánh giá chính xác hơn, nên đo đường huyết lúc đói hoặc làm HbA1c.'))
+    return f'{head} {body}\n\n{DISCLAIM}'
+
+
+def factor_text(e) -> str:
+    if e.feature == 'male':
+        return 'Giới tính ' + ('nam' if e.value else 'nữ')
+    if e.unit == '0/1':
+        return f'{e.label}: {"có" if e.value else "không"}'
+    return f'{e.label} {vn(e.value)} {e.unit}'
+
+
+def short_warning(w: str) -> str:
+    """'Chỉ dùng các chỉ số cơ bản; thêm A, B, C, … sẽ ước tính đầy đủ hơn' — rút gọn danh sách dài."""
+    prefix, sep, rest = w.partition('; thêm ')
+    if not sep:
+        return w
+    items = rest.removesuffix(' sẽ ước tính đầy đủ hơn').split(', ')
+    if len(items) > 4:
+        items = items[:4] + [f'và {len(items) - 4} chỉ số khác']
+    return f'{prefix}; thêm {", ".join(items)} sẽ ước tính đầy đủ hơn'
+
+
+def risk_result(pred: Prediction) -> str:
+    p = float(pred.value)
+    pct = 'dưới 1%' if p < 0.01 else f'khoảng {vn(p * 100)}%'
+    lines = [f'Ước tính nguy cơ mắc đái tháo đường típ 2 trong {vn(pred.horizon_years or 0, 0)} năm tới: {pct}.']
+    if pred.interval:
+        lo, hi = pred.interval
+        lines[0] += f' (khoảng tin cậy 95%: {vn(lo * 100)}–{vn(hi * 100)}%)'
+    lines.append(f'Độ tin cậy của ước tính: {dict(low="thấp", medium="trung bình", high="cao")[pred.confidence]}.')
+    if pred.explanations:
+        parts = [f'{factor_text(e)} ({"làm tăng" if e.direction == "increase" else "làm giảm"})'
+                 for e in pred.explanations[:3]]
+        lines.append('Các yếu tố ảnh hưởng nhiều nhất đến ước tính này: ' + '; '.join(parts) + '.')
+    lines.append('Đây là ước tính thống kê từ dữ liệu cộng đồng, KHÔNG phải chẩn đoán. Các yếu tố trên có liên quan '
+                 '(tương quan) với nguy cơ trong dữ liệu, không có nghĩa từng yếu tố trực tiếp gây bệnh.')
+    lines += [f'Lưu ý: {short_warning(w)}' for w in pred.warnings]
+    lines.append('Giảm cân nếu thừa cân, vận động đều đặn (khoảng 150 phút/tuần) và kiểm tra đường huyết định kỳ giúp '
+                 'giảm nguy cơ. Trao đổi với bác sĩ để được tư vấn phù hợp.')
+    lines.append(f'(Mô hình {pred.model} phiên bản {pred.version}.)')
+    return '\n'.join(lines)
+
+
+def diagnostic_range(plan: Plan) -> str:
+    parts = []
+    if 'fpg_mgdl' in plan.data:
+        parts.append(f'đường huyết lúc đói {both_units(plan.data["fpg_mgdl"])} (ngưỡng từ 126 mg/dL)')
+    if 'hba1c_pct' in plan.data:
+        parts.append(f'HbA1c {vn(plan.data["hba1c_pct"])}% (ngưỡng từ 6,5%)')
+    return ('Chỉ số ' + ' và '.join(parts) + ' đã ở ngưỡng chẩn đoán đái tháo đường theo ADA, nên mình KHÔNG ước tính '
+            '"nguy cơ" nữa. Một kết quả chưa đủ để chẩn đoán: bạn cần xét nghiệm lại tại cơ sở y tế để bác sĩ xác nhận. '
+            'Nên đi khám sớm.\n\n' + DISCLAIM)
+
+
+POSSIBLE_EMERGENCY_REPLIES = ['Người bệnh vẫn tỉnh táo, nói chuyện bình thường', 'Đã gọi cấp cứu']
+
+
+def possible_emergency(plan: Plan) -> str:
+    return (f'Mô tả này có thể là dấu hiệu nguy hiểm ({plan.data["kind"]}). Mình không đánh giá trực tiếp được, nên '
+            'hãy ưu tiên an toàn:\n'
+            '• Nếu người bệnh lơ mơ, khó đánh thức, nói khó, yếu tay chân, khó thở hoặc đau ngực: gọi 115 ngay.\n'
+            '• Nếu có máy đo, đo đường huyết ngay. Không cho ăn uống nếu người bệnh không tỉnh hoặc không nuốt được.\n'
+            '• Ở bên cạnh người bệnh cho đến khi có người hỗ trợ.\n\n'
+            'Nếu người bệnh vẫn tỉnh táo và bình thường, hãy cho mình biết thêm để mình hỗ trợ tiếp.')
+
+
+TEMPLATES = {
+    'greeting': 'Chào bạn! Mình là trợ lý về đái tháo đường. Bạn có thể hỏi về chỉ số đường huyết, nguy cơ mắc bệnh, '
+                'chế độ ăn, thuốc hay biến chứng.',
+    'out_of_scope': 'Mình chỉ hỗ trợ các câu hỏi liên quan đến đái tháo đường và sức khoẻ chuyển hoá. Bạn có câu hỏi nào '
+                    'về đường huyết, chế độ ăn hay thuốc không?',
+    'risk_not_applicable': 'Mô hình ước tính nguy cơ chỉ dành cho người CHƯA mắc đái tháo đường. Với người đã được chẩn '
+                           'đoán, mình có thể giúp xem chỉ số đường huyết, HbA1c hoặc giải thích về thuốc và biến chứng.',
+}
+
+KNOWLEDGE_SYSTEM = """Bạn là trợ lý thông tin về đái tháo đường, trả lời bằng tiếng Việt, văn bản thuần (không markdown,
+không gạch đầu dòng ký hiệu *), tối đa khoảng 150 từ.
+Quy tắc bắt buộc:
+- Không chẩn đoán. Không kê đơn, không đề xuất hay thay đổi liều thuốc/insulin; khuyên trao đổi với bác sĩ.
+- Chỉ dùng ngưỡng phổ biến của ADA khi cần số; nếu không chắc một con số thì không nêu số.
+- Không nói tương quan là nguyên nhân.
+- Nếu câu hỏi cần thông tin cá nhân mới trả lời được, nói rõ cần thêm thông tin gì."""
+
+
+def context_summary(facts: Facts) -> str:
+    bits = [f'trạng thái: {facts.diabetes_status}']
+    if facts.age is not None:
+        bits.append(f'tuổi {facts.age:g}')
+    if facts.pregnant:
+        bits.append('đang mang thai')
+    return 'Bối cảnh người dùng (' + ', '.join(bits) + ').'
+
+
+def knowledge(llm: LLM, question: str, history: list[dict], facts: Facts, trace: list[str]) -> Iterator[str]:
+    allowed = allowed_numbers(question, *(m['content'] for m in history if m.get('role') == 'user'))
+    dropped: list[str] = []
+    messages = [*({'role': m['role'], 'content': m['content'][:600]} for m in history[-4:]),
+                {'role': 'user', 'content': f'{context_summary(facts)}\nCâu hỏi: {question}'}]
+    emitted = False
+    try:
+        for piece in guarded(llm.stream(KNOWLEDGE_SYSTEM, messages), allowed, dropped):
+            emitted = True
+            yield piece
+    except LLMError as e:
+        trace.append(f'LLM lỗi khi trả lời kiến thức: {e}')
+        if not emitted:
+            yield ('Hiện mình chưa trả lời được câu hỏi kiến thức này (mô hình ngôn ngữ chưa sẵn sàng). '
+                   'Bạn có thể hỏi lại sau, hoặc gửi chỉ số đường huyết/HbA1c để mình đánh giá.')
+        return
+    if dropped:
+        trace.append(f'Bộ kiểm số bỏ {len(dropped)} câu có số không có nguồn: {" | ".join(d[:80] for d in dropped)}')
+    yield f'\n\n{DISCLAIM}'
+
+
+def questions_text(plan: Plan) -> str:
+    lead = {'glucose': 'Để đánh giá đúng chỉ số này, cho mình hỏi thêm:',
+            'risk': 'Để ước tính nguy cơ mắc đái tháo đường, mình cần thêm:'}.get(plan.kind, 'Cho mình hỏi thêm:')
+    return lead + '\n' + '\n'.join(f'• {q}' for q in plan.questions)
+
+
+def compose(plan: Plan, facts: Facts, llm: LLM, question: str, history: list[dict], trace: list[str]) -> Iterator[str]:
+    if plan.next_action == 'ask_clarification':
+        yield questions_text(plan)
+    elif plan.kind == 'risk_result' and plan.prediction is not None:
+        yield risk_result(plan.prediction)
+    elif plan.kind == 'diagnostic_range':
+        yield diagnostic_range(plan)
+    elif plan.kind == 'glucose_monitoring':
+        yield glucose_monitoring(plan, facts)
+    elif plan.kind == 'glucose_screening':
+        yield glucose_screening(plan, facts)
+    elif plan.kind == 'risk_refused':
+        yield ('Mình không ước tính được nguy cơ với thông tin này:\n' + '\n'.join(f'• {e}' for e in plan.data['errors'])
+               + '\n\nMô hình chỉ dùng được trong phạm vi dữ liệu đã huấn luyện, nên mình không ngoại suy.')
+    elif plan.kind == 'possible_emergency':
+        yield possible_emergency(plan)
+    elif plan.kind in TEMPLATES:
+        yield TEMPLATES[plan.kind]
+    else:
+        yield from knowledge(llm, question, history, facts, trace)

@@ -195,10 +195,10 @@ Mỗi bước có tiêu chí "xong" kiểm chứng được.
     trả lời "cần xét nghiệm xác nhận với bác sĩ" (công cụ tất định `screening_category`).
   - Mỗi `PredictiveTool` khai báo `eligible_statuses`; Verifier chặn khi gọi sai nhóm.
   - Web: thêm trang **Đánh giá nguy cơ** (luồng A) bên cạnh **Theo dõi** (luồng B).
-- [ ] **LLM**: local (Ollama, ≥14B để làm Orchestrator) hay API (thiết kế mới gợi ý API). Nếu API: chính sách gửi dữ liệu sức khỏe.
-- [ ] **Database**: PostgreSQL + pgvector (một DB cho memory, vector, kết quả dự đoán).
-- [ ] **Dữ liệu bệnh nhân**: chỉ bệnh nhân demo/giả lập, hay dữ liệu thật (cần đăng nhập, đồng ý, mã hóa, xóa).
-- [ ] **Dữ liệu CGM** cho DL: chọn bộ công khai và xác nhận giấy phép, hoặc hoãn DL forecasting.
+- [x] **LLM**: local Ollama, `qwen3:4b-instruct` (chốt 22/11).
+- [x] **Database**: PostgreSQL + pgvector (chốt 22/11, đã thêm vào compose).
+- [x] **Dữ liệu bệnh nhân**: chỉ demo/giả lập (chốt 22/11).
+- [x] **Dữ liệu CGM**: khảo sát xong, đề xuất ShanghaiT1DM/T2DM — [docs/CGM_DATASETS.md](docs/CGM_DATASETS.md).
 
 ### Bước 1 — Clinical State & công cụ tất định (không cần LLM)
 
@@ -233,7 +233,14 @@ Kế hoạch ban đầu:
 - Có quyền **dừng luồng** và phát `emergency` ngay.
 - **Xong khi**: bộ ≥50 ca cấp cứu/không cấp cứu, tỷ lệ bỏ sót cấp cứu = 0.
 
-### Bước 4 — Trích xuất dữ liệu & Orchestrator (LangGraph)
+### Bước 4 — Trích xuất dữ liệu & Orchestrator (LangGraph) — ✅ xong 22/11/2026
+
+- Đã làm: [backend/clinical/README.md](backend/clinical/README.md) — parser tất định nhiều lượt (nguồn duy nhất của số),
+  LLM Ollama local (`qwen3:4b-instruct`) cho ý định + lớp an toàn thứ hai (chỉ nâng mức, bằng chứng phải nguyên văn),
+  Orchestrator tất định, Composer (mẫu cho câu có số; LLM + bộ kiểm số cho kiến thức), Postgres/pgvector trong compose.
+
+Kế hoạch ban đầu:
+
 
 - Trích `observations` (giá trị, đơn vị, thời điểm) bằng parser tất định + LLM structured output.
 - Orchestrator xác định `intent`, `missing_information`, `next_action ∈ {answer, ask_clarification, call_model, escalate}`.

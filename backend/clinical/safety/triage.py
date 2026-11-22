@@ -19,7 +19,7 @@ from typing import Any, Literal
 
 import yaml
 
-from backend.clinical.safety.extract import Extracted, extract
+from backend.clinical.safety.extract import Extracted, GlucoseReading, extract
 from backend.clinical.safety.text import Match, Text, find_terms
 from backend.clinical.state import MONITORING_STATUSES, PatientContext, Triage
 
@@ -33,7 +33,7 @@ COMPARATORS = {'lt': lambda a, b: a < b, 'lte': lambda a, b: a <= b, 'gt': lambd
 NUMERIC_KEYS = {'glucose_mgdl', 'fasting_glucose_mgdl', 'hba1c_pct', 'ketone_blood_mmoll', 'ketone_urine_plus'}
 CONDITION_KEYS = NUMERIC_KEYS | {'terms', 'terms_all', 'glucose_unit_ambiguous', 'diabetes', 'pregnant', 'age_lt', 'any',
                                  'all', 'not'}
-RULE_KEYS = {'id', 'level', 'title', 'when', 'sources', 'advice', 'banner', 'ask'}
+RULE_KEYS = {'id', 'level', 'title', 'when', 'sources', 'advice', 'banner', 'ask', 'replies'}
 
 
 class RuleError(ValueError):
@@ -49,7 +49,8 @@ class Rule:
     sources: tuple[str, ...]
     advice: str
     banner: str | None = None
-    ask: tuple[str, ...] = ()
+    ask: tuple[str, ...] = ()           # câu hỏi (chèn vào lời nhắn)
+    replies: tuple[str, ...] = ()       # nút trả lời nhanh
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,7 @@ class TriageResult:
     possible: list[RuleHit]             # luật chỉ khớp qua câu hỏi chung/sự kiện đã qua, mức cao hơn `level`
     rule_version: str
     questions: list[str] = field(default_factory=list)
+    replies: list[str] = field(default_factory=list)
 
     @property
     def stop_flow(self) -> bool:
@@ -101,7 +103,7 @@ class _Facts:
         pre = [(m.start, m.end) for m in self.terms('prediabetes_cue')]
         return any(not self.text.is_yes_no_question(m.start) and not m.hypothetical
                    and not any(a <= m.start < b for a, b in pre)
-                   for g in ('diabetes_cue', 'type1_cue') for m in self.terms(g))
+                   for g in ('diagnosed_cue', 'type1_cue') for m in self.terms(g))
 
     def ages(self) -> list[float]:
         out = [float(self.context.age)] if self.context and self.context.age is not None else []
@@ -209,7 +211,7 @@ class TriageEngine:
             raise RuleError(f'{r["id"]}: thiếu lời khuyên')
         self._validate(r['when'], r['id'])
         return Rule(r['id'], r['level'], r['title'], r['when'], tuple(r['sources']), ' '.join(str(r['advice']).split()),
-                    r.get('banner'), tuple(r.get('ask') or ()))
+                    r.get('banner'), tuple(r.get('ask') or ()), tuple(r.get('replies') or ()))
 
     def _validate(self, cond: Any, rid: str) -> None:
         if not isinstance(cond, dict) or not cond:
@@ -234,9 +236,13 @@ class TriageEngine:
             elif key == 'diabetes' and arg not in ('type1', 'diagnosed', 'not_diagnosed'):
                 raise RuleError(f'{rid}: diabetes = {arg}')
 
-    def assess(self, text: str, context: PatientContext | None = None) -> TriageResult:
+    def assess(self, text: str, context: PatientContext | None = None,
+               carried_glucose: list[GlucoseReading] | None = None) -> TriageResult:
+        """`carried_glucose`: lần đo từ lượt trước đã được làm rõ (vd. người dùng vừa trả lời đơn vị) — coi như thật."""
         t = Text.of(text)
-        facts = _Facts(t, extract(t), self.lexicon, context)
+        ex = extract(t)
+        ex.glucose.extend(carried_glucose or [])
+        facts = _Facts(t, ex, self.lexicon, context)
         hits: list[RuleHit] = []
         possible: list[RuleHit] = []
         for rule in self.rules:
@@ -252,7 +258,8 @@ class TriageEngine:
         possible = sorted((p for p in possible if RANK[p.rule.level] > RANK[level]), key=lambda h: -RANK[h.rule.level])
         top = [h for h in hits if h.rule.level == level]
         questions = list(dict.fromkeys(q for h in top for q in h.rule.ask))
-        return TriageResult(level, hits, possible, self.version, questions)
+        replies = list(dict.fromkeys(r for h in top for r in h.rule.replies))
+        return TriageResult(level, hits, possible, self.version, questions, replies)
 
 
 @lru_cache(maxsize=1)

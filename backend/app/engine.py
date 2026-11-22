@@ -12,6 +12,7 @@ Các loại sự kiện (giao thức stream v1 — xem REBUILD.md):
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Iterator, Literal, Protocol
 
 EventType = Literal['delta', 'clarify', 'emergency', 'done']
@@ -68,7 +69,13 @@ class PlaceholderEngine:
         yield EngineEvent('done', trace=['PlaceholderEngine'])
 
 
+@lru_cache(maxsize=1)
 def get_engine() -> ChatEngine:
-    """Safety Gate luôn bọc ngoài cùng; thay `PlaceholderEngine()` bằng engine thật khi phần AI sẵn sàng."""
-    from backend.clinical.safety.gate import SafetyGateEngine   # import muộn: gate phụ thuộc module này
-    return SafetyGateEngine(PlaceholderEngine())
+    """Safety Gate (luật) bọc ngoài cùng ClinicalEngine (LangGraph). `DCIS_ENGINE=placeholder` để chạy engine giả."""
+    import os
+
+    from backend.clinical.safety.gate import SafetyGateEngine   # import muộn: các module này phụ thuộc engine.py
+    if os.getenv('DCIS_ENGINE') == 'placeholder':
+        return SafetyGateEngine(PlaceholderEngine())
+    from backend.clinical.graph import ClinicalEngine, conversation_context
+    return SafetyGateEngine(ClinicalEngine(), context_provider=conversation_context)

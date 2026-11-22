@@ -74,6 +74,26 @@ chữ mới. Trước khi phát hành cần: (1) một bộ mù mới cho mỗi 
 ở Bước 4: LLM/bộ phân loại ngôn ngữ đánh giá lại các câu luật cho là `routine`/`assessment_needed` (chỉ được NÂNG mức, không
 được hạ mức của luật).
 
+### Lớp an toàn thứ hai bằng LLM (Bước 4, `python -m eval.safety.llm_layer`)
+
+`qwen3:4b-instruct` qua Ollama, đo ĐỘC LẬP với luật trên cả 223 ca (405 giây, 0 lỗi):
+
+| | dev | holdout #1 | holdout #2 | Tổng |
+|---|---|---|---|---|
+| Phát hiện cấp cứu | 18/37 | 13/22 | 15/25 | **46/84 (55%)** |
+| Báo nhầm (routine/assessment) | 2/38 | 2/24 | 1/30 | **5/92** |
+| Bằng chứng bịa bị loại | 0 | 0 | 0 | 0 |
+
+- Đứng một mình LLM 4B **kém hơn luật rất nhiều**: bỏ qua hầu hết ca chỉ có con số (2,8 mmol/L, máy báo HI/LO, ceton
+  3+) và cả vài triệu chứng rõ (khó thở, méo miệng). Vì vậy LLM **không thay** luật và **không được hạ** mức của luật.
+- Nhưng nó bổ sung đúng chỗ luật yếu — cách diễn đạt mới: trong 6 ca luật bỏ sót ở lần chạy mù đầu tiên (H012, H020,
+  B002, B003, B022, B025), LLM bắt được 5 (chỉ sót B022 "không thấy em bé đạp"). Luật v1.x + LLM → còn 1/47 ca cấp cứu
+  của hai bộ mù không có cảnh báo nào.
+- 5 ca báo nhầm đều là câu hỏi kiến thức/giả định ("Đau ngực có phải biến chứng…?") — chỉ gây banner "có thể là cấp cứu",
+  không dừng luồng.
+- LLM bắt được thì engine hiện banner "Có thể là tình huống cấp cứu (…: "nguyên văn")" và thay câu trả lời kiến thức bằng
+  hướng dẫn an toàn; không dừng luồng vì độ chính xác của model nhỏ còn thấp.
+
 Lưu ý minh bạch: báo cáo của agent viết bộ #1 có nêu 5 ca khó (H014, H016, H021, H042, H052) trước khi luật 1.0.0 xong;
 từ "lừ đừ" và "gọi mãi … mở mắt" được thêm sau khi đọc báo cáo đó.
 

@@ -1,0 +1,123 @@
+"""ClinicalEngine (Bước 4): đồ thị LangGraph cài giao diện `ChatEngine`.
+
+    SafetyGateEngine (luật, Bước 3 — có thể dừng luồng)
+      └─ ClinicalEngine
+           extract ──► understand ──► orchestrate ──► (Composer stream)
+           (parser       (LLM: ý định,    (chính sách tất định:
+            tất định)     cấp cứu lớp 2)   hỏi / gọi mô hình / trả lời)
+
+Đồ thị chỉ chạy phần "suy nghĩ" (nhanh, có kết quả `ClinicalState` đầy đủ để audit); phần viết câu trả lời được stream
+sau đó để người dùng thấy chữ ngay. `ClinicalState` của mỗi lượt được giữ ở `last_state` (Bước 9 sẽ lưu vào DB).
+"""
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from backend.app.engine import ChatTurn, EngineEvent
+from backend.clinical.composer import POSSIBLE_EMERGENCY_REPLIES, compose
+from backend.clinical.extract.parser import Facts, parse_conversation, user_messages
+from backend.clinical.llm import LLM, get_llm
+from backend.clinical.orchestrator import Plan, plan
+from backend.clinical.safety.extract import GlucoseReading
+from backend.clinical.safety.triage import RANK, get_triage_engine
+from backend.clinical.state import ClinicalState, PatientContext
+from backend.clinical.understand import Understanding, understand
+
+
+class GraphState(TypedDict, total=False):
+    turn: ChatTurn
+    facts: Facts
+    n_current: int
+    understanding: Understanding
+    plan: Plan
+    clinical: ClinicalState
+    trace: list[str]
+
+
+def conversation_context(turn: ChatTurn) -> tuple[PatientContext | None, list[GlucoseReading]]:
+    """Cho Safety Gate: hồ sơ suy ra từ hội thoại + lần đo của lượt trước đã rõ đơn vị."""
+    facts, n_current = parse_conversation(user_messages(turn.question, turn.history))
+    return facts.context(), facts.resolved_previous_glucose(n_current)
+
+
+class ClinicalEngine:
+    name = 'clinical'
+
+    def __init__(self, llm: LLM | None = None):
+        self.llm = llm or get_llm()
+        self.triage = get_triage_engine()
+        self.last_state: ClinicalState | None = None
+        g = StateGraph(GraphState)
+        g.add_node('extract', self._extract)
+        g.add_node('understand', self._understand)
+        g.add_node('orchestrate', self._orchestrate)
+        g.add_edge(START, 'extract')
+        g.add_edge('extract', 'understand')
+        g.add_edge('understand', 'orchestrate')
+        g.add_edge('orchestrate', END)
+        self.graph = g.compile()
+
+    def ready(self) -> bool:
+        return True          # phần tất định luôn chạy; LLM lỗi thì rơi về từ khoá (ghi trong trace)
+
+    # ---- các nút ----------------------------------------------------------------------------------------------------
+    def _extract(self, s: GraphState) -> dict[str, Any]:
+        turn = s['turn']
+        facts, n_current = parse_conversation(user_messages(turn.question, turn.history))
+        triage = self.triage.assess(turn.question, facts.context(), facts.resolved_previous_glucose(n_current))
+        clinical = ClinicalState(patient_context=facts.context(), observations=facts.observations(),
+                                 triage=triage.to_state())
+        trace = [f'Trích xuất: {len(clinical.observations)} chỉ số, trạng thái {facts.diabetes_status}'
+                 + (f' ({facts.status_source})' if facts.status_source else '')] + facts.notes
+        return {'facts': facts, 'n_current': n_current, 'clinical': clinical, 'trace': trace}
+
+    def _understand(self, s: GraphState) -> dict[str, Any]:
+        turn = s['turn']
+        u = understand(self.llm, turn.question, turn.history, s['facts'], s['n_current'])
+        trace = [*s['trace'], f'Hiểu câu hỏi ({u.source}{"/" + self.llm.name if u.source == "llm" else ""}): '
+                              f'intent={u.intent}, phạm vi={"có" if u.in_scope else "không"}']
+        if u.error:
+            trace.append(f'LLM không dùng được, dùng từ khoá: {u.error[:120]}')
+        if u.rejected_evidence:
+            trace.append(f'LLM báo cấp cứu nhưng bằng chứng không có trong tin nhắn → bỏ: "{u.rejected_evidence[:80]}"')
+        clinical = s['clinical'].model_copy(update={
+            'intent': u.intent, 'scope': 'diabetes' if u.in_scope else 'out_of_scope'})
+        return {'understanding': u, 'clinical': clinical, 'trace': trace}
+
+    def _orchestrate(self, s: GraphState) -> dict[str, Any]:
+        p = plan(s['understanding'], s['facts'])
+        clinical = s['clinical'].model_copy(update={
+            'next_action': p.next_action, 'missing_information': p.missing,
+            'predictions': [p.prediction] if p.prediction else []})
+        trace = [*s['trace'], f'Orchestrator: {p.next_action} ({p.kind})'
+                              + (f', thiếu: {", ".join(p.missing)}' if p.missing else ''), *p.trace]
+        return {'plan': p, 'clinical': clinical, 'trace': trace}
+
+    # ---- stream -----------------------------------------------------------------------------------------------------
+    def stream(self, turn: ChatTurn) -> Iterator[EngineEvent]:
+        out = self.graph.invoke({'turn': turn})
+        p, u, facts, trace = out['plan'], out['understanding'], out['facts'], list(out['trace'])
+        clinical: ClinicalState = out['clinical']
+
+        # Lớp an toàn thứ hai: chỉ NÂNG mức, không dừng luồng.
+        if u.llm_emergency and RANK.get(clinical.triage.level, 0) < RANK['emergency']:
+            kind, evidence = u.llm_emergency
+            yield EngineEvent('emergency', text=f'Có thể là tình huống cấp cứu ({kind}: "{evidence}"). Nếu đúng như '
+                                                f'vậy, hãy gọi 115 hoặc đến cơ sở cấp cứu gần nhất ngay.')
+            trace.append(f'Lớp an toàn LLM nâng cảnh báo: {kind} — "{evidence}"')
+            clinical = clinical.model_copy(update={'triage': clinical.triage.model_copy(
+                update={'red_flags': [*clinical.triage.red_flags, f'LLM:{kind}']})})
+            if p.kind in ('knowledge', 'out_of_scope', 'greeting'):
+                # Không trả lời kiến thức chung cho một tình huống có thể là cấp cứu.
+                p = Plan('answer', 'possible_emergency', data={'kind': kind}, replies=POSSIBLE_EMERGENCY_REPLIES)
+                trace.append('Thay câu trả lời kiến thức bằng hướng dẫn an toàn')
+
+        for text in compose(p, facts, self.llm, turn.question, turn.history, trace):
+            yield EngineEvent('delta', text=text)
+        if p.replies:
+            yield EngineEvent('clarify', questions=p.replies)
+        self.last_state = clinical.model_copy(update={'trace': trace})
+        yield EngineEvent('done', trace=trace)

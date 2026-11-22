@@ -29,7 +29,11 @@ OTHER_UNIT_ACCENTED = re.compile(
 GLUCOSE_KW = re.compile(
     r'(?:duong huyet|duong mau|duong trong mau|glucose|glucoza|glu\b|chi so duong|muc duong|do duong|thu duong|'
     r'(?<!tieu )(?<!thao )(?<!an )(?<!uong )(?<!banh )(?<!nuoc )(?<!keo )\bduong\b|\bdh\b|\bdg\b|may do|'
-    r'may bao|may hien|\bdo (?:duoc|dc|dk|ra)\b)')
+    r'may bao|may hien|\bdo (?:duoc|dc|dk|ra)\b|\bdo(?=\s*$)|\bdo (?:luc|khi|sau|truoc|vao|buoi|sang|toi|chieu)\b[^,.;!?\d]{0,20}(?=$))')
+# "đo 180", "đo lúc đói 150": 'đo' ngay trước số hoặc cách bởi cụm thời điểm (before kết thúc tại số)
+# Xét nghiệm khác cũng dùng mmol/L hoặc mg/dL: số gần các từ này hơn từ khoá glucose thì không phải glucose.
+LAB_KW = re.compile(r'(?:cholesterol|cholesteron|triglycerid|trigliceride|\btg\b|\bhdl|\bldl|mo mau|\bure\b|urea|'
+                    r'creatinin|axit uric|acid uric|\bkali|natri|canxi|\bck\b|lactat)')
 # Chỉ số khác: số gần các từ này hơn từ khoá glucose thì không phải glucose ("đo được huyết áp 140").
 OTHER_MEASURE_KW = re.compile(r'(?:huyet ap|\bha\b|can nang|nang|nhiet do|sot|nhip tim|mach|chieu cao|cao|vong eo|'
                               r'spo2|oxy|tuoi|ngay|thang|nam|gia|tien|so dien thoai|sdt)')
@@ -125,6 +129,9 @@ def extract(text: Text) -> Extracted:
                 values.append(Value('ketone_urine_plus', value, hyp, start))
                 continue
 
+        d_lab = _nearest(LAB_KW, before)
+        if d_lab is not None and (d_glu is None or d_lab < d_glu):
+            continue
         unit_m = GLUCOSE_UNIT.match(after)
         if unit_m:
             u = unit_m.group(1).replace(' ', '')

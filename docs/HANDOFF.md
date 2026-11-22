@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 22/11/2026 (Bước 3: Safety Gate/Triage xong; trước đó Bước 2 thêm mô hình Trung Quốc 3 năm trên Kaggle). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 22/11/2026 (Bước 4: trích xuất + Orchestrator LangGraph + LLM Ollama local; Bước 3 Safety Gate xong trước đó). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -25,7 +25,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   4. `2755b87` — HANDOFF.
   5. Bước 2 — mô hình nguy cơ T2D 5 năm (survival) + `PredictiveTool` (`06ab6df`).
   6. Bước 2 bổ sung — Kaggle, mô hình Trung Quốc 3 năm (`f80ad7f`, `ef96899`, `3ee4e39`).
-  7. Bước 3 — Safety Gate/Triage (xem `git log`).
+  7. Bước 3 — Safety Gate/Triage (`40c38c8`).
+  8. Bước 4 — trích xuất, Orchestrator, LLM (xem `git log`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -49,14 +50,14 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
 | Safety Gate (22/11) | Luật YAML có phiên bản + nguồn; số 20–60 không đơn vị → emergency + hỏi đơn vị; câu hỏi chung/sự kiện đã qua → banner có điều kiện, không dừng luồng; bộ mù do agent khác viết, chỉ báo cáo lần chạy đầu |
 | Suy luận ML trong API | Python thuần từ `model.json` (Cox: hệ số; XGBoost: cây trích ra + TreeSHAP tự viết) — image API không cần xgboost |
 
-## 4. Quyết định CÒN MỞ (hỏi người dùng trước khi làm tiếp)
+## 4. Quyết định đã chốt 22/11 (trước Bước 4)
 
-1. ~~Hướng mô hình nguy cơ~~ — đã chốt survival (mục 3).
-2. ~~Cách làm Bước 2~~ — AI viết toàn bộ (mục 3).
-3. **LLM**: local (Ollama, ≥14B) hay API? Nếu API: chính sách gửi dữ liệu sức khỏe ra ngoài.
-4. **Database**: đề xuất PostgreSQL + pgvector (chưa thêm vào compose).
-5. **Dữ liệu bệnh nhân**: chỉ demo/giả lập hay dữ liệu thật (cần đăng nhập, đồng ý, mã hóa).
-6. **Dữ liệu CGM cho DL forecasting**: chưa có; ứng viên Shanghai T1DM/T2DM CGM, OhioT1DM (cần DUA) — phải kiểm tra giấy phép.
+| Câu hỏi | Chốt |
+|---|---|
+| LLM | **Local, Ollama**. Model `qwen3:4b-instruct` (máy M1 Pro 16 GB; người dùng chọn không tải qwen2.5:14b). Đổi bằng `DCIS_LLM_MODEL` |
+| Database | **PostgreSQL + pgvector** (service `db` trong docker-compose; bảng thêm ở Bước 6/9) |
+| Dữ liệu bệnh nhân | **Chỉ demo/giả lập** — không đăng nhập, không dữ liệu thật |
+| CGM | Khảo sát xong: [docs/CGM_DATASETS.md](CGM_DATASETS.md) — đề xuất ShanghaiT1DM/T2DM (CC BY 4.0) + một bộ T1D 5 phút; **hỏi trước khi tải** |
 
 ## 5. Code hiện có trên nhánh
 
@@ -87,8 +88,13 @@ ml/risk/        + configs.py (RiskConfig từng mô hình), rich_healthcare.py (
 artifacts/t2d_risk_3y_cn/1.0.0/  mô hình TQ (XGBoost cả core và full), huấn luyện trên Kaggle
 backend/clinical/safety/   Bước 3: rules/triage.yaml (32 luật, nguồn), triage.py (bộ chạy), text.py (so khớp tiếng Việt),
                            extract.py (trích số), gate.py (SafetyGateEngine — get_engine() đã bọc), README.md (kết quả)
-eval/safety/               cases_dev.yaml (93), cases_holdout.yaml (60), cases_holdout2.yaml (70), run.py (chấm điểm)
-backend/tests/             test_api.py (11) + clinical/ — tổng 208 test pass (kèm ml/tests)
+eval/safety/               cases_dev.yaml (93), cases_holdout.yaml (60), cases_holdout2.yaml (70), run.py (chấm điểm),
+                           llm_layer.py (đo riêng lớp an toàn LLM — cần Ollama)
+backend/clinical/          Bước 4 (README.md): llm.py (Ollama/NoLLM/ScriptedLLM), extract/parser.py (parser nhiều lượt),
+                           understand.py (ý định + cấp cứu lớp 2), orchestrator.py (chính sách tất định), composer.py,
+                           guard.py (kiểm số), graph.py (ClinicalEngine — LangGraph). get_engine() = SafetyGate(Clinical)
+backend/db/init.sql        bật extension vector cho Postgres
+backend/tests/             test_api.py + clinical/ — xem `pytest` (conftest tắt LLM thật)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
                            pages/{Chat,About,Placeholder}.tsx, style.css (light/dark)
 frontend/tests/stream.test.ts  (5 test pass)
@@ -133,19 +139,17 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
   **Không** cài được `scikit-survival` trên 3.15 → chỉ số IPCW tự viết trong `ml/common/survival_metrics.py`.
 - Docker image API dùng Python 3.11, chỉ `requirements.txt`; thư viện train ở `requirements-ml.txt`.
 - Lệnh kiểm tra: `python -m pytest ml/tests backend/tests -q`; `python -m eval.safety.run`; `cd frontend && npm test && npm run build`.
-- `requirements.txt` thêm `pyyaml` (Safety Gate nạp luật YAML).
+- `requirements.txt` thêm `pyyaml`, `langgraph`. Ollama 0.40 trên máy (`ollama list`); Docker gọi Ollama qua `host.docker.internal`.
 - Huấn luyện lại: `python -m ml.risk.train` (~1–2 phút, tái lập với seed 42).
 - Kaggle CLI 2.2.5 trong `.venv`, token ở `~/.kaggle/access_token`. Đẩy lên Kaggle: `python kaggle/push.py push` (xem `kaggle/README.md`).
 
 ## 8. Việc tiếp theo
 
-1. ~~Bước 3 — Safety Gate/Triage~~ — xong 22/11 (`backend/clinical/safety/README.md`). Bỏ sót cấp cứu = 0 trên cả 3 bộ
-   sau khi chỉnh, NHƯNG lần chạy đầu trên bộ mù: 2/22 (v1.0.0) và 4/25 (v1.1.0) — luật từ khoá không tự đạt 0 trên câu chữ mới.
-   Cần: bộ mù #3 cho mỗi phiên bản luật mới; lớp an toàn thứ hai (LLM/bộ phân loại) ở Bước 4, chỉ được NÂNG mức.
-2. **Hỏi người dùng các quyết định còn mở ở mục 4 (LLM, DB, dữ liệu bệnh nhân, CGM) trước Bước 4.**
-3. Tùy chọn cho Bước 2: trang web **Đánh giá nguy cơ** gọi `pick_risk_tool` (cần endpoint).
-4. Khả dĩ cải thiện mô hình TQ: hiệu chỉnh riêng nhóm FPG 110–125 (đang dự đoán thấp); kiểm định theo điểm khám (leave-site-out).
-5. Safety Gate hiện chỉ xét câu hiện tại; ghép triệu chứng qua nhiều lượt cần Working Memory (Bước 4/9).
+1. **Bước 5 — Clinical Interview**: thứ tự câu hỏi theo giá trị thông tin, không hỏi lại, đo số lượt hỏi trung bình.
+2. Bước 6 — RAG trên Postgres/pgvector (model embedding đã có trong Ollama: bge-m3, qwen3-embedding:0.6b...).
+3. Safety Gate: bộ mù #3 cho phiên bản luật mới; lớp LLM đã có (xem `backend/clinical/safety/README.md`).
+4. Bước 10: tải ShanghaiT1DM/T2DM (hỏi trước).
+5. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.
 
 ## 9. Lưu ý khi làm việc với người dùng
 

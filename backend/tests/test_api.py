@@ -45,7 +45,7 @@ def use(engine):
 def test_health_reports_engine():
     r = client.get('/api/health')
     assert r.status_code == 200
-    assert r.json() == {'status': 'ok', 'engine': {'name': 'placeholder', 'ready': True}}
+    assert r.json() == {'status': 'ok', 'engine': {'name': 'clinical', 'ready': True}}
 
 
 def test_security_headers():
@@ -54,14 +54,16 @@ def test_security_headers():
     assert r.headers['X-Frame-Options'] == 'DENY'
 
 
-def test_placeholder_stream_ends_with_done_and_disclaimer():
+def test_stream_asks_for_context_and_ends_with_done_and_disclaimer():
+    """Ca "xong khi" của Bước 4: 240 chưa rõ thời điểm/trạng thái → hỏi qua `clarify`, không kết luận vội."""
     r = client.post('/api/chat/stream', json={'question': 'Đường huyết 240 có nguy hiểm không?'})
     assert r.status_code == 200
     assert r.headers['content-type'].startswith('application/x-ndjson')
     ev = events(r)
     assert [e['type'] for e in ev][-1] == 'done'
     assert ev[-1]['disclaimer'] == DISCLAIMER
-    assert all(e['type'] == 'delta' for e in ev[:-1])
+    assert [e['type'] for e in ev[:-1]] == ['delta', 'clarify']
+    assert 'chẩn đoán đái tháo đường chưa' in ev[0]['text'] and 'đo lúc nào' in ev[0]['text']
 
 
 @pytest.mark.parametrize('body', [{'question': ' '}, {'question': 'x'}, {'question': 'a' * 1501},

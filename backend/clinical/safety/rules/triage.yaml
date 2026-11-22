@@ -15,8 +15,9 @@
 #   any: [điều kiện, ...] | all: [...] | not: điều kiện
 # Cụm từ: viết có dấu; tự khớp cả khi người dùng gõ không dấu/viết tắt (ko, dc...). '…' = chen tối đa 3 từ.
 # Tiền tố '=' = chỉ khớp khi gõ có dấu đúng (tránh nhầm khi bỏ dấu, vd 'xỉu' ≠ 'xíu').
+# ask: câu hỏi chèn vào lời nhắn; replies: nút trả lời nhanh (giao diện gửi NGUYÊN VĂN nút làm tin nhắn tiếp theo).
 
-version: 1.2.0
+version: 1.2.2
 emergency_number: '115'
 
 sources:
@@ -122,6 +123,11 @@ lexicon:
   vision_chronic: [mắt mờ, nhìn mờ, mờ mắt]
   diabetes_cue: [tiểu đường, đái tháo đường, đtđ, insulin, metformin, glucophage, gliclazide, diamicron, glimepiride,
     amaryl, sulfonylurea, thuốc hạ đường, thuốc tiểu đường, tiêm thuốc tiểu đường, bút tiêm, máy đo đường]
+  # Khẳng định ĐÃ mắc (khác diabetes_cue — chỉ cần nhắc tới bệnh): "nguy cơ tiểu đường" không phải đã mắc.
+  diagnosed_cue: [bị tiểu đường, mắc tiểu đường, bị đái tháo đường, mắc đái tháo đường, bị đtđ, mắc đtđ,
+    bệnh nhân tiểu đường, điều trị tiểu đường, điều trị đái tháo đường, tiêm insulin, dùng insulin, chích insulin,
+    uống metformin, dùng metformin, uống glucophage, uống gliclazide, uống diamicron, uống thuốc tiểu đường,
+    dùng thuốc tiểu đường, uống thuốc hạ đường, bút tiêm insulin, tiểu đường … năm, đái tháo đường … năm]
   type1_cue: [tiểu đường type 1, tiểu đường tuýp 1, tiểu đường típ 1, tiểu đường týp 1, tiểu đường loại 1, đái tháo đường type 1,
     đái tháo đường típ 1, đái tháo đường týp 1, đái tháo đường loại 1, type 1, tuýp 1, típ 1, týp 1, t1d, đtđ 1]
   prediabetes_cue: [tiền tiểu đường, tiền đái tháo đường, tiền đtđ]
@@ -143,6 +149,7 @@ rules:
       hoặc 3–4 viên đường), đo lại sau 15 phút. Nếu là mmol/L, đây là đường huyết rất cao: đến cơ sở y tế ngay.
       Nếu người bệnh lơ mơ, không nuốt được hoặc bất tỉnh: không cho ăn uống, gọi 115.
     ask: ["Chỉ số đó là mg/dL hay mmol/L?", "Người bệnh hiện có tỉnh táo không?"]
+    replies: ["Đơn vị là mg/dL", "Đơn vị là mmol/L"]
 
   - id: E-HYPO-L3
     level: emergency
@@ -319,6 +326,7 @@ rules:
       Uống đủ nước lọc, đo lại sau 1–2 giờ; nếu dùng insulin hoặc có đái tháo đường type 1, đo ceton nếu có que thử. Liên hệ
       bác sĩ trong ngày. Đến cấp cứu nếu có nôn, đau bụng, thở nhanh, lơ mơ hoặc đường huyết tiếp tục tăng.
     ask: ["Bạn có buồn nôn, nôn, đau bụng hay thở nhanh không?"]
+    replies: ["Không có triệu chứng nào", "Có buồn nôn hoặc nôn", "Có đau bụng hoặc thở nhanh"]
 
   - id: U-T1-250
     level: urgent

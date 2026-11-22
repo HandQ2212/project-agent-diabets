@@ -1,12 +1,36 @@
-# Khung tối thiểu: API + web. Thêm postgres/neo4j/redis khi phần AI và Patient Memory cần (xem REBUILD.md).
+# API + web + PostgreSQL/pgvector. LLM chạy bằng Ollama trên máy host (không đóng gói vào image).
 services:
   api:
     build: .
     env_file: .env
+    environment:
+      # Trong container, "localhost" là chính container → trỏ sang Ollama trên máy host.
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dcis}:${POSTGRES_PASSWORD:-dcis_dev_only}@db:5432/${POSTGRES_DB:-dcis}
+    extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - ./backend:/app/backend
     ports: ["127.0.0.1:${API_HOST_PORT:-8001}:8000"]
+    depends_on:
+      db: {condition: service_healthy}
   web:
     build: ./frontend
     depends_on: [api]
     ports: ["127.0.0.1:8080:80"]
+  # Memory, vector (RAG) và lưu dự đoán — dùng từ Bước 6/9. Chỉ dữ liệu demo/giả lập (HANDOFF §3).
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dcis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dcis_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-dcis}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports: ["127.0.0.1:${DB_HOST_PORT:-5433}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dcis} -d ${POSTGRES_DB:-dcis}"]
+      interval: 5s
+      retries: 10
+volumes:
+  dbdata:

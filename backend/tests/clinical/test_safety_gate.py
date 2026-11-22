@@ -3,7 +3,7 @@ import json
 
 from fastapi.testclient import TestClient
 
-from backend.app.engine import ChatTurn, EngineEvent, PlaceholderEngine, get_engine
+from backend.app.engine import ChatTurn, EngineEvent, get_engine
 from backend.app.limiter import limiter
 from backend.app.main import app
 from backend.clinical.safety.gate import SafetyGateEngine
@@ -43,7 +43,8 @@ def test_emergency_stops_flow_without_calling_inner():
 def test_ambiguous_unit_emergency_asks_for_unit():
     ev = events(SafetyGateEngine(Inner()), 'đường huyết 45')
     assert ev[0]['type'] == 'emergency'
-    assert any(e['type'] == 'clarify' and any('mg/dL hay mmol/L' in q for q in e['questions']) for e in ev)
+    assert 'mg/dL hay mmol/L' in ev[1]['text']                       # câu hỏi nằm trong lời nhắn
+    assert {'type': 'clarify', 'questions': ['Đơn vị là mg/dL', 'Đơn vị là mmol/L']} in ev   # nút = câu trả lời
 
 
 def test_urgent_prefaces_then_answers():
@@ -73,13 +74,15 @@ def test_clarify_questions_merged_into_one_event_before_done():
     inner = Inner([EngineEvent('clarify', questions=['Bạn bao nhiêu tuổi?'])])
     ev = events(SafetyGateEngine(inner), 'Đường huyết 320 mg/dL')
     clar = [e for e in ev if e['type'] == 'clarify']
-    assert len(clar) == 1 and len(clar[0]['questions']) == 2
+    assert len(clar) == 1 and clar[0]['questions'][0] == 'Không có triệu chứng nào'
+    assert 'Bạn bao nhiêu tuổi?' in clar[0]['questions']
     assert ev[-2]['type'] == 'clarify' and ev[-1]['type'] == 'done'
 
 
 def test_api_uses_safety_gate():
     limiter.requests.clear()
-    assert isinstance(get_engine(), SafetyGateEngine) and isinstance(get_engine().inner, PlaceholderEngine)
+    from backend.clinical.graph import ClinicalEngine
+    assert isinstance(get_engine(), SafetyGateEngine) and isinstance(get_engine().inner, ClinicalEngine)
     r = TestClient(app).post('/api/chat/stream', json={'question': 'Bố tôi đột nhiên méo miệng, nói ngọng'})
     ev = [json.loads(line) for line in r.text.splitlines() if line.strip()]
     assert ev[0]['type'] == 'emergency'
