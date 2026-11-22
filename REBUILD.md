@@ -215,7 +215,8 @@ Mỗi bước có tiêu chí "xong" kiểm chứng được.
   `ml/risk/` (NAGALA → `artifacts/t2d_risk_5y/1.0.0/`), `requirements-ml.txt`.
 - `backend/clinical/predictive/{base,risk,trees}.py`: `Prediction`, `PredictiveTool`, `T2DRiskTool` (suy luận Python
   thuần, không cần thư viện ML); `ClinicalState.predictions: list[Prediction]`.
-- Còn để sau: notebook EDA minh hoạ (kết quả chính đã tái lập bằng script); external validation.
+- 22/11: thêm `t2d_risk_3y_cn` (cohort Trung Quốc 211 nghìn người, mốc 3 năm, mặc định) với **kiểm định ngoài trên
+  NAGALA**; `pick_risk_tool` chọn mô hình theo đầu vào. Huấn luyện trên Kaggle: [kaggle/README.md](kaggle/README.md).
 
 ### Bước 3 — Safety Gate / Triage Engine
 

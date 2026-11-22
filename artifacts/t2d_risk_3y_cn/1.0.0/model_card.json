@@ -1,0 +1,215 @@
+{
+  "name": "t2d_risk_3y_cn",
+  "version": "1.0.0",
+  "intended_use": "Ước tính nguy cơ mắc đái tháo đường típ 2 trong 3 năm tới ở người trưởng thành CHƯA được chẩn đoán đái tháo đường, có đường huyết lúc đói < 126 mg/dL (7,0 mmol/L). Là ước tính nguy cơ, KHÔNG phải chẩn đoán.",
+  "eligible_statuses": [
+    "no_diabetes",
+    "prediabetes",
+    "unknown"
+  ],
+  "out_of_scope": [
+    "Người đã được chẩn đoán đái tháo đường (bất kỳ típ nào)",
+    "Người có đường huyết đói ≥ 126 mg/dL hoặc HbA1c ≥ 6,5% (ngưỡng chẩn đoán — cần xét nghiệm xác nhận)",
+    "Phụ nữ mang thai, người < 20 tuổi",
+    "Chẩn đoán đái tháo đường hoặc quyết định điều trị"
+  ],
+  "training_data": {
+    "dataset": "Rich Healthcare (32 điểm khám, 11 thành phố Trung Quốc, 2010–2016) — Chen 2018, Dryad CC0",
+    "file_sha256": "ffd341a1a91ac65585b9fba70847a2681f5671a6035d9cfbf92e50795d74fbf6",
+    "rows_used": 204382,
+    "events": 4063,
+    "followup_years": {
+      "min": 2.0013689254,
+      "median": 2.9924709103,
+      "max": 7.5646817248
+    },
+    "split": {
+      "train": 163505,
+      "train_events": 3250,
+      "train_events_by_t": 1368,
+      "test": 40877,
+      "test_events": 813,
+      "test_events_by_t": 348,
+      "cv_folds": 5
+    }
+  },
+  "outcome": {
+    "definition": "Mắc đái tháo đường mới trong thời gian theo dõi (theo định nghĩa của bộ dữ liệu gốc)",
+    "type": "time-to-event, kiểm duyệt phải",
+    "horizon_years": 3.0
+  },
+  "method": {
+    "families_compared": [
+      "Cox PH (lifelines, có penalizer)",
+      "XGBoost survival:cox"
+    ],
+    "selection_rule": "Siêu tham số và họ mô hình chọn theo IPA out-of-fold; XGBoost chỉ khi IPA cao hơn Cox ≥ 0,01, ngược lại Cox",
+    "absolute_risk": "Hazard nền Breslow trên train: P = 1 − exp(−H0(3) · exp(lp))",
+    "validation": "CV 5-fold theo người trên train để chọn mô hình; test 20% giữ riêng, đánh giá 1 lần; kiểm định ngoài trên NAGALA (không chỉnh mô hình)",
+    "secondary": "Logistic Regression mốc 3 năm cố định (bỏ người kiểm duyệt) — chỉ so sánh"
+  },
+  "features": [
+    {
+      "variant": "core",
+      "names": [
+        "age",
+        "male",
+        "bmi",
+        "fpg_mgdl"
+      ]
+    },
+    {
+      "variant": "full",
+      "names": [
+        "age",
+        "male",
+        "bmi",
+        "fpg_mgdl",
+        "sbp",
+        "dbp",
+        "tc_mgdl",
+        "tg_mgdl",
+        "alt"
+      ]
+    }
+  ],
+  "headline_metrics": {
+    "core": {
+      "family": "xgb",
+      "horizon_years": 3.0,
+      "c_index": 0.9233343229352904,
+      "auc_t": 0.936441900117869,
+      "brier_t": 0.010252028715904752,
+      "ipa_t": 0.14427404974747138,
+      "e_o_ratio": 0.9999741911888123,
+      "ci95": {
+        "c_index": [
+          0.9114478342928826,
+          0.9325809087880522
+        ],
+        "auc_t": [
+          0.9224095409533074,
+          0.948040074197817
+        ],
+        "brier_t": [
+          0.00896703174867357,
+          0.011253111091053683
+        ],
+        "ipa_t": [
+          0.12523340392312438,
+          0.16476930126382905
+        ],
+        "e_o_ratio": [
+          0.9065471805364829,
+          1.1329467132301054
+        ]
+      },
+      "external_NAGALA": {
+        "rows_in_domain": 15434,
+        "c_index": 0.8592519644539784,
+        "auc_t": 0.8647740889973393,
+        "ipa_t": 0.028352924079364072,
+        "e_o_ratio": 1.0225051641464233,
+        "ci95": {
+          "c_index": [
+            0.8403567018044551,
+            0.8769106826957448
+          ],
+          "auc_t": [
+            0.8313907898985122,
+            0.893488158151775
+          ],
+          "brier_t": [
+            0.006093392613743504,
+            0.00902296750190603
+          ],
+          "ipa_t": [
+            0.01461381063731886,
+            0.041058782333847084
+          ],
+          "e_o_ratio": [
+            0.8550929800749357,
+            1.2586317225523425
+          ]
+        }
+      }
+    },
+    "full": {
+      "family": "xgb",
+      "horizon_years": 3.0,
+      "c_index": 0.9252891456769894,
+      "auc_t": 0.9367103875137412,
+      "brier_t": 0.010292040570365191,
+      "ipa_t": 0.14093430274438234,
+      "e_o_ratio": 1.0001215934753418,
+      "ci95": {
+        "c_index": [
+          0.9141478254638054,
+          0.9350748878343381
+        ],
+        "auc_t": [
+          0.9218647855426622,
+          0.9479183149229414
+        ],
+        "brier_t": [
+          0.00904862411254363,
+          0.011275992359399582
+        ],
+        "ipa_t": [
+          0.11918494610850976,
+          0.16454195672898927
+        ],
+        "e_o_ratio": [
+          0.9081669290898744,
+          1.1366136853567552
+        ]
+      },
+      "external_NAGALA": {
+        "rows_in_domain": 15433,
+        "c_index": 0.8622289524742249,
+        "auc_t": 0.8684205213837993,
+        "ipa_t": 0.02989566669050059,
+        "e_o_ratio": 0.82651686668396,
+        "ci95": {
+          "c_index": [
+            0.8463545177472594,
+            0.882040318455244
+          ],
+          "auc_t": [
+            0.8364903075294201,
+            0.8976330724818775
+          ],
+          "brier_t": [
+            0.006211925560832229,
+            0.009066348900064856
+          ],
+          "ipa_t": [
+            0.020362616922193308,
+            0.04161636454749362
+          ],
+          "e_o_ratio": [
+            0.6817198574044365,
+            1.0020932093948762
+          ]
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Dân số Trung Quốc khám sức khỏe định kỳ; chưa kiểm định trên người Việt (kiểm định ngoài trên NAGALA, Nhật Bản).",
+    "Không có HbA1c trong dữ liệu; người có HbA1c nên dùng thêm mô hình t2d_risk_5y (NAGALA).",
+    "Ca mắc xác định chủ yếu bằng FPG lần khám cuối ≥ 7,0 mmol/L hoặc tự khai — không có nghiệm pháp dung nạp glucose/HbA1c, nên có thể bỏ sót ca mắc.",
+    "Theo dõi 2–7,6 năm (trung vị 3 năm); hơn một nửa bị kiểm duyệt trước mốc 3 năm.",
+    "Đầu vào ngoài miền huấn luyện bị từ chối; gần biên miền thì độ tin cậy thấp.",
+    "Mối liên quan trong mô hình là tương quan, không phải quan hệ nhân quả.",
+    "Kiểm định Schoenfeld: giả định hazard tỷ lệ bị vi phạm (p < 0,01) với Triglycerid, Tuổi, Đường huyết lúc đói — hazard ratio là mức trung bình theo thời gian; nguy cơ tại mốc 3 năm được kiểm tra calibration trực tiếp thay vì dựa vào giả định này."
+  ],
+  "ethical_considerations": [
+    "Không dùng để từ chối bảo hiểm/việc làm.",
+    "Kết quả luôn kèm lời khuyên xét nghiệm và gặp bác sĩ; không thay thế chẩn đoán."
+  ],
+  "created": "2026-11-22",
+  "environment": {
+    "python": "3.13.18"
+  }
+}

@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 17/11/2026 (xong Bước 2). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 22/11/2026 (Bước 2: thêm mô hình Trung Quốc 3 năm, huấn luyện trên Kaggle). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -42,6 +42,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
 | Thuốc | Treatment Agent được **giải thích** thuốc; không kê đơn, không chỉnh liều |
 | Mô hình nguy cơ (17/11) | **Survival**: Cox PH vs XGBoost `survival:cox`, nguy cơ 5 năm (Breslow); chọn theo IPA; LR mốc 5 năm chỉ so sánh |
 | Cách làm Bước 2 (17/11) | AI viết toàn bộ pipeline (người dùng bảo "làm theo kế hoạch"); người dùng đọc `ml/risk/README.md` để bảo vệ |
+| Dữ liệu mô hình nguy cơ (22/11) | Thêm cohort **Rich Healthcare (Trung Quốc, 211 nghìn người, Dryad CC0)** → `t2d_risk_3y_cn` (mặc định); giữ `t2d_risk_5y` (NAGALA) cho người có HbA1c; kiểm định ngoài TQ→NAGALA |
+| Nơi huấn luyện (22/11) | Kaggle (kernel `dcis-risk-models`), notebook chỉ gọi `ml/`; artifact `t2d_risk_3y_cn` lấy từ Kaggle |
 | Suy luận ML trong API | Python thuần từ `model.json` (Cox: hệ số; XGBoost: cây trích ra + TreeSHAP tự viết) — image API không cần xgboost |
 
 ## 4. Quyết định CÒN MỞ (hỏi người dùng trước khi làm tiếp)
@@ -68,13 +70,19 @@ backend/clinical/tools/
 backend/clinical/predictive/
   base.py       Prediction, Explanation, PredictionError, PredictiveTool (Protocol)
   risk.py       T2DRiskTool: chuẩn hoá đơn vị, chọn biến thể full/core, chặn ngưỡng chẩn đoán/ngoài miền/sai nhóm,
-                độ tin cậy, khoảng tin cậy (Cox), top-5 giải thích; get_risk_tool()
+                độ tin cậy, khoảng tin cậy (Cox), top-5 giải thích; get_risk_tool(name), pick_risk_tool(inputs)
   trees.py      suy luận cây gradient boosting + TreeSHAP bằng Python thuần
 ml/common/      split.py (chia theo người), survival_metrics.py (IPCW), model_card.py
 ml/risk/        nagala.py, features.py, models.py, train.py, README.md (kết quả + giới hạn)
 ml/tests/       kiểm chứng chỉ số với lifelines/sklearn, parity TreeSHAP với xgboost
 artifacts/t2d_risk_5y/1.0.0/  model.json, model_card.json, metrics.json, calibration.png (được commit; Docker copy)
-backend/tests/             test_api.py (11) + clinical/ — tổng 129 test pass (kèm ml/tests)
+kaggle/         risk_model.ipynb (sinh bằng make_notebook.py; DCIS_MODEL chọn mô hình), run_on_kaggle.py (kernel script),
+                push.py (build/push/status/fetch), README.md. Trên Kaggle (riêng tư, tài khoản handq2212): dataset
+                dcis-ml-code, nagala-cohort, rich-healthcare-cohort; kernel dcis-risk-models (kernel cũ dcis-t2d-risk-5y bỏ).
+                Bản đã chạy (có output): notebooks/kaggle_runs/<mô hình>_kaggle_run.ipynb
+ml/risk/        + configs.py (RiskConfig từng mô hình), rich_healthcare.py (đọc cohort TQ)
+artifacts/t2d_risk_3y_cn/1.0.0/  mô hình TQ (XGBoost cả core và full), huấn luyện trên Kaggle
+backend/tests/             test_api.py (11) + clinical/ — tổng 138 test pass (kèm ml/tests)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
                            pages/{Chat,About,Placeholder}.tsx, style.css (light/dark)
 frontend/tests/stream.test.ts  (5 test pass)
@@ -87,7 +95,14 @@ Thay engine thật: sửa `get_engine()` trong `backend/app/engine.py`.
 Trang web: Trò chuyện (hoạt động với placeholder), Hồ sơ & Theo dõi (trang khung, chưa có chức năng), Giới thiệu.
 Dự kiến thêm trang **Đánh giá nguy cơ** cho luồng A.
 
-## 6. Phát hiện về dữ liệu NAGALA (cho Bước 2)
+## 6. Phát hiện về dữ liệu
+
+**Rich Healthcare (TQ)** — `data/raw/rich_healthcare/rc_health_care_20180820.xlsx` (gitignore; tải lại: lệnh trong
+`ml/risk/README.md`). Cột "censor of diabetes" là cờ MẮC bệnh; không có HbA1c; HDL/LDL/AST/thuốc lá/rượu thiếu 44–72%;
+theo dõi 2–7,6 năm → mốc 3 năm; nhóm FPG 110–125 chiếm 58% ca mắc ở test và bị dự đoán thấp (17% vs 22%).
+Kết quả: test C 0,923–0,925, AUC3 0,936–0,937, E/O 1,00; kiểm định ngoài NAGALA C 0,86, E/O 0,83–1,02.
+
+### NAGALA
 
 File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người × 31 cột, mỗi người 1 dòng.
 
@@ -113,6 +128,7 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 - Docker image API dùng Python 3.11, chỉ `requirements.txt`; thư viện train ở `requirements-ml.txt`.
 - Lệnh kiểm tra: `python -m pytest ml/tests backend/tests -q`; `cd frontend && npm test && npm run build`.
 - Huấn luyện lại: `python -m ml.risk.train` (~1–2 phút, tái lập với seed 42).
+- Kaggle CLI 2.2.5 trong `.venv`, token ở `~/.kaggle/access_token`. Đẩy lên Kaggle: `python kaggle/push.py push` (xem `kaggle/README.md`).
 
 ## 8. Việc tiếp theo
 
@@ -120,7 +136,8 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
    bộ chạy luật, mức `emergency/urgent/assessment_needed/routine`, dừng luồng và phát `emergency`;
    bộ ≥ 50 ca, bỏ sót cấp cứu = 0.
 2. Hỏi người dùng các quyết định còn mở ở mục 4 (LLM, DB, dữ liệu bệnh nhân, CGM) trước Bước 4.
-3. Tùy chọn cho Bước 2: notebook EDA minh hoạ; trang web **Đánh giá nguy cơ** gọi `T2DRiskTool` (cần endpoint).
+3. Tùy chọn cho Bước 2: trang web **Đánh giá nguy cơ** gọi `pick_risk_tool` (cần endpoint). Notebook EDA đã có (`kaggle/`).
+4. Khả dĩ cải thiện mô hình TQ: hiệu chỉnh riêng nhóm FPG 110–125 (đang dự đoán thấp); kiểm định theo điểm khám (leave-site-out).
 
 ## 9. Lưu ý khi làm việc với người dùng
 

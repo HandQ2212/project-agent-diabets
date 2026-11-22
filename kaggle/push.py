@@ -72,7 +72,7 @@ def build_code(user: str) -> Path:
     out.mkdir(parents=True)
     files = sorted(f for f in git('ls-files', *CODE_PATHS).splitlines() if (ROOT / f).is_file())
     info = {'commit': git('rev-parse', '--short', 'HEAD'), 'branch': git('rev-parse', '--abbrev-ref', 'HEAD'),
-            'dirty': bool(git('status', '--porcelain', '--', *CODE_PATHS)),
+            'dirty': bool(git('status', '--porcelain', '--untracked-files=no', '--', *CODE_PATHS)),
             'built_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'files': len(files)}
     with zipfile.ZipFile(out / 'dcis_code.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         for f in files:
@@ -130,6 +130,20 @@ def push_dataset(path: Path, ref: str, message: str, update: bool = True) -> Non
         raise SystemExit(f'Lỗi đẩy {ref}')
 
 
+def wait_ready(refs: list[str], timeout_s: int = 900) -> None:
+    """Kaggle xử lý dataset bất đồng bộ; đẩy kernel khi dataset chưa 'ready' thì kernel không gắn được hoặc dùng bản cũ."""
+    import time
+    deadline = time.time() + timeout_s
+    pending = list(refs)
+    while pending and time.time() < deadline:
+        pending = [r for r in pending if 'ready' not in kaggle('datasets', 'status', r, check=False).stdout.lower()]
+        if pending:
+            print('Chờ dataset sẵn sàng:', ', '.join(pending), flush=True)
+            time.sleep(15)
+    if pending:
+        raise SystemExit(f'Dataset chưa sẵn sàng sau {timeout_s} giây: {pending}')
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('action', choices=['build', 'push', 'status', 'fetch'])
@@ -147,6 +161,7 @@ def main() -> None:
             for slug, path in data.items():
                 push_dataset(path, f'{user}/{slug}', 'Cập nhật dữ liệu', update=args.update_data)
             push_dataset(code, f'{user}/{CODE_SLUG}', f'commit {info["commit"]}')
+            wait_ready([f'{user}/{CODE_SLUG}', *(f'{user}/{slug}' for slug in DATASETS)])
             r = kaggle('kernels', 'push', '-p', str(kernel), check=False)
             print(r.stdout.strip() or r.stderr.strip())
             if r.returncode:
