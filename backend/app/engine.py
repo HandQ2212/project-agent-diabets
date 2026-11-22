@@ -69,5 +69,6 @@ class PlaceholderEngine:
 
 
 def get_engine() -> ChatEngine:
-    """Thay bằng engine thật (vd. `ClinicalOrchestrator()`) khi phần AI sẵn sàng."""
-    return PlaceholderEngine()
+    """Safety Gate luôn bọc ngoài cùng; thay `PlaceholderEngine()` bằng engine thật khi phần AI sẵn sàng."""
+    from backend.clinical.safety.gate import SafetyGateEngine   # import muộn: gate phụ thuộc module này
+    return SafetyGateEngine(PlaceholderEngine())

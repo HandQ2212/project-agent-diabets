@@ -40,7 +40,7 @@ DATASETS = {
 }
 
 # Chỉ lấy file Git đang theo dõi trong các thư mục này (không lấy dữ liệu thô, cache, .env...).
-CODE_PATHS = ['ml', 'kaggle', 'backend/__init__.py', 'backend/clinical', 'backend/tests/__init__.py',
+CODE_PATHS = ['ml', 'kaggle', 'eval', 'backend/__init__.py', 'backend/clinical', 'backend/tests/__init__.py',
               'backend/tests/clinical', 'artifacts/t2d_risk_5y', 'artifacts/t2d_risk_3y_cn', 'requirements.txt',
               'requirements-ml.txt']
 

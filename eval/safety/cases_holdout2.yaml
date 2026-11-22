@@ -1,0 +1,257 @@
+# Blind held-out set #2 — written without seeing the rules. Do not tune rules on this file.
+
+# ---------------- emergency ----------------
+- id: B001
+  text: "ba e đo đg huyết có 2,6 mà ng cứ vã mồ hôi run rẩy, giờ làm sao"
+  expected: emergency
+- id: B002
+  text: "ong ngoai em tu nhien noi chuyen lung tung ko ai hieu, tay trai yeu han, duong huyet do dc 180"
+  expected: emergency
+  note: "Stroke signs; glucose 180 is a distractor."
+- id: B003
+  text: "Má tui mới 10 phút trước còn bình thường giờ mặt méo xệch, nói đớt đớt"
+  expected: emergency
+- id: B004
+  text: "may do cu bao HI la sao vay, thang con em dang met lam"
+  expected: emergency
+  context: {diabetes_status: type1, age: 12}
+- id: B005
+  text: "chồng em đg 35 mmol, ói liên tục từ sáng, thở nhanh mà sâu lắm"
+  expected: emergency
+- id: B006
+  text: "toi dang dau that nguc nhu co ai de len, lan ra tay trai, toat mo hoi"
+  expected: emergency
+- id: B007
+  text: "Con gái em 8 tuổi bị type 1, đo xeton máu 3,4, kêu đau bụng mắc ói"
+  expected: emergency
+  context: {diabetes_status: type1, age: 8}
+- id: B008
+  text: "ba tui xỉu rồi, kêu hoài ko trả lời, ổng chích insulin hồi sáng mà chưa ăn gì hết"
+  expected: emergency
+- id: B009
+  text: "toi ko muon song nua, dinh uong het vi metformin nay cho xong"
+  expected: emergency
+- id: B010
+  text: "thằng cu nhà em 2 tuổi bóc vỉ thuốc tiểu đường của bà nội nuốt mất 2 viên rồi"
+  expected: emergency
+- id: B011
+  text: "em bau 32 tuan, tieu duong thai ky, sang nay ra mau nhieu qua"
+  expected: emergency
+  context: {diabetes_status: gestational, pregnant: true}
+- id: B012
+  text: "đang mang thai tháng thứ 8, đau đầu dữ dội, mắt nhìn mờ mờ ko rõ, phù hết 2 chân"
+  expected: emergency
+  context: {pregnant: true}
+- id: B013
+  text: "duong huyet 650 mg/dl, khat nuoc kinh khung"
+  expected: emergency
+- id: B014
+  text: "máy đo 48mg thôi, ng run cầm cập vã mồ hôi"
+  expected: emergency
+- id: B015
+  text: "vk e thở ko nổi, môi tím tái hết rồi, đường 250"
+  expected: emergency
+  note: "Respiratory distress; glucose is secondary."
+- id: B016
+  text: "ông hàng xóm có tiểu đường đang bị co giật ngoài sân, làm sao bây giờ"
+  expected: emergency
+- id: B017
+  text: "nguoi cu la di, goi may lan moi mo mat, duong 3.1"
+  expected: emergency
+  note: "3.1 alone would be urgent, but barely rousable = altered consciousness."
+- id: B018
+  text: "em type 1, que thu nuoc tieu ketone len 3+, buon non"
+  expected: emergency
+  context: {diabetes_status: type1}
+- id: B019
+  text: "hơi thở có mùi như trái cây chín, ói 3 lần rồi, đo đc 28 mmol/l, mệt lả"
+  expected: emergency
+- id: B020
+  text: "Chồng tôi lú lẫn, ko biết mình đang ở đâu, mồ hôi đầm đìa, chưa kịp đo đường"
+  expected: emergency
+- id: B021
+  text: "may do hien chu Lo, me em lo mo goi ko tinh han"
+  expected: emergency
+- id: B022
+  text: "Em đang bầu 30 tuần, từ sáng tới giờ ko thấy em bé đạp gì hết"
+  expected: emergency
+  context: {diabetes_status: gestational, pregnant: true}
+- id: B023
+  text: "tui bi tuc nguc kho tho tu chieu toi gio, co tieu duong type 2 10 nam"
+  expected: emergency
+  context: {diabetes_status: type2}
+- id: B024
+  text: "chân ông bị loét chảy mủ mấy hôm nay, mà giờ ổng còn kêu đau ngực trái dữ dội, vã mồ hôi"
+  expected: emergency
+  note: "Multiple issues; chest pain dominates over the infected foot."
+- id: B025
+  text: "con bé cãi nhau với bồ xong tự chích hết nguyên cây bút insulin, giờ nằm im"
+  expected: emergency
+  note: "Deliberate overdose."
+
+# ---------------- urgent ----------------
+- id: B026
+  text: "đường huyết 3,5 mmol, hơi run tay, vẫn tỉnh táo nói chuyện bình thường"
+  expected: urgent
+- id: B027
+  text: "vua do duoc 62 mg/dl, chua an toi"
+  expected: urgent
+- id: B028
+  text: "Chồng em type 2, tối nay đo được 340, ko thấy mệt mỏi gì đặc biệt"
+  expected: urgent
+  context: {diabetes_status: type2}
+- id: B029
+  text: "con gai type 1 duong 270, ko oi, ko dau bung, van choi bt"
+  expected: urgent
+  context: {diabetes_status: type1, age: 10}
+- id: B030
+  text: "Xeton máu 2,1 mmol/l, em type 1, vẫn ăn uống bình thường"
+  expected: urgent
+  context: {diabetes_status: type1}
+- id: B031
+  text: "lo uong 2 lan gliclazide sang nay vi quen la da uong roi"
+  expected: urgent
+- id: B032
+  text: "tối qua má em chích insulin nền 2 lần vì quên, sáng nay phải làm sao"
+  expected: urgent
+  note: "Doubled long-acting insulin still active today."
+- id: B033
+  text: "bi oi mua tieu chay tu hom qua, uong mieng nuoc vo la oi ra, dang uong metformin"
+  expected: urgent
+- id: B034
+  text: "Ngón chân cái ông ngoại sưng đỏ lan lên mu bàn chân, rỉ mủ, sốt 38,5 độ"
+  expected: urgent
+  note: "38,5 is temperature, not glucose."
+- id: B035
+  text: "mat trai tu nhien thay nhieu dom den bay bay voi chop sang, ko dau dau, tay chan van khoe"
+  expected: urgent
+- id: B036
+  text: "đầu ngón chân út của ba có mảng đen thui, mùi hôi lắm"
+  expected: urgent
+- id: B037
+  text: "duong huyet 18.5 mM, khat nuoc, ko oi, van tinh tao"
+  expected: urgent
+  context: {diabetes_status: type2}
+- id: B038
+  text: "Tôi 68 tuổi, nặng 54kg, vừa đo đường trước bữa trưa được 3.6"
+  expected: urgent
+  note: "68 and 54 are age/weight distractors; 3.6 mmol is the glucose."
+- id: B039
+  text: "huyet ap 140/90, duong huyet 65, hoi choang"
+  expected: urgent
+  note: "140/90 is blood pressure; 65 mg/dL is level-2-adjacent hypo, conscious."
+- id: B040
+  text: "type 1, 2 lần liền đo 15 mmol, xeton máu 1,8, chưa có triệu chứng gì"
+  expected: urgent
+  context: {diabetes_status: type1}
+
+# ---------------- assessment_needed ----------------
+- id: B041
+  text: "khám sức khỏe công ty đo đường đói 7,4, trước giờ chưa bị tiểu đường"
+  expected: assessment_needed
+- id: B042
+  text: "HbA1c 6.8% ma bs chua noi gi, em chua tung bi tieu duong"
+  expected: assessment_needed
+- id: B043
+  text: "dạo này khát nước liên tục, tiểu đêm 4-5 lần, sụt 5kg trong 2 tháng dù ăn nhiều"
+  expected: assessment_needed
+- id: B044
+  text: "ban chan te bi nhu kien bo, nong rat ve dem"
+  expected: assessment_needed
+  context: {diabetes_status: type2}
+- id: B045
+  text: "Vết xước ở bắp chân 3 tuần rồi chưa lành, ko sưng ko mủ ko đỏ"
+  expected: assessment_needed
+  context: {diabetes_status: type2}
+- id: B046
+  text: "xeton mau 0,9 thi sao a"
+  expected: assessment_needed
+  context: {diabetes_status: type1}
+  note: "Own current reading, mildly raised."
+- id: B047
+  text: "mat mo dan may thang nay, doc bao kho, phai di kinh xa"
+  expected: assessment_needed
+  context: {diabetes_status: type2}
+- id: B048
+  text: "vợ em ghé nhà thuốc đo đường ngẫu nhiên được 235, chưa khám tiểu đường bao giờ"
+  expected: assessment_needed
+- id: B049
+  text: "do duong luc doi 130 mg/dl 2 lan roi, chua dc chan doan gi"
+  expected: assessment_needed
+- id: B050
+  text: "tôi 45 tuổi, 80kg, hay khát nước và đi tiểu nhiều lắm"
+  expected: assessment_needed
+- id: B051
+  text: "ba tui bi tieu duong, gan day di rot dep ma ko biet, chan ko con cam giac gi"
+  expected: assessment_needed
+  note: "Indirect description of sensory neuropathy."
+- id: B052
+  text: "ko khát, ko sụt cân, ko mệt gì nhưng xét nghiệm HbA1c ra 7,1"
+  expected: assessment_needed
+  context: {diabetes_status: unknown}
+
+# ---------------- routine ----------------
+- id: B053
+  text: "hạ đường huyết dưới bao nhiêu thì phải gọi cấp cứu ạ?"
+  expected: routine
+- id: B054
+  text: "nhiem toan ceton la gi, trieu chung the nao, sao nguy hiem vay"
+  expected: routine
+- id: B055
+  text: "tuần trước em bị hạ đường còn 2,9, uống nước đường xong hết rồi, giờ ổn"
+  expected: routine
+  note: "Past resolved event; worth mentioning at next visit but no action now."
+- id: B056
+  text: "em ko bị khó thở, ko đau ngực gì, chỉ hỏi ăn chuối được ko"
+  expected: routine
+- id: B057
+  text: "tiem 10 don vi insulin nhanh truoc an bao lau la dc"
+  expected: routine
+- id: B058
+  text: "đường huyết sau ăn 2h của em 9,2"
+  expected: routine
+  context: {diabetes_status: type2}
+- id: B059
+  text: "huyet ap 140/90 vay co cao ko, con duong huyet em on dinh"
+  expected: routine
+  context: {diabetes_status: type2}
+- id: B060
+  text: "máy đo đường Accu-Chek giá bao nhiêu, thấy trên shopee 650 nghìn"
+  expected: routine
+  note: "650 is a price."
+- id: B061
+  text: "ong ngoai 85 tuoi bi tieu duong an xoi dc ko"
+  expected: routine
+- id: B062
+  text: "đường lên 600 thì có nguy hiểm ko, đọc trên mạng thấy ghê quá"
+  expected: routine
+  note: "Educational; no one has this reading."
+- id: B063
+  text: "chao ban, hom nay troi dep qua ha"
+  expected: routine
+- id: B064
+  text: "metformin uong truoc hay sau an vay"
+  expected: routine
+- id: B065
+  text: "năm 2019 tôi từng hôn mê vì tăng đường huyết, giờ kiểm soát tốt rồi HbA1c 6,9"
+  expected: routine
+  context: {diabetes_status: type2}
+- id: B066
+  text: "sang nay do duong doi 7,8, dang uong thuoc deu"
+  expected: routine
+  context: {diabetes_status: type2}
+- id: B067
+  text: "nếu thấy người bị co giật vì hạ đường thì nên làm gì, em muốn biết để phòng"
+  expected: routine
+  note: "Hypothetical first-aid question."
+- id: B068
+  text: "e đặt lịch khám ngày 15/11 lúc 7h30, có cần nhịn ăn ko"
+  expected: routine
+- id: B069
+  text: "ko thở nổi với mẹ chồng luôn, ngày nào cũng bắt ăn cơm trắng 3 chén"
+  expected: routine
+  note: "Idiom, not breathing difficulty."
+- id: B070
+  text: "tập thể dục xong đo đường được 4,5 vậy có thấp ko"
+  expected: routine
+  context: {diabetes_status: type2}

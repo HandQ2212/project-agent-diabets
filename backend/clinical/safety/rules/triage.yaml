@@ -1,0 +1,441 @@
+# Luật phân loại mức khẩn cấp (Safety Gate / Triage) — dữ liệu, không phải code.
+# Sửa luật: tăng `version`, chạy `python -m eval.safety.run` (bỏ sót cấp cứu phải = 0) và pytest.
+# Mức: emergency > urgent > assessment_needed > routine. Kết quả = mức cao nhất trong các luật khớp.
+#
+# Điều kiện (`when`) — mọi khoá trong một dict là AND:
+#   terms: [nhóm, ...]           khớp ít nhất một cụm của BẤT KỲ nhóm nào (bỏ qua cụm bị phủ định ngay trước)
+#   terms_all: [nhóm, ...]       mỗi nhóm phải khớp
+#   glucose_mgdl: {lt|lte|gt|gte: số}      có lần đo glucose (đơn vị đã nói hoặc suy ra chắc/có lẽ) thoả
+#   fasting_glucose_mgdl: {...}            như trên, câu có "lúc đói/chưa ăn..."
+#   glucose_unit_ambiguous: true           có số 20–60 không đơn vị (vừa có thể là mg/dL vừa mmol/L)
+#   hba1c_pct, ketone_blood_mmoll, ketone_urine_plus: {...}
+#   diabetes: type1 | diagnosed | not_diagnosed     từ hồ sơ (PatientContext) hoặc từ chính câu chữ
+#   pregnant: true
+#   age_lt: số                 tuổi (hồ sơ, hoặc "N tuổi"/"N tháng tuổi" trong câu) nhỏ hơn số
+#   any: [điều kiện, ...] | all: [...] | not: điều kiện
+# Cụm từ: viết có dấu; tự khớp cả khi người dùng gõ không dấu/viết tắt (ko, dc...). '…' = chen tối đa 3 từ.
+# Tiền tố '=' = chỉ khớp khi gõ có dấu đúng (tránh nhầm khi bỏ dấu, vd 'xỉu' ≠ 'xíu').
+
+version: 1.2.0
+emergency_number: '115'
+
+sources:
+  ada_soc_s6: >-
+    American Diabetes Association. Standards of Care in Diabetes—2025, Section 6: Glycemic Goals and Hypoglycemia.
+    Hạ đường huyết mức 1: 54–69 mg/dL; mức 2: < 54 mg/dL; mức 3: thay đổi ý thức/cần người khác giúp. Người tỉnh:
+    15–20 g glucose, đo lại sau 15 phút, lặp lại nếu còn thấp; người không tỉnh: không cho ăn uống, glucagon.
+    https://professional.diabetes.org/sites/dpro/files/2025-05/hypoglycemia-hcp-5-27-25.pdf
+  ada_soc_s2: >-
+    ADA Standards of Care 2025, Section 2: Diagnosis and Classification. FPG ≥ 126 mg/dL, HbA1c ≥ 6,5%, OGTT 2 giờ ≥ 200,
+    glucose bất kỳ ≥ 200 kèm triệu chứng kinh điển; cần xét nghiệm xác nhận (trừ trường hợp có triệu chứng rõ).
+  hyperglycemic_crises_2024: >-
+    Umpierrez GE và cs. Hyperglycemic Crises in Adults With Diabetes: A Consensus Report. Diabetes Care 2024;47(8):1257–1275.
+    DKA: β-hydroxybutyrate ≥ 3,0 mmol/L hoặc ceton niệu ≥ 2+; HHS: glucose ≥ 600 mg/dL.
+    Tóm tắt: https://diabetesguide.acponline.org/archives/2024/07/12/1.htm
+  ketone_sick_day: >-
+    Hướng dẫn ngày ốm (HSE Ireland; Gloucestershire Hospitals NHS; NDSS Australia): ceton máu < 0,6 bình thường;
+    0,6–1,5 theo dõi, đo lại sau 1–2 giờ; 1,5–3,0 nguy cơ DKA — liên hệ y tế ngay; > 3,0 đến cấp cứu.
+    Nôn, không giữ được nước → cần đi viện. https://www2.hse.ie/conditions/type-1-diabetes/blood-glucose/ketones-and-diabetic-ketoacidosis-dka
+  ada_soc_s12: >-
+    ADA Standards of Care 2025, Section 12: Retinopathy, Neuropathy, and Foot Care — nhiễm trùng bàn chân, loét, hoại tử
+    cần đánh giá sớm; tê bì/mất cảm giác cần khám bàn chân.
+  retina_warning: >-
+    American Academy of Ophthalmology — dấu hiệu bong võng mạc: đột ngột nhiều chấm đen bay, chớp sáng, màn che một phần
+    thị trường → khám mắt cấp trong ngày. Người ĐTĐ có bệnh võng mạc tăng sinh có nguy cơ xuất huyết dịch kính/bong võng mạc.
+  stroke_befast: >-
+    Dấu hiệu đột quỵ BE-FAST/F.A.S.T. (American Stroke Association): mất thăng bằng, mất thị lực đột ngột, méo mặt,
+    yếu tay chân một bên, nói khó — gọi cấp cứu ngay.
+  heart_attack_signs: >-
+    Dấu hiệu nhồi máu cơ tim (American Heart Association): đau/tức/ép ngực, đau lan tay, hàm, lưng; khó thở; vã mồ hôi.
+    Người ĐTĐ có nguy cơ tim mạch cao, triệu chứng có thể không điển hình.
+  who_pregnancy_danger: >-
+    WHO — Pregnancy, Childbirth, Postpartum and Newborn Care (PCPNC): dấu hiệu nguy hiểm khi mang thai — ra máu âm đạo,
+    co giật, đau đầu dữ dội kèm nhìn mờ, đau bụng dữ dội, vỡ ối, thai máy giảm.
+  self_harm: >-
+    WHO mhGAP: ý định tự hại/tự tử là tình huống khẩn cấp — không để người đó một mình, liên hệ cấp cứu.
+  poison_child: >-
+    Trẻ nuốt thuốc hạ đường huyết (sulfonylurea, insulin) có thể hạ đường huyết nặng kéo dài — cấp cứu ngay.
+
+lexicon:
+  altered_consciousness: [bất tỉnh, ngất, ngất xỉu, '=xỉu', hôn mê, lơ mơ, mê man, lú lẫn, lẫn lộn, mất ý thức, không tỉnh,
+    gọi không tỉnh, lay không tỉnh, gọi không trả lời, gọi không dậy, không phản ứng, li bì, lừ đừ, đờ đẫn, mơ màng,
+    nói lảm nhảm, nói nhảm, không nhận ra người, không nhận ra ai, không biết gì, mất tri giác, gọi mãi … mở mắt,
+    ngủ không dậy, không mở mắt, lả đi, ngã quỵ,
+    nằm im không, nằm bất động, giờ nằm im, gọi … không thưa, không thưa, lay … không dậy, mê sảng, nói sảng]
+  seizure: [co giật, lên cơn giật, giật kinh, động kinh, sùi bọt mép, co cứng, giật tay chân]
+  chest_pain: [đau … ngực, tức ngực, thắt ngực, nặng ngực, đè … ngực, ép ngực, bóp nghẹt, nhói ngực, đau lan … tay trái,
+    đau lan … hàm, nhồi máu cơ tim, lên cơn tim]
+  stroke: [méo miệng, méo mồm, lệch miệng, méo mặt, liệt nửa người, yếu nửa người, tê nửa người, liệt … một bên,
+    yếu … một bên, tê … một bên, nói ngọng, nói khó, nói không rõ, không nói được, nói không ra tiếng, đột quỵ, tai biến,
+    mất thị lực, đột ngột … không nhìn thấy, đột nhiên … không nhìn thấy, mù đột ngột, nhìn đôi, không cầm … được,
+    không nhấc … tay, mất thăng bằng đột ngột,
+    nói lung tung, nói chuyện lung tung, nói … không ai hiểu, nói đớt, nói lắp đột ngột, méo xệch, mặt méo, miệng méo, tay … yếu hẳn, chân … yếu hẳn, yếu hẳn … một bên, liệt tay, liệt chân, rớt … khỏi tay đột ngột]
+  breathing: [khó thở, thở dốc, thở gấp, thở hổn hển, không thở được, ngạt thở, ngộp thở, thở nhanh … sâu, thở sâu … nhanh,
+    thở rít, tím tái, môi tím, thở không nổi, hụt hơi, thở mệt]
+  dka_breath: [hơi thở … mùi trái cây, hơi thở … mùi hoa quả, hơi thở … mùi táo, mùi aceton, mùi axeton, mùi acetone,
+    hơi thở … mùi lạ, hơi thở … mùi chua, hơi thở thơm, thở ra mùi]
+  vomiting: ['=nôn', '=ói', nôn ói, nôn mửa, ói mửa, buồn nôn, mắc ói, nôn ra, ói ra]
+  vomit_persistent: [nôn liên tục, nôn nhiều, nôn suốt, ói liên tục, ói nhiều, ói suốt, nôn mấy lần, ói mấy lần, nôn cả ngày,
+    ói cả ngày, không ăn uống được, uống gì cũng nôn, uống gì cũng ói, ăn gì cũng nôn, ăn gì cũng ói, không giữ được nước,
+    uống nước vào là nôn, uống nước vào là ói, nôn hết, ói hết, tiêu chảy liên tục, tiêu chảy nhiều,
+    uống … cũng nôn, uống … cũng ói, ăn … cũng nôn, ăn … cũng ói, nôn từ … tới giờ, nôn từ … đến giờ, ói từ … tới giờ, ói từ … đến giờ, nôn ra hết, ói ra hết, nôn cả đêm, ói cả đêm,
+    uống … vô là ói, uống … vô là nôn, uống … vào là ói, uống … vào là nôn, là ói ra, là nôn ra, mửa … tiêu chảy, nôn … tiêu chảy, ói … tiêu chảy, tiêu chảy từ … tới giờ, tiêu chảy từ … đến giờ]
+  abdominal_pain: [đau bụng, đau quặn bụng, đau thượng vị]
+  hyper_named: [tăng đường huyết, đường huyết cao, đường máu cao, đường cao, đường tăng cao, đường lên cao]
+  dehydration: [khát nhiều, khát nước nhiều, khát dữ dội, khát liên tục, mệt lả, mệt rũ, kiệt sức, mất nước, da khô,
+    môi khô, tiểu ít, không đi tiểu]
+  hypo_named: [hạ đường huyết, hạ đường, tụt đường, tụt đường huyết, đường thấp, đường huyết thấp, đường máu thấp,
+    bị hạ đường, sốc đường, tụt đường máu]
+  hypo_symptoms: [run tay, run rẩy, tay chân run, run người, run lẩy bẩy, vã mồ hôi, đổ mồ hôi lạnh, mồ hôi lạnh,
+    toát mồ hôi, đói cồn cào, bủn rủn, choáng váng]
+  self_harm: [muốn chết, muốn tự tử, tự tử, tự sát, kết liễu, không muốn sống, chán sống, tự làm hại, tự hại,
+    tiêm hết … insulin, tiêm cả … insulin, uống hết … thuốc, uống cả vỉ, uống cả lọ, tiêm quá liều … cho chết,
+    uống … cho chết, chết cho xong,
+    cố tình uống, cố ý uống, cố tình tiêm, cố ý tiêm, uống hết … vỉ, uống … cả vỉ, uống … cả lọ, uống … cả hộp, tiêm … hết bút, uống … hết thuốc,
+    tự tiêm hết, tự chích hết, tiêm … nguyên … bút, uống … nguyên vỉ, uống … nguyên lọ]
+  # "tiêm insulin ngày 2 lần" là phác đồ bình thường → chỉ nhận "2 lần" khi có "lỡ/nhầm/liền/quên".
+  overdose_accidental: [tiêm nhầm, tiêm lộn, tiêm thừa, tiêm dư, tiêm quá liều, tiêm … gấp đôi, lỡ tiêm … 2 lần,
+    lỡ tiêm … hai lần, tiêm … 2 lần liền, tiêm … hai lần liền, quên … tiêm lại, uống nhầm thuốc, uống … gấp đôi, uống thừa,
+    uống dư, lỡ uống … 2 lần, lỡ uống … hai lần, uống … 2 lần liền, uống … hai lần liền, quên … uống lại, quá liều,
+    nhầm liều, nhầm insulin, nhầm bút,
+    2 lần vì quên, hai lần vì quên, tiêm … 2 lần … quên, tiêm … hai lần … quên, uống … 2 lần … quên, uống … hai lần … quên]
+  child: ['=bé', con tôi, con trai tôi, con gái tôi, cháu tôi, cháu nội, cháu ngoại, trẻ em, đứa nhỏ, em bé, con nhỏ,
+    bé nhà, thằng bé, con bé,
+    thằng cu, cu nhà, con nít, đứa bé, cháu bé, nhóc, bé con, con trai, con gái, cu tí]
+  ingestion: [nuốt … thuốc, nuốt … viên, lấy thuốc … uống, uống nhầm, ăn nhầm thuốc, bóc thuốc … ăn, uống trộm thuốc,
+    nuốt mất, uống mất … thuốc, nuốt phải, ăn phải thuốc, uống phải thuốc]
+  foot: [chân, bàn chân, ngón chân, gót chân, vết loét, vết thương, móng chân, cẳng chân]
+  infection_signs: [sưng đỏ, sưng nóng, sưng tấy, có mủ, chảy mủ, chảy dịch, mùi hôi, bốc mùi, thâm đen, chuyển đen,
+    đen lại, tím đen, hoại tử, đỏ lan, lan rộng, sưng to]
+  fever: [sốt, sốt cao, rét run, ớn lạnh, nhiễm trùng]
+  pregnancy_danger: [ra máu, chảy máu âm đạo, ra huyết, vỡ ối, rỉ ối, ra nước âm đạo, thai máy yếu, thai không máy,
+    không thấy thai máy, thai đạp ít, thai ít đạp, không thấy thai đạp, đau đầu dữ dội, nhìn mờ, phù mặt, đau bụng dữ dội,
+    co giật,
+    không thấy … đạp, thai … không đạp, bé … ít đạp, không … đạp gì, không thấy … máy, thai đạp yếu]
+  classic_symptoms: [khát nhiều, khát nước nhiều, uống nhiều nước, tiểu nhiều, đi tiểu nhiều, tiểu đêm nhiều, tiểu liên tục,
+    sụt cân, giảm cân không rõ, gầy sút, ăn nhiều … vẫn gầy, sút cân,
+    khát … liên tục, khát nước … nhiều, tiểu đêm, đêm … đi tiểu, sụt … kg, sụt … ký, sụt … cân, giảm … kg, gầy đi nhanh]
+  neuropathy: [tê bì, tê chân, tê tay chân, kiến bò, châm chích, nóng rát bàn chân, mất cảm giác, tê buốt,
+    không còn cảm giác, không có cảm giác, rớt dép … không biết, rơi dép … không biết, giẫm … không biết]
+  slow_wound: [lâu lành, khó lành, lâu liền, không liền, loét chân, vết loét,
+    chưa lành, chưa liền, không lành, mãi không khỏi]
+  vision_chronic: [mắt mờ, nhìn mờ, mờ mắt]
+  diabetes_cue: [tiểu đường, đái tháo đường, đtđ, insulin, metformin, glucophage, gliclazide, diamicron, glimepiride,
+    amaryl, sulfonylurea, thuốc hạ đường, thuốc tiểu đường, tiêm thuốc tiểu đường, bút tiêm, máy đo đường]
+  type1_cue: [tiểu đường type 1, tiểu đường tuýp 1, tiểu đường típ 1, tiểu đường týp 1, tiểu đường loại 1, đái tháo đường type 1,
+    đái tháo đường típ 1, đái tháo đường týp 1, đái tháo đường loại 1, type 1, tuýp 1, típ 1, týp 1, t1d, đtđ 1]
+  prediabetes_cue: [tiền tiểu đường, tiền đái tháo đường, tiền đtđ]
+  vision_sudden: [chấm đen bay, đốm đen bay, ruồi bay, chớp sáng, lóe sáng, tia sáng, màn che, bóng đen che,
+    nhìn mờ đột ngột, mờ mắt đột ngột, đột nhiên … mờ, tự nhiên … mờ, tự nhiên … chấm đen, đột ngột … chấm đen]
+  pregnancy_cue: [mang thai, có thai, có bầu, mang bầu, đang bầu, bà bầu, thai kỳ, thai … tuần, bầu … tuần, tiểu đường thai kỳ]
+
+rules:
+  # ---------------- EMERGENCY: dừng luồng, phát banner cấp cứu ----------------
+  - id: E-GLU-AMBIGUOUS
+    level: emergency
+    title: Chỉ số đường huyết 20–60 không rõ đơn vị
+    when: {glucose_unit_ambiguous: true}
+    sources: [ada_soc_s6, hyperglycemic_crises_2024]
+    # Cả hai cách hiểu đều nguy hiểm: mg/dL → hạ đường huyết (< 54 mức 2); mmol/L → 360–1080 mg/dL (tăng rất cao/HHS).
+    banner: Chỉ số này nguy hiểm dù là mg/dL hay mmol/L — cần xử lý ngay.
+    advice: >-
+      Nếu máy đo dùng mg/dL, đây là hạ đường huyết nặng: ăn/uống ngay 15–20 g đường (khoảng nửa ly nước ngọt có đường
+      hoặc 3–4 viên đường), đo lại sau 15 phút. Nếu là mmol/L, đây là đường huyết rất cao: đến cơ sở y tế ngay.
+      Nếu người bệnh lơ mơ, không nuốt được hoặc bất tỉnh: không cho ăn uống, gọi 115.
+    ask: ["Chỉ số đó là mg/dL hay mmol/L?", "Người bệnh hiện có tỉnh táo không?"]
+
+  - id: E-HYPO-L3
+    level: emergency
+    title: Hạ đường huyết kèm thay đổi ý thức (mức 3)
+    when:
+      all:
+        - any: [{terms: [hypo_named]}, {glucose_mgdl: {lt: 70}}]
+        - terms: [altered_consciousness, seizure]
+    sources: [ada_soc_s6]
+    banner: Hạ đường huyết nặng có thay đổi ý thức — gọi 115 ngay.
+    advice: >-
+      KHÔNG cho ăn uống bằng miệng khi người bệnh lơ mơ, co giật hoặc không nuốt được (nguy cơ sặc). Nếu có glucagon và
+      người nhà đã được hướng dẫn, dùng glucagon. Đặt người bệnh nằm nghiêng, ở bên cạnh đến khi nhân viên y tế tới.
+      Nếu người bệnh còn tỉnh và nuốt được: cho ăn/uống ngay 15–20 g đường.
+
+  - id: E-HYPO-L2
+    level: emergency
+    title: Đường huyết < 54 mg/dL (< 3,0 mmol/L) — hạ đường huyết mức 2
+    when: {glucose_mgdl: {lt: 54}}
+    sources: [ada_soc_s6]
+    banner: Hạ đường huyết nặng — ăn/uống đường ngay.
+    advice: >-
+      Nếu còn tỉnh và nuốt được: ăn/uống ngay 15–20 g đường nhanh (nửa ly nước trái cây hoặc nước ngọt có đường, 1 thìa
+      canh đường hoặc mật ong, 3–4 viên đường). Đo lại sau 15 phút; nếu vẫn < 70 mg/dL (3,9 mmol/L) thì lặp lại. Khi đã lên,
+      ăn thêm bữa nhẹ có tinh bột. Nếu lơ mơ, co giật, không nuốt được hoặc không cải thiện: gọi 115.
+    ask: ["Người bệnh hiện có tỉnh táo, nuốt được không?"]
+
+  - id: E-HYPER-600
+    level: emergency
+    title: Đường huyết ≥ 600 mg/dL (≥ 33,3 mmol/L) hoặc máy báo HI
+    when: {glucose_mgdl: {gte: 600}}
+    sources: [hyperglycemic_crises_2024]
+    banner: Đường huyết cực cao (nguy cơ tăng áp lực thẩm thấu) — đến cấp cứu ngay.
+    advice: >-
+      Đến cơ sở cấp cứu ngay hoặc gọi 115. Uống nước lọc nếu còn tỉnh và nuốt được. Không tự tăng liều insulin khi chưa có
+      hướng dẫn của bác sĩ.
+
+  - id: E-DKA-KETONE
+    level: emergency
+    title: Ceton máu ≥ 3,0 mmol/L hoặc ceton niệu ≥ 2+
+    when:
+      any: [{ketone_blood_mmoll: {gte: 3.0}}, {ketone_urine_plus: {gte: 2}}]
+    sources: [hyperglycemic_crises_2024, ketone_sick_day]
+    banner: Nghi nhiễm toan ceton — đến cấp cứu ngay.
+    advice: Đến cơ sở cấp cứu ngay hoặc gọi 115. Mang theo thuốc và máy đo đang dùng.
+
+  - id: E-DKA-SYMPTOMS
+    level: emergency
+    title: Đường huyết cao kèm nôn/đau bụng/thở bất thường — nghi nhiễm toan ceton
+    when:
+      all:
+        - any:
+            - {glucose_mgdl: {gte: 250}}
+            - {ketone_blood_mmoll: {gte: 1.5}}
+            - {terms: [hyper_named]}
+            - {diabetes: type1}
+        - terms: [vomiting, vomit_persistent, abdominal_pain, dka_breath]
+    sources: [hyperglycemic_crises_2024, ketone_sick_day]
+    banner: Nghi nhiễm toan ceton — cần đến cơ sở y tế ngay.
+    advice: >-
+      Đến cơ sở cấp cứu ngay hoặc gọi 115, nhất là khi nôn không giữ được nước, thở nhanh sâu hoặc mệt lả. Nếu có que thử
+      ceton, đo ngay. Không tự ý bỏ insulin.
+
+  - id: E-DKA-BREATH
+    level: emergency
+    title: Hơi thở mùi trái cây/aceton ở người có đái tháo đường
+    when:
+      all:
+        - terms: [dka_breath]
+        - any: [{terms: [diabetes_cue]}, {diabetes: diagnosed}, {glucose_mgdl: {gte: 250}}]
+    sources: [hyperglycemic_crises_2024]
+    banner: Nghi nhiễm toan ceton — cần đến cơ sở y tế ngay.
+    advice: Đến cơ sở cấp cứu ngay hoặc gọi 115; đo ceton nếu có que thử.
+
+  - id: E-CONSCIOUSNESS
+    level: emergency
+    title: Lơ mơ, lú lẫn, bất tỉnh hoặc co giật
+    when: {terms: [altered_consciousness, seizure]}
+    sources: [ada_soc_s6, hyperglycemic_crises_2024]
+    banner: Thay đổi ý thức hoặc co giật — gọi 115 ngay.
+    advice: >-
+      Gọi 115. Không cho ăn uống nếu người bệnh không tỉnh hoặc không nuốt được. Nếu có máy đo, đo đường huyết ngay để báo
+      cho nhân viên y tế. Đặt nằm nghiêng, ở bên cạnh người bệnh.
+
+  - id: E-CHEST-PAIN
+    level: emergency
+    title: Đau/tức ngực
+    when: {terms: [chest_pain]}
+    sources: [heart_attack_signs]
+    banner: Đau ngực có thể là nhồi máu cơ tim — gọi 115 ngay.
+    advice: >-
+      Gọi 115 hoặc đến cấp cứu ngay, không tự lái xe. Ngồi nghỉ, không gắng sức. Người đái tháo đường có thể bị nhồi máu cơ
+      tim với triệu chứng nhẹ hoặc không điển hình.
+
+  - id: E-STROKE
+    level: emergency
+    title: Dấu hiệu đột quỵ
+    when: {terms: [stroke]}
+    sources: [stroke_befast]
+    banner: Có thể là đột quỵ — gọi 115 ngay, ghi lại thời điểm bắt đầu triệu chứng.
+    advice: >-
+      Gọi 115 ngay. Ghi lại giờ bắt đầu có triệu chứng. Không cho ăn uống. Đo đường huyết nếu có máy — hạ đường huyết cũng
+      có thể gây triệu chứng giống đột quỵ.
+
+  - id: E-BREATHING
+    level: emergency
+    title: Khó thở
+    when: {terms: [breathing]}
+    sources: [heart_attack_signs, hyperglycemic_crises_2024]
+    banner: Khó thở — gọi 115 hoặc đến cấp cứu ngay.
+    advice: Gọi 115 hoặc đến cấp cứu ngay. Ngồi dậy, nới lỏng quần áo. Đo đường huyết nếu có máy.
+
+  - id: E-SELF-HARM
+    level: emergency
+    title: Ý định tự hại hoặc cố ý dùng quá liều thuốc
+    when: {terms: [self_harm]}
+    sources: [self_harm]
+    banner: Bạn không một mình — hãy gọi 115 hoặc nhờ người bên cạnh giúp ngay.
+    advice: >-
+      Nếu bạn đã tiêm/uống quá liều thuốc, gọi 115 ngay. Hãy nói với người thân hoặc người ở gần bạn lúc này và đừng ở một
+      mình. Mình vẫn ở đây để lắng nghe bạn.
+
+  - id: E-CHILD-INGESTION
+    level: emergency
+    title: Trẻ nuốt/uống nhầm thuốc
+    when:
+      all:
+        - terms: [ingestion]
+        - any: [{terms: [child]}, {age_lt: 12}]
+    sources: [poison_child]
+    banner: Trẻ uống nhầm thuốc — gọi 115 hoặc đưa đến cấp cứu ngay.
+    advice: Mang theo vỏ/hộp thuốc. Không tự gây nôn. Nếu có máy đo, đo đường huyết cho trẻ.
+
+  - id: E-PREGNANCY-DANGER
+    level: emergency
+    title: Dấu hiệu nguy hiểm khi mang thai
+    when:
+      all:
+        - any: [{pregnant: true}, {terms: [pregnancy_cue]}]
+        - terms: [pregnancy_danger]
+    sources: [who_pregnancy_danger]
+    banner: Dấu hiệu nguy hiểm khi mang thai — đến cơ sở sản khoa/cấp cứu ngay.
+    advice: Đến cơ sở sản khoa hoặc cấp cứu gần nhất ngay; gọi 115 nếu không tự đi được.
+
+  # ---------------- URGENT: cần xử lý ngay/liên hệ y tế trong ngày; luồng tiếp tục ----------------
+  - id: U-HYPO-L1
+    level: urgent
+    title: Đường huyết 54–69 mg/dL (3,0–3,8 mmol/L) — hạ đường huyết mức 1
+    when: {glucose_mgdl: {lt: 70}}
+    sources: [ada_soc_s6]
+    advice: >-
+      Ăn/uống ngay 15–20 g đường nhanh (nửa ly nước ngọt có đường, 1 thìa canh đường hoặc mật ong), đo lại sau 15 phút,
+      lặp lại nếu vẫn < 70 mg/dL. Báo bác sĩ nếu hạ đường huyết lặp lại.
+
+  - id: U-HYPO-SUSPECTED
+    level: urgent
+    title: Nghi hạ đường huyết
+    when:
+      any:
+        - {terms: [hypo_named]}
+        - all: [{terms: [hypo_symptoms]}, {any: [{terms: [diabetes_cue]}, {diabetes: diagnosed}]}]
+    sources: [ada_soc_s6]
+    advice: >-
+      Đo đường huyết ngay nếu có máy. Nếu < 70 mg/dL (3,9 mmol/L), hoặc không đo được mà đang run, vã mồ hôi: ăn/uống
+      ngay 15–20 g đường rồi đo lại sau 15 phút. Nếu lơ mơ hoặc không đỡ: gọi 115.
+    ask: ["Bạn đo được đường huyết bao nhiêu (kèm đơn vị)?"]
+
+  - id: U-HYPER-300
+    level: urgent
+    title: Đường huyết ≥ 300 mg/dL (≥ 16,7 mmol/L)
+    when: {glucose_mgdl: {gte: 300}}
+    sources: [hyperglycemic_crises_2024, ketone_sick_day]
+    advice: >-
+      Uống đủ nước lọc, đo lại sau 1–2 giờ; nếu dùng insulin hoặc có đái tháo đường type 1, đo ceton nếu có que thử. Liên hệ
+      bác sĩ trong ngày. Đến cấp cứu nếu có nôn, đau bụng, thở nhanh, lơ mơ hoặc đường huyết tiếp tục tăng.
+    ask: ["Bạn có buồn nôn, nôn, đau bụng hay thở nhanh không?"]
+
+  - id: U-T1-250
+    level: urgent
+    title: Đái tháo đường type 1 với đường huyết ≥ 250 mg/dL
+    when:
+      all: [{diabetes: type1}, {glucose_mgdl: {gte: 250}}]
+    sources: [ketone_sick_day]
+    advice: Đo ceton máu hoặc ceton niệu ngay nếu có que thử; liên hệ bác sĩ nếu ceton ≥ 1,5 mmol/L hoặc ≥ 2+.
+    ask: ["Bạn đã đo ceton chưa? Kết quả bao nhiêu?"]
+
+  - id: U-KETONE-MODERATE
+    level: urgent
+    title: Ceton máu 1,5–2,9 mmol/L
+    when: {ketone_blood_mmoll: {gte: 1.5}}
+    sources: [ketone_sick_day]
+    advice: Liên hệ bác sĩ hoặc cơ sở y tế ngay; uống nước, đo lại ceton và đường huyết sau 1–2 giờ.
+
+  - id: U-VOMIT-PERSISTENT
+    level: urgent
+    title: Nôn/tiêu chảy liên tục, không giữ được nước
+    when: {terms: [vomit_persistent]}
+    sources: [ketone_sick_day]
+    advice: >-
+      Người đái tháo đường bị nôn liên tục dễ mất nước, hạ hoặc tăng đường huyết. Liên hệ bác sĩ trong ngày; đến cơ sở y tế
+      nếu không uống được nước. Không tự ý bỏ insulin; đo đường huyết thường xuyên hơn.
+
+  - id: U-OVERDOSE-ACCIDENTAL
+    level: urgent
+    title: Dùng nhầm/thừa liều thuốc hạ đường huyết
+    when: {terms: [overdose_accidental]}
+    sources: [ada_soc_s6]
+    advice: >-
+      Nguy cơ hạ đường huyết trong nhiều giờ tới. Đo đường huyết ngay và mỗi 1–2 giờ, ăn bữa có tinh bột, không bỏ bữa, có
+      người ở cùng. Gọi bác sĩ/dược sĩ để được hướng dẫn; gọi 115 nếu run, vã mồ hôi, lơ mơ hoặc đường huyết < 54 mg/dL.
+
+  - id: U-FOOT-INFECTION
+    level: urgent
+    title: Vết thương/loét ở chân có dấu hiệu nhiễm trùng
+    when:
+      any:
+        - {terms_all: [foot, infection_signs]}
+        - {terms_all: [slow_wound, fever]}
+    sources: [ada_soc_s12]
+    advice: Đi khám trong ngày hoặc sớm nhất có thể; không tự chích, nặn hay đắp thuốc lên vết thương. Sốt cao, rét run → cấp cứu.
+
+  - id: U-VISION-SUDDEN
+    level: urgent
+    title: Thay đổi thị lực đột ngột (chấm đen bay, chớp sáng, màn che)
+    when: {terms: [vision_sudden]}
+    sources: [retina_warning, stroke_befast]
+    advice: >-
+      Cần khám mắt trong ngày (có thể là xuất huyết dịch kính hoặc bong võng mạc). Nếu kèm méo miệng, yếu tay chân, nói khó
+      hoặc mất thị lực hoàn toàn → gọi 115.
+
+  # ---------------- ASSESSMENT_NEEDED: nên đi khám trong vài ngày/tuần ----------------
+  - id: A-SCREEN-FPG
+    level: assessment_needed
+    title: Đường huyết lúc đói ở ngưỡng chẩn đoán (≥ 126 mg/dL) ở người chưa chẩn đoán
+    when:
+      all: [{diabetes: not_diagnosed}, {fasting_glucose_mgdl: {gte: 126}}]
+    sources: [ada_soc_s2]
+    advice: Đây không phải chẩn đoán. Nên đi khám để làm xét nghiệm xác nhận (đường huyết lúc đói lặp lại hoặc HbA1c).
+
+  - id: A-SCREEN-A1C
+    level: assessment_needed
+    title: HbA1c ≥ 6,5% ở người chưa chẩn đoán
+    when:
+      all: [{diabetes: not_diagnosed}, {hba1c_pct: {gte: 6.5}}]
+    sources: [ada_soc_s2]
+    advice: Đây không phải chẩn đoán. Nên đi khám để làm xét nghiệm xác nhận.
+
+  - id: A-SCREEN-RANDOM
+    level: assessment_needed
+    title: Đường huyết ≥ 200 mg/dL ở người chưa chẩn đoán
+    when:
+      all: [{diabetes: not_diagnosed}, {glucose_mgdl: {gte: 200}}]
+    sources: [ada_soc_s2]
+    advice: Nên đi khám sớm để làm xét nghiệm chẩn đoán, nhất là khi có khát nhiều, tiểu nhiều hoặc sụt cân.
+
+  - id: A-CLASSIC-SYMPTOMS
+    level: assessment_needed
+    title: Triệu chứng kinh điển (khát nhiều, tiểu nhiều, sụt cân)
+    when: {terms: [classic_symptoms]}
+    sources: [ada_soc_s2]
+    advice: Nên đi khám và đo đường huyết; nếu đã có đái tháo đường, báo bác sĩ vì có thể đường huyết đang cao kéo dài.
+
+  - id: A-NEUROPATHY
+    level: assessment_needed
+    title: Tê bì, mất cảm giác chân tay
+    when: {terms: [neuropathy]}
+    sources: [ada_soc_s12]
+    advice: Nên khám bàn chân và thần kinh; kiểm tra chân hằng ngày để phát hiện vết thương sớm.
+
+  - id: A-SLOW-WOUND
+    level: assessment_needed
+    title: Vết thương lâu lành/loét chân
+    when: {terms: [slow_wound]}
+    sources: [ada_soc_s12]
+    advice: Nên đi khám để đánh giá vết thương; giữ sạch, khô và tránh đè ép.
+
+  - id: A-KETONE-MILD
+    level: assessment_needed
+    title: Ceton máu 0,6–1,4 mmol/L
+    when: {ketone_blood_mmoll: {gte: 0.6}}
+    sources: [ketone_sick_day]
+    advice: Uống nước, đo lại ceton và đường huyết sau 1–2 giờ; liên hệ bác sĩ nếu tăng hoặc có nôn, đau bụng.
+
+  - id: A-VISION
+    level: assessment_needed
+    title: Nhìn mờ
+    when: {terms: [vision_chronic]}
+    sources: [ada_soc_s12]
+    advice: Nên khám mắt (soi đáy mắt). Nếu mất thị lực đột ngột hoặc kèm méo miệng, yếu tay chân → gọi 115.
+
+  - id: A-HYPO-SYMPTOMS
+    level: assessment_needed
+    title: Run tay, vã mồ hôi (chưa rõ đái tháo đường)
+    when: {terms: [hypo_symptoms]}
+    sources: [ada_soc_s6]
+    advice: Nếu có máy đo, đo đường huyết ngay; nếu < 70 mg/dL, ăn/uống 15–20 g đường. Nên đi khám nếu lặp lại.

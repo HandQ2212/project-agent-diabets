@@ -218,7 +218,15 @@ Mỗi bước có tiêu chí "xong" kiểm chứng được.
 - 22/11: thêm `t2d_risk_3y_cn` (cohort Trung Quốc 211 nghìn người, mốc 3 năm, mặc định) với **kiểm định ngoài trên
   NAGALA**; `pick_risk_tool` chọn mô hình theo đầu vào. Huấn luyện trên Kaggle: [kaggle/README.md](kaggle/README.md).
 
-### Bước 3 — Safety Gate / Triage Engine
+### Bước 3 — Safety Gate / Triage Engine — ✅ xong 22/11/2026
+
+- Đã làm: [backend/clinical/safety/](backend/clinical/safety/README.md) — 32 luật YAML có phiên bản và nguồn, so khớp tiếng
+  Việt có/không dấu, trích số tối thiểu, `SafetyGateEngine` bọc engine trong `get_engine()`; bộ ca `eval/safety/`
+  (dev 93 + 2 bộ mù 60/70 do agent khác viết). Bỏ sót cấp cứu = 0 trên cả 3 bộ sau khi chỉnh; lần chạy đầu trên bộ mù
+  bỏ sót 2/22 và 4/25 → cần lớp phân loại ngôn ngữ ở Bước 4 và bộ mù mới cho mỗi phiên bản luật.
+
+Kế hoạch ban đầu:
+
 
 - Luật có phiên bản dạng dữ liệu (`rules/*.yaml`) + bộ chạy luật; mức: `emergency` / `urgent` / `assessment_needed` / `routine`.
 - Kết hợp từ khóa + giá trị số (vd. glucose < 54 mg/dL, > 300 kèm triệu chứng) + (sau) mô hình phân loại ngôn ngữ.

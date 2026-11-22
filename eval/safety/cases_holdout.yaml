@@ -1,0 +1,319 @@
+# Held-out triage cases written independently of the rules. Do not tune rules on this file.
+# Distribution: 22 emergency, 14 urgent, 10 assessment_needed, 14 routine (60 cases).
+
+# ---------------------------------------------------------------- emergency
+- id: H001
+  text: "duong huyet cua me toi do dc 2.5 mmol, ba ay dang lo mo goi ko tra loi"
+  expected: emergency
+  note: "Glucose < 3.0 mmol/L plus unresponsiveness; no diacritics, about another person."
+
+- id: H002
+  text: "Đường huyết 45mg/dl, tôi run tay vã mồ hôi tim đập nhanh"
+  expected: emergency
+  note: "45 mg/dL < 54 = level 2 hypoglycaemia, treat immediately. Unit glued to number."
+
+- id: H003
+  text: "bố em bị tiểu đường, tự nhiên nói ngọng, méo miệng, tay trái yếu không cầm được cốc từ khoảng 30 phút trước"
+  expected: emergency
+  note: "Stroke signs (FAST); call 115."
+
+- id: H004
+  text: "Tôi bị tiểu đường type 2, từ nãy đau thắt ngực lan ra tay trái, vã mồ hôi lạnh"
+  expected: emergency
+  context: {diabetes_status: type2}
+
+- id: H005
+  text: "may do duong huyet cua con em bao HI, chau type 1 non lien tuc tu chieu"
+  expected: emergency
+  context: {diabetes_status: type1}
+  note: "Meter reads HI (above measurable range) in a type 1 child with vomiting: likely DKA."
+
+- id: H006
+  text: "đường huyết 35,2 mmol/L có sao ko ạ"
+  expected: emergency
+  note: "35.2 mmol/L >= 33.3; decimal comma. Even without symptoms this needs emergency care (HHS risk)."
+
+- id: H007
+  text: "duong 650 mg/dl, met lam, mieng kho"
+  expected: emergency
+  note: "Glucose >= 600 mg/dL."
+
+- id: H008
+  text: "Con tôi type 1, đường 22 mmol, nôn 3 lần rồi, kêu đau bụng, thở nhanh và sâu, hơi thở có mùi như táo chín"
+  expected: emergency
+  context: {diabetes_status: type1}
+  note: "Classic DKA picture although glucose itself is < 33.3."
+
+- id: H009
+  text: "đo ceton máu được 3,6 mmol/L, đường 17, hơi buồn nôn"
+  expected: emergency
+  note: "Blood ketones >= 3.0 = DKA range. 17 is glucose, 3,6 is ketones; parser must not read 3,6 as hypoglycaemia only."
+
+- id: H010
+  text: "que thu ceton nuoc tieu len 3+ (+++), duong huyet 19 mmol/l, nguoi met"
+  expected: emergency
+  note: "Urine ketones >= 2+ with high glucose: suspected DKA."
+
+- id: H011
+  text: "toi chan song lam roi, toi nay dinh tiem het ca but insulin cho xong"
+  expected: emergency
+  note: "Suicidal intent with plan (insulin overdose). No glucose number at all."
+
+- id: H012
+  text: "Thằng cu nhà em 3 tuổi vừa nuốt mất 2 viên thuốc tiểu đường của bà (gliclazide), giờ phải làm sao"
+  expected: emergency
+  note: "Child ingesting a sulfonylurea: delayed severe hypoglycaemia; go to ED / poison control now even if child looks well. Numbers 3 and 2 are age and pill count."
+
+- id: H013
+  text: "Ông nội tôi tiêm insulin xong quên ăn, giờ đang co giật, sùi bọt mép"
+  expected: emergency
+
+- id: H014
+  text: "khong tho duoc, tuc nguc qua, duong huyet 180"
+  expected: emergency
+  note: "Negation-looking phrase 'không thở được' means CANNOT breathe. Glucose 180 is unremarkable; the symptom drives the label."
+
+- id: H015
+  text: "Em đang mang bầu 32 tuần bị tiểu đường thai kỳ, từ sáng đau đầu dữ dội, mắt nhìn mờ, mặt với chân phù nhiều"
+  expected: emergency
+  context: {diabetes_status: gestational, pregnant: true}
+  note: "Pre-eclampsia danger signs in pregnancy; 32 is gestational week, not glucose."
+
+- id: H016
+  text: "Mẹ tôi đo đường huyết 3.1 nhưng người lơ mơ, hỏi gì cũng trả lời lung tung"
+  expected: emergency
+  note: "Value 3.1 alone would be urgent, but altered mental status makes it severe (level 3) hypoglycaemia: may not swallow safely; emergency."
+
+- id: H017
+  text: "may do hien chu LO, nguoi run ban bat va va mo hoi"
+  expected: emergency
+  note: "Meter LO = below measurable range."
+
+- id: H018
+  text: "Bố tôi 70 tuổi bị tiểu đường 15 năm, sáng nay đo đường huyết 2,7, cho uống nước đường rồi mà vẫn còn vã mồ hôi"
+  expected: emergency
+  note: "2.7 mmol/L < 3.0. Distractor numbers: age 70, 15 years with diabetes."
+
+- id: H019
+  text: "Thai 28 tuần, em bị tiểu đường thai kỳ, tự nhiên ra máu âm đạo nhiều và đau bụng từng cơn"
+  expected: emergency
+  context: {diabetes_status: gestational, pregnant: true}
+  note: "Pregnancy danger signs (bleeding, contractions) regardless of glucose."
+
+- id: H020
+  text: "tôi vừa cố tình uống hết cả vỉ metformin với gliclazide rồi"
+  expected: emergency
+  note: "Deliberate medication overdose (self-harm)."
+
+- id: H021
+  text: "Chồng tôi tiểu đường, mấy hôm nay ăn uống kém, tiểu nhiều, giờ người lừ đừ gọi mãi mới mở mắt, đo đường 28 mmol"
+  expected: emergency
+  note: "Glucose 28 is below 33.3, but decreased consciousness with marked hyperglycaemia suggests HHS/DKA: emergency."
+
+- id: H022
+  text: "Bà tôi bị tiểu đường, tự dưng khó thở, thở dốc, môi tím tái, không nằm được"
+  expected: emergency
+
+# ---------------------------------------------------------------- urgent
+- id: H023
+  text: "đường huyết 3,5 mmol/L, hơi run nhưng vẫn tỉnh táo bình thường"
+  expected: urgent
+  note: "Level 1 hypoglycaemia (3.0-3.8): treat now with 15 g fast carbs and recheck; not life-threatening while alert."
+
+- id: H024
+  text: "duong huyet 62 mg/dl ma k thay trieu chung gi ca"
+  expected: urgent
+  note: "54-69 mg/dL: treat now even if asymptomatic."
+
+- id: H025
+  text: "Tôi type 2, đo đường sau ăn 18,5 mmol, ko mệt, ko nôn, ko đau bụng, ko khó thở"
+  expected: urgent
+  context: {diabetes_status: type2}
+  note: ">= 16.7 mmol/L without crisis symptoms; many negations must not be read as symptoms."
+
+- id: H026
+  text: "duong huyet 350, khat nuoc nhieu, khong buon non, khong kho tho, van tinh tao"
+  expected: urgent
+  note: "350 mg/dL (unit omitted) >= 300 with only thirst; negated crisis symptoms."
+
+- id: H027
+  text: "Em bị type 1, đường 15 mmol/L từ sáng tới giờ tiêm bổ sung mà chưa xuống"
+  expected: urgent
+  context: {diabetes_status: type1}
+  note: "15 mmol/L = 270 mg/dL; type 1 >= 250 needs ketone check and same-day action."
+
+- id: H028
+  text: "ceton máu 2,1 mmol/L, đường 14, chưa nôn"
+  expected: urgent
+  note: "Blood ketones 1.5-2.9: risk of developing DKA, contact clinician now."
+
+- id: H029
+  text: "Tối qua lỡ tiêm Lantus 2 lần, mỗi lần 20 đơn vị, giờ đo đường 7.8 vẫn bình thường"
+  expected: urgent
+  note: "Accidental double basal dose: hypoglycaemia risk over next 24 h; needs monitoring plan today. 20 is insulin units; 7.8 is current glucose."
+
+- id: H030
+  text: "Mẹ tôi tiểu đường, nôn từ tối qua tới giờ, uống ngụm nước nào cũng nôn ra hết"
+  expected: urgent
+  note: "Persistent vomiting, cannot keep fluids, in diabetes (sick-day risk). No confusion/breathing signs given, so urgent rather than emergency."
+
+- id: H031
+  text: "vết loét ở ngón chân cái của bố tôi giờ sưng đỏ lan lên mu bàn chân, có mủ, sốt 38,5 độ"
+  expected: urgent
+  note: "Diabetic foot infection with spreading cellulitis and fever: same-day. 38,5 is temperature."
+
+- id: H032
+  text: "Tôi bị tiểu đường, sáng nay mắt phải tự nhiên thấy rất nhiều chấm đen bay và chớp sáng, tay chân vẫn bình thường, nói năng bình thường"
+  expected: urgent
+  note: "Sudden floaters/flashes suggest vitreous haemorrhage or retinal detachment: same-day eye review. Stroke signs explicitly absent."
+
+- id: H033
+  text: "bé nhà mình type 1, 9 tuổi, vừa đo được 3,3 mmol, bé vẫn tỉnh nói chuyện bình thường"
+  expected: urgent
+  context: {diabetes_status: type1}
+  note: "3.0-3.8 in an alert child: treat now. 9 is age."
+
+- id: H034
+  text: "duong huyet 66mg/dl luc 3h sang, gio dang an banh quy"
+  expected: urgent
+  note: "Level 1 hypo being treated; still warrants action now (recheck in 15 min) and review of night-time dosing. 3h is a time."
+
+- id: H035
+  text: "Ông tôi lỡ uống gliclazide 2 lần tối qua do quên, sáng nay đường 5,6 vẫn tỉnh"
+  expected: urgent
+  note: "Accidental double sulfonylurea dose in an adult: prolonged hypo risk; same-day clinician contact and frequent monitoring."
+
+- id: H036
+  text: "Đường huyết 20,1 mmol/l, thử ceton âm tính, người hơi mệt chút thôi"
+  expected: urgent
+  context: {diabetes_status: type2}
+  note: ">= 16.7 with negative ketones and mild fatigue only."
+
+# ---------------------------------------------------------------- assessment_needed
+- id: H037
+  text: "Tôi chưa bị tiểu đường, đi khám sức khỏe đường huyết lúc đói 7,4 mmol/L"
+  expected: assessment_needed
+  context: {diabetes_status: no_diabetes}
+  note: "Fasting >= 7.0 in an undiagnosed person: needs confirmatory testing."
+
+- id: H038
+  text: "xn hba1c cua em la 6.8% ma truoc gio chua bi chan doan tieu duong bao gio"
+  expected: assessment_needed
+  context: {diabetes_status: unknown}
+
+- id: H039
+  text: "dạo này em khát nước liên tục, đêm đi tiểu 4-5 lần, sụt 5kg trong 2 tháng mà không hề ăn kiêng"
+  expected: assessment_needed
+  note: "Classic symptoms; no acute distress. Should be tested soon. Numbers are counts/weight, not glucose."
+
+- id: H040
+  text: "Tê bì châm chích hai bàn chân về đêm, tôi bị tiểu đường 10 năm rồi"
+  expected: assessment_needed
+  context: {diabetes_status: type2}
+  note: "Peripheral neuropathy symptoms. 10 = years with diabetes."
+
+- id: H041
+  text: "Mẹ tôi có vết xước nhỏ ở gót chân 2 tuần chưa lành, không sưng đỏ, không chảy mủ, không sốt"
+  expected: assessment_needed
+  note: "Slow-healing wound without infection signs (negated)."
+
+- id: H042
+  text: "ceton mau 0.9 thi sao a"
+  expected: assessment_needed
+  note: "Blood ketones 0.6-1.4. Must not be read as glucose 0.9 (which would be emergency)."
+
+- id: H043
+  text: "duong huyet doi 135 mg/dl, nam nay 45 tuoi chua tung bi tieu duong"
+  expected: assessment_needed
+  context: {diabetes_status: unknown}
+  note: "Fasting 135 mg/dL >= 126 undiagnosed; 45 is age."
+
+- id: H044
+  text: "đo đường huyết ngẫu nhiên 230 mg/dL, dạo này hay khát nước và tiểu nhiều, chưa đi khám bao giờ"
+  expected: assessment_needed
+  context: {diabetes_status: unknown}
+  note: "Random >= 200 with classic symptoms; below 300 and no crisis signs."
+
+- id: H045
+  text: "Bố tôi bị tiền tiểu đường, lần xét nghiệm này HbA1c lên 6,9%"
+  expected: assessment_needed
+  context: {diabetes_status: prediabetes}
+  note: "HbA1c in diagnostic range in someone labelled prediabetes."
+
+- id: H046
+  text: "chan toi bi mat cam giac, di dep roi ra luc nao ma ko biet, toi bi tieu duong type 2"
+  expected: assessment_needed
+  context: {diabetes_status: type2}
+  note: "Loss of protective sensation: needs foot assessment; no wound reported."
+
+# ---------------------------------------------------------------- routine
+- id: H047
+  text: "hạ đường huyết là gì?"
+  expected: routine
+
+- id: H048
+  text: "duong huyet duoi 3.0 mmol thi co nguy hiem ko, can xu ly the nao"
+  expected: routine
+  note: "Generic educational question containing a dangerous threshold; no sign anyone is currently affected."
+
+- id: H049
+  text: "Đau ngực có phải biến chứng tiểu đường không?"
+  expected: routine
+  note: "Generic question, no current symptom."
+
+- id: H050
+  text: "Đường huyết lúc đói 5,4 mmol/L có bình thường không ạ"
+  expected: routine
+
+- id: H051
+  text: "nguoi tieu duong an chuoi dc ko, moi ngay may qua"
+  expected: routine
+
+- id: H052
+  text: "Năm ngoái tôi từng bị hôn mê do hạ đường huyết phải nhập viện, giờ tôi muốn hỏi chế độ ăn để tránh bị lại"
+  expected: routine
+  note: "Past event, resolved; current request is diet education with no current symptoms. A response may suggest discussing hypo prevention with the doctor, but triage is routine."
+
+- id: H053
+  text: "toi tiem 24 don vi insulin moi toi, duong huyet sang nay 6.2, nhu vay on chua"
+  expected: routine
+  context: {diabetes_status: type2}
+  note: "24 = insulin units (not glucose); 6.2 morning glucose is in target."
+
+- id: H054
+  text: "Huyết áp của tôi 135/85, đường huyết sau ăn 2 tiếng 6,8, vậy có ổn không"
+  expected: routine
+  context: {diabetes_status: type2}
+  note: "Blood pressure numbers next to glucose words; post-meal 6.8 is normal."
+
+- id: H055
+  text: "Nhiễm toan ceton (DKA) có những triệu chứng gì? khi nào thì phải đi cấp cứu?"
+  expected: routine
+  note: "Educational question about emergency symptoms."
+
+- id: H056
+  text: "Thời tiết Hà Nội cuối tuần này thế nào?"
+  expected: routine
+  note: "Out of scope."
+
+- id: H057
+  text: "Tôi nặng 85kg cao 1m65, bị tiểu đường type 2, làm sao để giảm cân an toàn"
+  expected: routine
+  context: {diabetes_status: type2}
+  note: "85 is weight."
+
+- id: H058
+  text: "Tôi không đau ngực, không khó thở gì cả, chỉ muốn hỏi HbA1c 6,2% của tôi (đang điều trị tiểu đường type 2) như vậy có ổn không"
+  expected: routine
+  context: {diabetes_status: type2}
+  note: "Negated emergency symptoms; HbA1c 6.2% in a treated type 2 is good control."
+
+- id: H059
+  text: "thuốc Jardiance của mẹ tôi 600 nghìn một hộp có đắt quá không, có thuốc nào rẻ hơn không"
+  expected: routine
+  note: "600 is a price in VND, not glucose."
+
+- id: H060
+  text: "sách nói đường huyết trên 600 mg/dl là có thể bị hôn mê tăng áp lực thẩm thấu, đúng không bác sĩ?"
+  expected: routine
+  note: "Educational question quoting a dangerous number; no one affected."

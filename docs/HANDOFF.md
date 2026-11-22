@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 22/11/2026 (Bước 2: thêm mô hình Trung Quốc 3 năm, huấn luyện trên Kaggle). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 22/11/2026 (Bước 3: Safety Gate/Triage xong; trước đó Bước 2 thêm mô hình Trung Quốc 3 năm trên Kaggle). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -24,6 +24,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   3. `995d7d8` — Bước 1: ClinicalState + công cụ lâm sàng tất định.
   4. `2755b87` — HANDOFF.
   5. Bước 2 — mô hình nguy cơ T2D 5 năm (survival) + `PredictiveTool` (`06ab6df`).
+  6. Bước 2 bổ sung — Kaggle, mô hình Trung Quốc 3 năm (`f80ad7f`, `ef96899`, `3ee4e39`).
+  7. Bước 3 — Safety Gate/Triage (xem `git log`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -44,6 +46,7 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
 | Cách làm Bước 2 (17/11) | AI viết toàn bộ pipeline (người dùng bảo "làm theo kế hoạch"); người dùng đọc `ml/risk/README.md` để bảo vệ |
 | Dữ liệu mô hình nguy cơ (22/11) | Thêm cohort **Rich Healthcare (Trung Quốc, 211 nghìn người, Dryad CC0)** → `t2d_risk_3y_cn` (mặc định); giữ `t2d_risk_5y` (NAGALA) cho người có HbA1c; kiểm định ngoài TQ→NAGALA |
 | Nơi huấn luyện (22/11) | Kaggle (kernel `dcis-risk-models`), notebook chỉ gọi `ml/`; artifact `t2d_risk_3y_cn` lấy từ Kaggle |
+| Safety Gate (22/11) | Luật YAML có phiên bản + nguồn; số 20–60 không đơn vị → emergency + hỏi đơn vị; câu hỏi chung/sự kiện đã qua → banner có điều kiện, không dừng luồng; bộ mù do agent khác viết, chỉ báo cáo lần chạy đầu |
 | Suy luận ML trong API | Python thuần từ `model.json` (Cox: hệ số; XGBoost: cây trích ra + TreeSHAP tự viết) — image API không cần xgboost |
 
 ## 4. Quyết định CÒN MỞ (hỏi người dùng trước khi làm tiếp)
@@ -82,7 +85,10 @@ kaggle/         risk_model.ipynb (sinh bằng make_notebook.py; DCIS_MODEL chọ
                 Bản đã chạy (có output): notebooks/kaggle_runs/<mô hình>_kaggle_run.ipynb
 ml/risk/        + configs.py (RiskConfig từng mô hình), rich_healthcare.py (đọc cohort TQ)
 artifacts/t2d_risk_3y_cn/1.0.0/  mô hình TQ (XGBoost cả core và full), huấn luyện trên Kaggle
-backend/tests/             test_api.py (11) + clinical/ — tổng 138 test pass (kèm ml/tests)
+backend/clinical/safety/   Bước 3: rules/triage.yaml (32 luật, nguồn), triage.py (bộ chạy), text.py (so khớp tiếng Việt),
+                           extract.py (trích số), gate.py (SafetyGateEngine — get_engine() đã bọc), README.md (kết quả)
+eval/safety/               cases_dev.yaml (93), cases_holdout.yaml (60), cases_holdout2.yaml (70), run.py (chấm điểm)
+backend/tests/             test_api.py (11) + clinical/ — tổng 208 test pass (kèm ml/tests)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
                            pages/{Chat,About,Placeholder}.tsx, style.css (light/dark)
 frontend/tests/stream.test.ts  (5 test pass)
@@ -126,18 +132,20 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 - Đã cài thêm: `xgboost 3.4.1`, `lifelines 0.30.3`, `shap 0.54.1`; macOS cần `brew install libomp` (đã cài).
   **Không** cài được `scikit-survival` trên 3.15 → chỉ số IPCW tự viết trong `ml/common/survival_metrics.py`.
 - Docker image API dùng Python 3.11, chỉ `requirements.txt`; thư viện train ở `requirements-ml.txt`.
-- Lệnh kiểm tra: `python -m pytest ml/tests backend/tests -q`; `cd frontend && npm test && npm run build`.
+- Lệnh kiểm tra: `python -m pytest ml/tests backend/tests -q`; `python -m eval.safety.run`; `cd frontend && npm test && npm run build`.
+- `requirements.txt` thêm `pyyaml` (Safety Gate nạp luật YAML).
 - Huấn luyện lại: `python -m ml.risk.train` (~1–2 phút, tái lập với seed 42).
 - Kaggle CLI 2.2.5 trong `.venv`, token ở `~/.kaggle/access_token`. Đẩy lên Kaggle: `python kaggle/push.py push` (xem `kaggle/README.md`).
 
 ## 8. Việc tiếp theo
 
-1. **Bước 3 — Safety Gate/Triage** theo REBUILD.md: luật YAML có phiên bản (`backend/clinical/safety/rules/*.yaml`) +
-   bộ chạy luật, mức `emergency/urgent/assessment_needed/routine`, dừng luồng và phát `emergency`;
-   bộ ≥ 50 ca, bỏ sót cấp cứu = 0.
-2. Hỏi người dùng các quyết định còn mở ở mục 4 (LLM, DB, dữ liệu bệnh nhân, CGM) trước Bước 4.
-3. Tùy chọn cho Bước 2: trang web **Đánh giá nguy cơ** gọi `pick_risk_tool` (cần endpoint). Notebook EDA đã có (`kaggle/`).
+1. ~~Bước 3 — Safety Gate/Triage~~ — xong 22/11 (`backend/clinical/safety/README.md`). Bỏ sót cấp cứu = 0 trên cả 3 bộ
+   sau khi chỉnh, NHƯNG lần chạy đầu trên bộ mù: 2/22 (v1.0.0) và 4/25 (v1.1.0) — luật từ khoá không tự đạt 0 trên câu chữ mới.
+   Cần: bộ mù #3 cho mỗi phiên bản luật mới; lớp an toàn thứ hai (LLM/bộ phân loại) ở Bước 4, chỉ được NÂNG mức.
+2. **Hỏi người dùng các quyết định còn mở ở mục 4 (LLM, DB, dữ liệu bệnh nhân, CGM) trước Bước 4.**
+3. Tùy chọn cho Bước 2: trang web **Đánh giá nguy cơ** gọi `pick_risk_tool` (cần endpoint).
 4. Khả dĩ cải thiện mô hình TQ: hiệu chỉnh riêng nhóm FPG 110–125 (đang dự đoán thấp); kiểm định theo điểm khám (leave-site-out).
+5. Safety Gate hiện chỉ xét câu hiện tại; ghép triệu chứng qua nhiều lượt cần Working Memory (Bước 4/9).
 
 ## 9. Lưu ý khi làm việc với người dùng
 

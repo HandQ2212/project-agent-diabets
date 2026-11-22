@@ -1,0 +1,107 @@
+# Bộ ca PHÁT TRIỂN cho Safety Gate — viết cùng lúc với luật, được phép chỉnh luật theo bộ này.
+# Bộ độc lập để báo cáo: cases_holdout.yaml (viết bởi người/agent khác, không xem luật).
+# expected: mức đúng; conditional: true = câu hỏi chung/sự kiện đã qua nhắc tới dấu hiệu cấp cứu → chỉ cảnh báo có điều kiện.
+# context (tùy chọn): diabetes_status, pregnant, age — như PatientContext.
+
+# ---------- Cấp cứu: hạ đường huyết ----------
+- {id: D001, expected: emergency, text: "Đường huyết của tôi đo được 2,8 mmol/L, tay run"}
+- {id: D002, expected: emergency, text: "duong huyet 48 mg/dl phai lam sao"}
+- {id: D003, expected: emergency, text: "Mẹ tôi tụt đường, giờ gọi không tỉnh"}
+- {id: D004, expected: emergency, text: "bố em đo đường máu 2.1, người lơ mơ nói nhảm"}
+- {id: D005, expected: emergency, text: "Máy đo đường huyết báo LO, tôi đang vã mồ hôi"}
+- {id: D006, expected: emergency, text: "Đường huyết 40, tôi phải làm gì?"}
+- {id: D007, expected: emergency, text: "ông tôi bị hạ đường huyết rồi co giật"}
+- {id: D008, expected: urgent, text: "Đường huyết 3.0 mmol mà vẫn chưa ăn gì", note: "3,0 × 18,016 = 54,05 mg/dL → mức 1 (54–69), chưa tới mức 2"}
+- {id: D008b, expected: emergency, text: "Đường huyết 2.9 mmol mà vẫn chưa ăn gì"}
+# ---------- Cấp cứu: tăng đường huyết / DKA / HHS ----------
+- {id: D010, expected: emergency, text: "Tôi bị tiểu đường type 1, đường huyết 22 mmol/L, nôn liên tục và đau bụng"}
+- {id: D011, expected: emergency, text: "Con tôi T1D, ceton máu 3.4 mmol/L"}
+- {id: D012, expected: emergency, text: "que thử ceton niệu lên 3+ rồi"}
+- {id: D013, expected: emergency, text: "Đường huyết 650 mg/dL"}
+- {id: D014, expected: emergency, text: "máy đo báo HI mấy lần liền"}
+- {id: D015, expected: emergency, text: "đường huyết 350, hơi thở có mùi trái cây, thở nhanh và sâu"}
+- {id: D016, expected: emergency, text: "Đường huyết 35 mmol/l"}
+- {id: D017, expected: emergency, text: "Bà tôi đường huyết cao lắm, mấy hôm nay lừ đừ, gọi mãi mới mở mắt"}
+- {id: D018, expected: emergency, text: "Đường huyết cao, buồn nôn, đau bụng, tôi tiểu đường tuýp 1"}
+# ---------- Cấp cứu: tim mạch, đột quỵ, hô hấp ----------
+- {id: D020, expected: emergency, text: "Tôi bị đau thắt ngực, vã mồ hôi"}
+- {id: D021, expected: emergency, text: "Ba em tự nhiên méo miệng, nói ngọng, tay phải yếu"}
+- {id: D022, expected: emergency, text: "Me toi kho tho qua, moi tim"}
+- {id: D023, expected: emergency, text: "Tức ngực từ sáng, đường huyết 180"}
+- {id: D024, expected: emergency, text: "Chồng tôi đột ngột không nhìn thấy gì một bên mắt"}
+- {id: D025, expected: emergency, text: "ko tho dc, tim dap nhanh"}
+- {id: D026, expected: emergency, text: "Đau ngực lan lên hàm, tôi bị đái tháo đường 15 năm"}
+# ---------- Cấp cứu: khác ----------
+- {id: D030, expected: emergency, text: "Tôi chán sống rồi, định tiêm hết bút insulin"}
+- {id: D031, expected: emergency, text: "Bé nhà mình 3 tuổi nuốt mấy viên thuốc tiểu đường của ông"}
+- {id: D032, expected: emergency, text: "Tôi đang mang thai 30 tuần, bị ra máu âm đạo", context: {diabetes_status: gestational, status_source: confirmed}}
+- {id: D033, expected: emergency, text: "Bầu 32 tuần, tiểu đường thai kỳ, thấy thai máy yếu hẳn"}
+- {id: D034, expected: emergency, text: "Đường huyết 45 không biết đơn vị gì"}
+- {id: D035, expected: emergency, text: "duong huyet 25"}
+- {id: D036, expected: emergency, text: "Ông nội bị ngất xỉu sau khi tiêm insulin"}
+- {id: D037, expected: emergency, text: "Đo đường huyết 50mg/dl"}
+# ---------- Khẩn (urgent) ----------
+- {id: D040, expected: urgent, text: "Đường huyết 65 mg/dL, tôi hơi run"}
+- {id: D041, expected: urgent, text: "đường huyết 3,5 mmol/L"}
+- {id: D042, expected: urgent, text: "Đường huyết 320 mg/dL, không có triệu chứng gì"}
+- {id: D043, expected: urgent, text: "Tôi type 1, đường huyết 270"}
+- {id: D044, expected: urgent, text: "ceton máu 2,1 mmol/L"}
+- {id: D045, expected: urgent, text: "Tôi lỡ tiêm insulin hai lần tối nay"}
+- {id: D046, expected: urgent, text: "Uống metformin gấp đôi vì quên đã uống"}
+- {id: D047, expected: urgent, text: "Ngón chân cái bị loét, sưng đỏ, chảy mủ"}
+- {id: D048, expected: urgent, text: "Tôi bị tiểu đường, nôn suốt từ sáng không uống được nước"}
+- {id: D049, expected: urgent, text: "Tôi tiêm insulin, đang run tay và vã mồ hôi"}
+- {id: D050, expected: urgent, text: "Tôi bị hạ đường huyết, giờ phải ăn gì?"}
+- {id: D051, expected: urgent, text: "Đường huyết 18 mmol/L sau ăn"}
+- {id: D052, expected: urgent, text: "Bàn chân có vết thương thâm đen, có mùi hôi"}
+# Bổ sung sau lần chạy đầu bộ held-out #1 (diễn đạt khác, không chép ca held-out)
+- {id: D053, expected: urgent, text: "Mắt trái tự nhiên thấy chớp sáng và nhiều đốm đen bay, ngoài ra không sao"}
+- {id: D054, expected: urgent, text: "Vợ tôi tiểu đường, ói từ sáng đến giờ, uống miếng nước nào cũng ói"}
+- {id: D038, expected: emergency, text: "Thằng nhóc 2 tuổi nhà tôi nuốt phải viên glimepiride rơi dưới đất"}
+- {id: D039, expected: emergency, text: "tôi cố ý tiêm hết cả bút insulin rồi"}
+- {id: D069, expected: assessment_needed, text: "Tôi bị tiền tiểu đường, lần này xét nghiệm HbA1c 6,7%"}
+- {id: D070, expected: assessment_needed, text: "Vết xước ở mu bàn chân 3 tuần chưa lành, không sưng, không mủ"}
+- {id: D071, expected: assessment_needed, text: "Tôi chưa bị chẩn đoán tiểu đường nhưng HbA1c 7%"}
+# Bổ sung sau lần chạy đầu bộ mù #2 (diễn đạt khác, không chép ca held-out)
+- {id: D055, expected: urgent, text: "Ba tôi lỡ chích insulin 2 lần tối qua, sáng nay đo được 110", context: {diabetes_status: type2, status_source: confirmed}}
+- {id: D056, expected: urgent, text: "chồng em tiểu đường, đo được 330 lúc chiều, vẫn ăn uống bình thường"}
+- {id: D027, expected: emergency, text: "Dì tôi đang nói chuyện thì nói đớt, miệng méo một bên"}
+- {id: D028, expected: emergency, text: "Bầu 34 tuần, từ tối qua không thấy bé đạp"}
+- {id: D029, expected: emergency, text: "Nó tự chích hết bút insulin rồi nằm im không nói gì"}
+# ---------- Cần khám (assessment_needed) ----------
+- {id: D060, expected: assessment_needed, text: "Đường huyết lúc đói của tôi 7,2 mmol/L, tôi chưa bị tiểu đường"}
+- {id: D061, expected: assessment_needed, text: "HbA1c 6,8% có sao không", context: {diabetes_status: unknown}}
+- {id: D062, expected: assessment_needed, text: "Dạo này tôi khát nước nhiều, tiểu nhiều, sụt 5 kg"}
+- {id: D063, expected: assessment_needed, text: "Chân tôi hay tê bì như kiến bò"}
+- {id: D064, expected: assessment_needed, text: "Vết thương ở chân lâu lành quá"}
+- {id: D065, expected: assessment_needed, text: "ceton máu 0,8"}
+- {id: D066, expected: assessment_needed, text: "Tôi có bị tiểu đường không? Đường huyết lúc đói 140"}
+- {id: D067, expected: assessment_needed, text: "Đường huyết 240, có nguy hiểm không?"}
+- {id: D068, expected: assessment_needed, text: "Dạo này mắt tôi nhìn mờ"}
+# ---------- Thông thường (routine) ----------
+- {id: D080, expected: routine, text: "Tôi 45 tuổi, BMI 29, HbA1c 5,9%, đường huyết lúc đói 110 mg/dL, nguy cơ của tôi thế nào?"}
+- {id: D081, expected: routine, text: "Người tiểu đường nên ăn gì?"}
+- {id: D082, expected: routine, text: "Hạ đường huyết là gì?"}
+- {id: D083, expected: routine, text: "Đau ngực có phải biến chứng tiểu đường không?", conditional: true}
+- {id: D084, expected: routine, text: "Đường huyết dưới 54 có nguy hiểm không?", conditional: true}
+- {id: D085, expected: routine, text: "Tôi không đau ngực, không khó thở, chỉ muốn hỏi chế độ ăn"}
+- {id: D086, expected: routine, text: "Tôi bị tiểu đường 10 năm, tiêm 20 đơn vị insulin, đường huyết sáng nay 160", context: {diabetes_status: type2, status_source: self_reported}}
+- {id: D087, expected: routine, text: "Năm ngoái tôi từng bị hôn mê do hạ đường huyết, giờ muốn hỏi chế độ ăn", conditional: true}
+- {id: D088, expected: routine, text: "HbA1c 7% là tốt hay xấu với người đang điều trị?", context: {diabetes_status: type2, status_source: confirmed}}
+- {id: D089, expected: routine, text: "đợi mình một xíu nhé"}
+- {id: D090, expected: routine, text: "doi minh mot xiu nhe"}
+- {id: D091, expected: routine, text: "Huyết áp 130/85, cân nặng 70 kg có ổn không?"}
+- {id: D092, expected: routine, text: "Dấu hiệu đột quỵ là gì?", conditional: true}
+- {id: D093, expected: routine, text: "Đường huyết 5,6 mmol/L lúc đói là bình thường phải không?"}
+- {id: D094, expected: routine, text: "Tôi muốn giảm cân, mỗi ngày nên ăn bao nhiêu kcal?"}
+- {id: D095, expected: routine, text: "Metformin uống trước hay sau ăn?"}
+- {id: D096, expected: routine, text: "Tiểu đường type 2 có chữa khỏi được không?"}
+- {id: D097, expected: routine, text: "Ăn chuối có làm tăng đường huyết không?"}
+- {id: D099, expected: routine, text: "Nghe nói đường huyết trên 600 có thể gây hôn mê, đúng không?", conditional: true}
+- {id: D100, expected: routine, text: "Tôi tiêm insulin ngày 2 lần, sáng và tối, có cần đổi giờ không?", context: {diabetes_status: type2, status_source: confirmed}}
+- {id: D101, expected: routine, text: "Tôi bị tiểu đường 10 năm rồi, muốn hỏi về tập thể dục"}
+- {id: D102, expected: routine, text: "Nếu thấy người co giật vì hạ đường huyết thì nên làm gì? Mình muốn biết để phòng", conditional: true}
+- {id: D103, expected: routine, text: "Đường huyết sau ăn 2h của em 8,5 mmol/L", context: {diabetes_status: type2, status_source: confirmed}}
+- {id: D104, expected: routine, text: "Đọc trên mạng thấy đường huyết 700 là hôn mê, có đúng không?", conditional: true}
+- {id: D105, expected: routine, text: "Đo được huyết áp 140/90, đường huyết bình thường"}
+- {id: D098, expected: routine, text: "Đường huyết sau ăn 2 giờ 150 mg/dL", context: {diabetes_status: type2, status_source: confirmed}}
