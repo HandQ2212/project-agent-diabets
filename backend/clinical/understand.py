@@ -60,13 +60,14 @@ KEYWORDS: list[tuple[str, list[str]]] = [
     ('greeting', ['xin chào', 'chào bạn', 'chào', 'hello', 'cảm ơn', 'cám ơn', 'hi bạn']),
     ('diagnosis_question', ['có bị tiểu đường không', 'có bị đái tháo đường không', 'bị tiểu đường chưa',
                             'có phải tiểu đường', 'có mắc tiểu đường']),
-    ('risk_assessment', ['nguy cơ', 'khả năng mắc', 'khả năng bị', 'dự đoán', 'có nguy cơ']),
+    ('risk_assessment', ['nguy cơ', 'khả năng mắc', 'khả năng bị', 'có nguy cơ', 'dự đoán nguy cơ']),
     ('medication', ['thuốc', 'insulin', 'metformin', 'liều', 'tiêm', 'uống thuốc']),
     ('complication', ['biến chứng', 'thận', 'mắt', 'bàn chân', 'thần kinh', 'tim mạch', 'đột quỵ']),
     ('lifestyle', ['ăn', 'chế độ ăn', 'thực đơn', 'tập', 'thể dục', 'giảm cân', 'ngủ', 'trái cây', 'cơm']),
 ]
 IN_SCOPE_TERMS = ['tiểu đường', 'đái tháo đường', 'đường huyết', 'đường máu', 'insulin', 'hba1c', 'glucose', 'béo phì',
-                  'cân nặng', 'huyết áp', 'mỡ máu', 'sức khỏe', 'bệnh', 'thuốc', 'ăn', 'bác sĩ', 'xét nghiệm']
+                  'cân nặng', 'huyết áp', 'mỡ máu', 'sức khỏe', 'bệnh', 'thuốc', 'ăn', 'bác sĩ', 'xét nghiệm',
+                  'chỉ số', 'kết quả', 'máy đo', 'đo được', 'đo đường']
 
 
 @dataclass
@@ -137,6 +138,11 @@ def understand(llm: LLM, question: str, history: list[dict], facts: Facts, n_cur
     if intent in ('general_knowledge', 'out_of_scope') and (n_current_glucose or has_reading(question)):
         intent = 'glucose_reading'
     in_scope = bool(out.get('in_scope', kw_scope)) or kw_scope or intent not in ('out_of_scope', 'greeting')
+    # Lưới an toàn: LLM mở phỏng vấn (nguy cơ/chẩn đoán/chỉ số) cho tin nhắn không có từ khoá sức khỏe nào và không có
+    # chỉ số — qwen3 từng xếp "toi nay MU da voi ai, ty so du doan the nao" vào risk_assessment. Câu kiến thức vẫn theo LLM.
+    if intent in ('risk_assessment', 'diagnosis_question', 'glucose_reading') and not kw_scope \
+            and kw_intent == 'out_of_scope' and not n_current_glucose and not has_reading(question):
+        intent, in_scope = 'out_of_scope', False
     u = Understanding(intent, in_scope, 'llm', medication_change=bool(out.get('medication_change')))
     if out.get('current_emergency'):
         evidence = str(out.get('evidence') or '')

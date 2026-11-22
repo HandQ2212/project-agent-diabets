@@ -98,6 +98,11 @@ def test_chat_uses_profile_only_with_consent(fresh_store):
     list(eng.stream(ChatTurn('Đường huyết của tôi 150 mg/dL', patient_id=p.id)))
     assert [o.source for o in s.observations(p.id)] == ['user_message']
     assert 'chat_turn' in [a['action'] for a in s.audit_log(p.id)]
+    hist = [{'role': 'user', 'content': 'Đường huyết của tôi 150 mg/dL'},
+            {'role': 'assistant', 'content': 'Để đánh giá đúng chỉ số này, cho mình hỏi thêm:\n• Chỉ số này đo lúc nào: lúc đói, '
+                                             'trước bữa ăn hay sau ăn 2 giờ?'}]
+    list(eng.stream(ChatTurn('Đo lúc đói', hist, patient_id=p.id)))
+    assert [(o.source, o.timing) for o in s.observations(p.id)] == [('user_message', 'fasting')]   # cập nhật, không thêm
 
 
 def test_data_agent_reads_stored_history(fresh_store):

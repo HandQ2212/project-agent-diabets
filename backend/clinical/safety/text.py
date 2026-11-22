@@ -97,12 +97,19 @@ class Text:
     def has(self, words: list[str], a: int = 0, b: int | None = None) -> bool:
         return bool(_spans(self, words, a, len(self.f) if b is None else b))
 
+    def has_past(self, a: int = 0, b: int | None = None) -> bool:
+        """Có mốc quá khứ thật — "chưa từng / không từng" (= chưa bao giờ) không tính."""
+        b = len(self.f) if b is None else b
+        return any(not re.search(r'\b(?:chua|khong|chang|cha|chua he)\s*$', self.f[max(0, s - 12):s])
+                   or not self.f[s:e].startswith('tung')
+                   for _, s, e in _spans(self, PAST_WORDS, a, b))
+
     def is_generic(self, pos: int) -> bool:
         """Câu chứa `pos` không mô tả tình trạng hiện tại: câu hỏi kiến thức chung (không chủ thể) hoặc sự kiện đã qua."""
         a, b = self.sentence(pos)
         if self.has(NOW_WORDS, a, b):
             return False
-        if self.has(PAST_WORDS, a, b) or self.has(HYPOTHETICAL_WORDS, a, b):
+        if self.has_past(a, b) or self.has(HYPOTHETICAL_WORDS, a, b):
             return True
         return (self.has(GENERIC_WORDS, a, b) and not self.has(PERSONAL_WORDS, a, b)
                 and not self.has(ACTION_WORDS, a, b))

@@ -23,7 +23,7 @@ GLUCOSE_UNIT = re.compile(r'\s*(mg\s*/\s*dl|mg\s*/\s*100\s*ml|mgdl|mg%|mg|mmol\s
 # "ngay" = ngày/ngay, "can" = cân/cần, "goi" = gói/gọi) chỉ nhận khi gõ có dấu — gõ không dấu thì vẫn coi là glucose.
 # 't' sau số: "2t" = 2 tiếng, "41t" = 41 tuổi; 'tr' = triệu.
 OTHER_UNIT = re.compile(
-    r'\s*(%|h|t|tr|mmhg|kgs?|cm|tuoi|tuan|phut|vien|don vi|dv|ui|iu|ml|gr|gram|lit|kcal|cal|do c|°c?|nghin|ngan|trieu|vnd|'
+    r'\s*(%|h|p|t|tr|mmhg|kgs?|cm|tuoi|tuan|phut|vien|don vi|dv|ui|iu|ml|gr|gram|lit|kcal|cal|do c|°c?|nghin|ngan|trieu|vnd|'
     r'bpm|nhip|mmol\s*/\s*mol|tieng|ly|coc|muong|thia|chai|lan)(?![\w])')
 OTHER_UNIT_ACCENTED = re.compile(
     r'\s*(năm|tháng|ngày|giờ|cân|ký|ki lô|đồng|lần|gói|cái|người|bữa|g|tuổi|tuần|tiếng)(?![\w])')
@@ -99,7 +99,7 @@ def _hypothetical_number(text: Text, start: int) -> bool:
     a, b = text.sentence(start)
     if text.has(NOW_WORDS, a, b):
         return False
-    if text.has(PAST_WORDS, a, b) or text.has(HYPOTHETICAL_WORDS, a, b):
+    if text.has_past(a, b) or text.has(HYPOTHETICAL_WORDS, a, b):
         return True
     comparator = re.search(r'(?:duoi|tren|hon|qua|vuot|tu|den|<|>|=|≤|≥)\s*$', text.f[max(a, start - 15):start])
     return bool(comparator or CONVERSION.search(text.f[a:b])) and not text.has(PERSONAL_WORDS, a, b)
@@ -135,6 +135,8 @@ def extract(text: Text) -> Extracted:
         if d_lab is not None and (d_glu is None or d_lab < d_glu):
             continue
         unit_m = GLUCOSE_UNIT.match(after)
+        if unit_m and _drug_amount(text, start, before, after, d_glu):
+            continue
         if unit_m:
             u = unit_m.group(1).replace(' ', '')
             is_mmol = u.startswith('mmol') or u == 'mm/l'
@@ -188,6 +190,23 @@ def extract(text: Text) -> Extracted:
         glucose.append(GlucoseReading(600.0 if high else 19.0, 'mg/dL', 'meter_flag', (600.0 if high else 19.0,),
                                       False, text.is_generic(m.start()), m.start()))
     return Extracted(glucose, values)
+
+
+# Liều thuốc: "metformin 500mg", "tăng lên 1000mg" (khi câu có nhắc thuốc). Chỉ áp cho "mg" trơn — "mg/dL" luôn là glucose.
+DRUG_KW = re.compile(r'\b(?:thuoc|metformin|glucophage|gliclazide|diamicron|glimepiride|sitagliptin|januvia|galvus|'
+                     r'empagliflozin|jardiance|dapagliflozin|forxiga|semaglutide|ozempic|liraglutide|victoza|insulin|'
+                     r'vien|lieu|acarbose|pioglitazone)\b')
+
+
+def _drug_amount(text: Text, start: int, before: str, after: str, d_glu: int | None) -> bool:
+    if re.match(r'\s*mg\s*/', after) or not re.match(r'\s*mg\b', after):
+        return False
+    d_drug = _nearest(DRUG_KW, before)
+    if d_drug is not None and (d_glu is None or d_drug < d_glu):
+        return True
+    a, b = text.sentence(start)
+    change_before = re.search(r'\b(?:tang len|giam xuong|len|xuong|tang|giam)\s*$', before)
+    return bool(change_before and DRUG_KW.search(text.f[a:b]))
 
 
 def _plausible(value: float, unit: str) -> bool:

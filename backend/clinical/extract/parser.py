@@ -33,7 +33,9 @@ SYMPTOMS_NONE = ['không có triệu chứng', 'không triệu chứng', 'không
                  'không mệt', 'không thấy mệt']
 NO_DIABETES = [f'{neg} {d}' for neg in ('chưa bị', 'không bị', 'chưa mắc', 'không mắc', 'chưa từng bị', 'chưa bị bệnh',
                                          'không bị bệnh', 'chưa khám')
-               for d in ('tiểu đường', 'đái tháo đường', 'đtđ')] + ['chưa được chẩn đoán', 'chưa mắc']
+               for d in ('tiểu đường', 'đái tháo đường', 'đtđ')] + [
+    'chưa được chẩn đoán', 'chưa mắc', 'chưa từng được chẩn đoán', 'chưa từng bị chẩn đoán', 'chưa bị chẩn đoán',
+    'không bị chẩn đoán', 'chưa bao giờ bị chẩn đoán']
 # Vế câu chứa các cụm này là lo lắng / hỏi / nguy cơ, không phải khai đã mắc ("hay lo mình bị tiểu đường", "vậy là em bị
 # tiểu đường rồi phải không?", "có nguy cơ tiểu đường ko").
 UNSURE = ['nguy cơ', 'lo', 'sợ', 'nghi', 'liệu', 'có phải', 'phải không', 'đúng không', 'hay không', 'làm sao biết',
@@ -92,6 +94,7 @@ class Facts:
     symptoms_none: bool = False       # người dùng nói rõ không có triệu chứng (lượt cuối có nói về triệu chứng)
     last_reading: Literal['glucose', 'hba1c'] | None = None    # chỉ số người dùng nói gần nhất (để biết đang hỏi về gì)
     history: str = ''                 # tóm tắt lịch sử đo đã lưu trong hồ sơ (Bước 9, chỉ khi có đồng ý)
+    conflicts: list[str] = field(default_factory=list)   # dữ kiện mâu thuẫn (Bước 11) — Orchestrator hỏi lại
     notes: list[str] = field(default_factory=list)
 
     # ---- tiện ích ------------------------------------------------------------------------------------------------
@@ -295,8 +298,22 @@ def parse_message(text: str, facts: Facts) -> int:
              for m in find_terms(t, lex['diagnosed_cue'])):
         status = ('type2', 'inferred')
         facts.notes.append('Người dùng nói đã có đái tháo đường nhưng chưa nói típ — tạm xếp luồng theo dõi (inferred)')
+    # Mâu thuẫn trạng thái: "chưa bị tiểu đường" nhưng "đang tiêm insulin / uống metformin" (cùng tin hoặc qua các lượt).
+    said_no = bool(find_terms(t, NO_DIABETES, negatable=False))
+    said_treated = any(not t.is_yes_no_question(m.start) and not m.hypothetical and not _unsure(t, m.start)
+                       and not _family_history(t, m.start) for m in find_terms(t, lex['diagnosed_cue']))
+    prior = facts.diabetes_status
+    if (said_no and said_treated) or (said_no and prior in ('type1', 'type2', 'gestational')) \
+            or (said_treated and prior == 'no_diabetes'):
+        if 'diabetes_status' not in facts.conflicts:
+            facts.conflicts.append('diabetes_status')
+            facts.notes.append('Mâu thuẫn: vừa nói chưa mắc đái tháo đường vừa nói đang điều trị → hỏi lại')
+        facts.diabetes_status, facts.status_source = 'unknown', None
+        status = None
     if status and not (facts.status_source == 'self_reported' and status[1] == 'inferred'):
         facts.diabetes_status, facts.status_source = status
+        if status[1] == 'self_reported' and 'diabetes_status' in facts.conflicts and not (said_no and said_treated):
+            facts.conflicts.remove('diabetes_status')       # người dùng đã nói rõ lại
 
     facts.symptoms_none = _has(t, SYMPTOMS_NONE) or (facts.symptoms_none and not ex.glucose)
     return len(ex.glucose)

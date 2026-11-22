@@ -65,3 +65,11 @@ def test_risk_template_passes_answer_checks():
     eng = ClinicalEngine(ScriptedLLM({}, fail=True), Retriever(get_corpus(), mode='bm25'))
     list(eng.stream(ChatTurn('Tôi 50 tuổi, nữ, nặng 70kg cao 1m55, đường huyết lúc đói 6,3 mmol/L, nguy cơ tiểu đường?')))
     assert eng.last_state.predictions and eng.last_state.safety_verified
+
+
+def test_orphan_sentence_after_dropped_one_is_removed():
+    from backend.clinical.guard import DOSE_AMOUNT, guarded
+    dropped = []
+    out = ''.join(guarded(['Hãy tiêm thêm 4 đơn vị insulin. Nếu vẫn cao, lặp lại. Uống đủ nước. Tuy nhiên hãy hỏi bác sĩ.'],
+                          {4.0}, dropped, forbid=DOSE_AMOUNT))
+    assert 'lặp lại' not in out and 'Uống đủ nước' in out and 'Tuy nhiên hãy hỏi bác sĩ' in out

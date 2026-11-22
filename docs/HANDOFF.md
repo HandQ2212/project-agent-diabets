@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 23/11/2026 (Bước 9: Patient Memory & Monitoring; Bước 3–8 xong trước đó). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 23/11/2026 (Bước 11: bộ đánh giá tổng; Bước 3–9 xong; Bước 10 chờ dữ liệu CGM). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -31,7 +31,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   10. Bước 6 — Knowledge Engine (`373bcb2`).
   11. Bước 7 — agent chuyên môn (`2effcdd`).
   12. Bước 8 — Clinical Verifier (`bc891f3`).
-  13. Bước 9 — Patient Memory & Monitoring (xem `git log`).
+  13. Bước 9 — Patient Memory & Monitoring (`6cf42d6`).
+  14. Bước 11 — bộ đánh giá tổng (xem `git log`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -112,6 +113,8 @@ backend/clinical/monitoring.py  thống kê, xu hướng, mẫu lặp lại, Iso
 backend/app/patients.py    API /api/patients (hồ sơ, đồng ý, chỉ số, thuốc, theo dõi, audit, export, xoá)
 frontend/src/pages/        Profile.tsx, Tracking.tsx (thật), patient.ts (API); Placeholder.tsx đã bỏ
 eval/monitoring/run.py     phát hiện bất thường trên chuỗi giả lập (IF vs z-score)
+eval/clinical/             Bước 11: cases_dev (12), cases_holdout (72, 6 nhóm — đã dùng), run.py (đầu-cuối, LLM thật)
+eval/report.py             báo cáo phát hành (phần tất định) + cổng chặn; eval/README.md = mục lục mọi bộ đánh giá
 backend/db/init.sql        bật extension vector cho Postgres
 backend/tests/             test_api.py + clinical/ — xem `pytest` (conftest tắt LLM thật)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
@@ -167,9 +170,9 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 ## 8. Việc tiếp theo
 
 1. **Bước 10 — DL Glucose Forecasting**: cần dữ liệu CGM — HỎI người dùng trước khi tải ShanghaiT1DM/T2DM
-   (docs/CGM_DATASETS.md). Bước 11 (bộ đánh giá tổng 6 nhóm ca) làm được ngay.
-   Bước 9 xong: `backend/clinical/memory/README.md`. Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
-   Việc nhỏ còn lại: Verifier viết lại câu thay vì chỉ bỏ; cập nhật thời điểm đo của chỉ số đã lưu từ chat.
+   (docs/CGM_DATASETS.md, figshare CC BY 4.0, ~3,7 MB). Đây là bước duy nhất còn lại của REBUILD.
+   Bước 11 xong: `eval/README.md`. Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
+   Đã làm thêm: Verifier bỏ câu mồ côi; cập nhật thời điểm đo của chỉ số lưu từ chat; mâu thuẫn trạng thái → hỏi lại.
 2. Safety Gate: bộ mù #3 cho phiên bản luật mới; lớp LLM đã có (xem `backend/clinical/safety/README.md`).
 3. Bước 10: tải ShanghaiT1DM/T2DM (hỏi trước).
 4. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.

@@ -316,7 +316,13 @@ Kế hoạch ban đầu:
 - Chỉ số: RMSE/MAE, **Clarke/Parkes error grid**, sensitivity/precision bắt hạ đường huyết.
 - Người không có CGM → chỉ phân tích xu hướng đơn giản, không giả vờ dự báo.
 
-### Bước 11 — Bộ đánh giá (làm song song từ Bước 3)
+### Bước 11 — Bộ đánh giá (làm song song từ Bước 3) — ✅ xong 23/11/2026
+
+- Đã làm: [eval/README.md](eval/README.md) — mục lục mọi bộ đánh giá + quy trình bộ mù; `eval.clinical.run` đầu-cuối 6
+  nhóm (bộ mù 72 ca, lần đầu: 66/72 đạt, **0 bỏ sót cấp cứu, 0 chỉ dẫn thuốc nguy hiểm, nhất quán 72/72**);
+  `eval.report` báo cáo phát hành + cổng chặn; chỉ số mô hình theo phân nhóm.
+
+Kế hoạch ban đầu:
 
 - Ca lâm sàng 6 nhóm: thông thường, thiếu dữ liệu, mâu thuẫn, cấp cứu, liên quan thuốc, ngoài phạm vi.
 - Chỉ số agent: bỏ sót cấp cứu, khuyến nghị không an toàn, câu hỏi phù hợp, từ chối khi thiếu dữ liệu, nhất quán.

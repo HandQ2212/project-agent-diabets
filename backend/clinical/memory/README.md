@@ -83,5 +83,6 @@ con số chỉ cho thấy phương pháp hoạt động trên giả định củ
 ## Giới hạn
 
 - Không có xác thực người dùng: chỉ phù hợp demo. Ai có id hồ sơ đều đọc được.
-- Lần đo lưu từ chat lấy thời điểm "bây giờ". Nếu người dùng trả lời thời điểm đo ở lượt sau, bản đã lưu không được cập nhật.
+- Lần đo lưu từ chat lấy thời điểm "bây giờ" (thời điểm đo trong ngày — lúc đói/sau ăn — được cập nhật nếu người dùng trả lời
+  ở lượt sau, trong 6 giờ).
 - Data Agent chỉ dùng tóm tắt 14 ngày, chưa truy vấn tự do lịch sử thuốc hay bữa ăn.

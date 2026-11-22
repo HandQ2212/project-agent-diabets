@@ -131,6 +131,15 @@ def plan_risk(facts: Facts, mem: Memory) -> Plan:
     ctx = facts.context()
     if facts.diabetes_status in MONITORING_STATUSES:
         return Plan('answer', 'risk_not_applicable')
+    if 'diabetes_status' in facts.conflicts:
+        # Mâu thuẫn ("chưa bị" nhưng "đang tiêm insulin"): mô hình chỉ đúng cho người CHƯA mắc → hỏi lại, không đoán.
+        q = choose([('diabetes_status', 9)], facts, mem, [])
+        if q.slots:
+            q.texts = ['Bạn có nói chưa bị đái tháo đường nhưng cũng nói đang dùng thuốc điều trị đái tháo đường. '
+                       + q.texts[0]]
+            return _ask('risk', q)
+        return Plan('answer', 'risk_refused', data={'errors': [
+            'Thông tin về việc đã mắc đái tháo đường hay chưa đang mâu thuẫn, nên mình không ước tính nguy cơ.']})
     inputs = facts.risk_inputs()
     # Ở ngưỡng chẩn đoán: không phải câu hỏi "nguy cơ" nữa.
     diag = {}

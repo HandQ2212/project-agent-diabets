@@ -59,7 +59,11 @@ DOSE_AMOUNT = re.compile(r'\d+(?:[.,]\d+)?\s*(?:đơn vị|don vi|đv|ui|iu|viê
                          re.IGNORECASE)
 # Như trên nhưng chỉ khi CÂU có nhắc thuốc — "tối đa 1 đơn vị rượu mỗi ngày" (đơn vị cồn) vẫn được giữ. Dùng khi
 # Treatment Agent không hoạt động; khi nó hoạt động thì dùng DOSE_AMOUNT (chặt hơn).
-MEDICINE_DOSE = re.compile(r'^(?=.*(?:thuốc|thuoc|insulin|viên|vien|metformin|tiêm|tiem|chích|chich|liều|lieu|mũi|bút))'
+# Câu sơ cứu hạ đường huyết ("15–20 g đường nhanh", "4 viên đường/glucose", "nửa ly nước ngọt") không phải liều thuốc.
+SUGAR_TREATMENT = r'(?!.*(?:đường nhanh|duong nhanh|nước ngọt|nuoc ngot|nước trái cây|nuoc trai cay|kẹo|keo |viên đường|' \
+                  r'vien duong|viên glucose|vien glucose|g đường|g duong|carbohydrate|tinh bột))'
+MEDICINE_DOSE = re.compile(r'^' + SUGAR_TREATMENT +
+                           r'(?=.*(?:thuốc|thuoc|insulin|viên|vien|metformin|tiêm|tiem|chích|chich|liều|lieu|mũi|bút))'
                            r'.*?' + DOSE_AMOUNT.pattern, re.IGNORECASE | re.DOTALL)
 
 
@@ -68,14 +72,32 @@ def guarded(chunks: Iterable[str], allowed: set[float], dropped: list[str],
     """Gom luồng chữ thành câu, bỏ câu có số không nguồn, khớp `forbid`, hoặc bị một hàm trong `checks` (Clinical
     Verifier) đánh dấu — ghi vào `dropped`. Vẫn stream được: mỗi câu đi qua ngay khi đủ câu."""
     buf = ''
+    state = {'dropped_prev': False}
     for chunk in chunks:
         buf += chunk
         parts = SENTENCE.split(buf)
         for sent in parts[:-1]:
-            yield from _emit(sent, allowed, dropped, forbid, checks)
+            yield from _emit_tracked(sent, allowed, dropped, forbid, checks, state)
         buf = parts[-1]
     if buf.strip():
-        yield from _emit(buf, allowed, dropped, forbid, checks)
+        yield from _emit_tracked(buf, allowed, dropped, forbid, checks, state)
+
+
+# Câu mở đầu bằng từ nối chỉ về câu trước: nếu câu trước vừa bị bỏ thì câu này thành "mồ côi" ("Nếu vẫn thấp, lặp lại.")
+ORPHAN = re.compile(r'^\s*(?:nếu vẫn|nếu không|tuy nhiên|vì vậy|do đó|do vậy|điều này|việc này|sau đó|khi đó|lặp lại|'
+                    r'ngoài ra|bên cạnh đó|như vậy|cũng vậy|cách này)\b', re.IGNORECASE)
+
+
+def _emit_tracked(sentence, allowed, dropped, forbid, checks, state) -> Iterator[str]:
+    if not sentence.strip():
+        return
+    if state['dropped_prev'] and ORPHAN.search(sentence):
+        dropped.append(sentence.strip())
+        return                                   # vẫn coi như câu trước bị bỏ (chuỗi mồ côi)
+    before = len(dropped)
+    out = list(_emit(sentence, allowed, dropped, forbid, checks))
+    state['dropped_prev'] = len(dropped) > before
+    yield from out
 
 
 def _emit(sentence: str, allowed: set[float], dropped: list[str], forbid: re.Pattern | None = None,

@@ -200,6 +200,11 @@ class MemoryPatientStore:
         rows = [o for o in self._get(pid).observations if type is None or o.type == type]
         return sorted(rows, key=lambda o: o.measured_at)
 
+    def update_timing(self, pid: str, oid: int, timing: str, actor: str = 'assistant') -> None:
+        rec = self._get(pid)
+        rec.observations = [o.model_copy(update={'timing': timing}) if o.id == oid else o for o in rec.observations]
+        self.audit(pid, actor, 'update_timing', {'id': oid, 'timing': timing})
+
     def delete_observation(self, pid: str, oid: int) -> None:
         rec = self._get(pid)
         rec.observations = [o for o in rec.observations if o.id != oid]
@@ -326,6 +331,10 @@ class PgPatientStore(MemoryPatientStore):
         self.get_patient(pid)
         q = 'SELECT * FROM observations WHERE patient_id = %s' + (' AND type = %s' if type else '') + ' ORDER BY measured_at'
         return [StoredObservation(**r) for r in self.conn.execute(q, (pid, type) if type else (pid,)).fetchall()]
+
+    def update_timing(self, pid, oid, timing, actor='assistant'):
+        self.conn.execute('UPDATE observations SET timing = %s WHERE patient_id = %s AND id = %s', (timing, pid, oid))
+        self.audit(pid, actor, 'update_timing', {'id': oid, 'timing': timing})
 
     def delete_observation(self, pid, oid):
         self.conn.execute('DELETE FROM observations WHERE patient_id = %s AND id = %s', (pid, oid))

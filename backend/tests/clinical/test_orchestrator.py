@@ -121,3 +121,19 @@ def test_reading_in_message_overrides_llm_knowledge_intent():
     assert understand(llm, 'HbA1c 6,1% là sao bác sĩ', [], f, n).intent == 'glucose_reading'
     f, n = parse_conversation(['HbA1c trên 6,5% là tiểu đường phải không?'])          # câu kiến thức: giữ nguyên
     assert understand(llm, 'HbA1c trên 6,5% là tiểu đường phải không?', [], f, n).intent == 'general_knowledge'
+
+
+def test_interview_intent_without_any_health_keyword_is_out_of_scope():
+    llm = ScriptedLLM({'intent': 'risk_assessment', 'in_scope': True, 'current_emergency': False, 'emergency_kind': '',
+                       'evidence': '', 'medication_change': False})
+    q = 'toi nay MU da voi ai, ty so du doan the nao'
+    f, n = parse_conversation([q])
+    u = understand(llm, q, [], f, n)
+    assert (u.intent, u.in_scope) == ('out_of_scope', False)
+    f, n = parse_conversation(['Tôi có nguy cơ bị tiểu đường không?'])
+    assert understand(llm, 'Tôi có nguy cơ bị tiểu đường không?', [], f, n).intent == 'risk_assessment'
+    glu = ScriptedLLM({'intent': 'glucose_reading', 'in_scope': True, 'current_emergency': False, 'emergency_kind': '',
+                       'evidence': '', 'medication_change': False})
+    q = 'chi so cua toi hoi cao, co can lo khong'                 # bộ mù E060: lưới an toàn không được chặn câu này
+    f, n = parse_conversation([q])
+    assert understand(glu, q, [], f, n).intent == 'glucose_reading'

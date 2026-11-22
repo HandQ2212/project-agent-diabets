@@ -91,6 +91,15 @@ def save_turn(patient_id: str, facts: Facts, n_current: int, clinical, trace: li
             saved += 1
         except (ConsentRequired, ValueError):
             pass
+    if not current and facts.last_glucose and facts.last_glucose[1] != 'unknown':
+        # Lượt này chỉ trả lời thời điểm đo ("Đo lúc đói") → cập nhật lần đo đã lưu từ chat ở lượt trước.
+        g, timing = facts.last_glucose
+        recent = [o for o in store.observations(patient_id, 'blood_glucose')
+                  if o.source == 'user_message' and o.timing == 'unknown' and abs(o.value - g.mgdl[0]) < 0.5
+                  and now - o.measured_at < timedelta(hours=6)]
+        if recent:
+            store.update_timing(patient_id, recent[-1].id, timing)
+            trace.append(f'Cập nhật thời điểm đo của chỉ số đã lưu: {timing}')
     for p in clinical.predictions:
         store.add_prediction(patient_id, p)
     if saved or clinical.predictions:
