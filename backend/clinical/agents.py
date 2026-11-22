@@ -81,6 +81,7 @@ DOSE_REPLY = ('Mình không thể tư vấn liều dùng hay việc bắt đầu
               'điều trị quyết định dựa trên tình trạng cụ thể của bạn. Nếu cần gấp (quên liều, uống nhầm, tác dụng phụ), '
               'hãy hỏi bác sĩ hoặc dược sĩ, hoặc đọc tờ hướng dẫn trong hộp thuốc. Dưới đây là thông tin chung để bạn '
               'trao đổi với bác sĩ:')
+MY_DATA_WORDS = ['của tôi', 'của mình', 'của em', 'hồ sơ', 'nhật ký', 'chỉ số của', 'kết quả của', 'tình hình']
 TREND_WORDS = ['xu hướng', 'các lần đo', 'mấy lần đo', 'gần đây', 'tuần này', 'mấy hôm', 'dạo này', 'lên xuống', 'dao động']
 
 
@@ -120,7 +121,8 @@ def activate(intent: str, question: str, facts: Facts, graph: KnowledgeGraph | N
     # Ý định đứng đầu; còn lại theo số lý do rồi theo ưu tiên an toàn.
     ranked = sorted(votes, key=lambda a: (INTENT_AGENT.get(intent) != a, -len(votes[a]), PRIORITY[a]))[:2]
     real = [g for g in facts.glucose if not g.hypothetical]
-    data = len(real) >= 2 or (bool(real) and bool(t.has(TREND_WORDS)))
+    data = len(real) >= 2 or (bool(real) and bool(t.has(TREND_WORDS))) or \
+        (bool(facts.history) and bool(t.has(TREND_WORDS + MY_DATA_WORDS)))
     reasons = [f'{a}: {", ".join(votes[a][:3])}' for a in ranked]
     if data:
         reasons.append(f'data: {len(real)} lần đo trong hội thoại')
@@ -173,7 +175,7 @@ def data_summary(facts: Facts) -> str:
     from backend.clinical.composer import TIMING_LABEL, vn
     rows = [(g, t) for g, t in zip(facts.glucose, facts.timings) if not g.hypothetical and g.certainty != 'ambiguous']
     if not rows:
-        return ''
+        return facts.history
     items = [f'{vn(g.mgdl[0], 0)} mg/dL ({TIMING_LABEL[t]})' for g, t in rows]
     vals = [g.mgdl[0] for g, _ in rows]
     s = f'Các lần đo người dùng đã nói trong cuộc trò chuyện ({len(rows)}): ' + '; '.join(items) + '.'
@@ -181,7 +183,7 @@ def data_summary(facts: Facts) -> str:
         s += f' Thấp nhất {vn(min(vals), 0)}, cao nhất {vn(max(vals), 0)} mg/dL.'
     if facts.hba1c_pct is not None:
         s += f' HbA1c {vn(facts.hba1c_pct)}%.'
-    return s
+    return (s + (' ' + facts.history if facts.history else '')).strip()
 
 
 def graph_notes(agents: list[str], question: str, graph: KnowledgeGraph | None) -> list[str]:

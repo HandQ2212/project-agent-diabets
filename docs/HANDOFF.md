@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 23/11/2026 (Bước 8: Clinical Verifier; Bước 3–7 xong trước đó). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 23/11/2026 (Bước 9: Patient Memory & Monitoring; Bước 3–8 xong trước đó). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -30,7 +30,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   9. Bước 5 — Clinical Interview (`f18b409`).
   10. Bước 6 — Knowledge Engine (`373bcb2`).
   11. Bước 7 — agent chuyên môn (`2effcdd`).
-  12. Bước 8 — Clinical Verifier (xem `git log`).
+  12. Bước 8 — Clinical Verifier (`bc891f3`).
+  13. Bước 9 — Patient Memory & Monitoring (xem `git log`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -106,6 +107,11 @@ backend/clinical/agents.py Bước 7: kích hoạt agent, dose_request, data_sum
 eval/agents/               dose_dev (20), dose_holdout (60, đã dùng chỉnh), dose_holdout2 (80, đã chạy 1 lần), run.py
 backend/clinical/verifier.py Bước 8: check_sentence (luật), llm_check, check_answer; DCIS_VERIFIER_LLM=off để tắt lớp LLM
 eval/verifier/             cases_dev (24), cases_holdout (120, bộ mù — đã chạy 1 lần), run.py [--llm]
+backend/clinical/memory/   Bước 9 (README.md): schema.sql, store.py (Pg + bộ nhớ), link.py (nối chat), demo.py (giả lập)
+backend/clinical/monitoring.py  thống kê, xu hướng, mẫu lặp lại, Isolation Forest
+backend/app/patients.py    API /api/patients (hồ sơ, đồng ý, chỉ số, thuốc, theo dõi, audit, export, xoá)
+frontend/src/pages/        Profile.tsx, Tracking.tsx (thật), patient.ts (API); Placeholder.tsx đã bỏ
+eval/monitoring/run.py     phát hiện bất thường trên chuỗi giả lập (IF vs z-score)
 backend/db/init.sql        bật extension vector cho Postgres
 backend/tests/             test_api.py + clinical/ — xem `pytest` (conftest tắt LLM thật)
 frontend/src/              main.tsx (shell + hash router), useChat.ts, stream.ts, api.ts,
@@ -117,7 +123,7 @@ frontend/tests/stream.test.ts  (5 test pass)
 `clarify{questions[]}` (chip trả lời nhanh), `done{trace[], disclaimer}`, `error{message}`. `done`/`error` luôn cuối, đúng 1 lần.
 Thay engine thật: sửa `get_engine()` trong `backend/app/engine.py`.
 
-Trang web: Trò chuyện (hoạt động với placeholder), Hồ sơ & Theo dõi (trang khung, chưa có chức năng), Giới thiệu.
+Trang web: Trò chuyện, Hồ sơ, Theo dõi (thật, Bước 9), Giới thiệu.
 Dự kiến thêm trang **Đánh giá nguy cơ** cho luồng A.
 
 ## 6. Phát hiện về dữ liệu
@@ -160,10 +166,10 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 
 ## 8. Việc tiếp theo
 
-1. **Bước 9 — Patient Memory & Monitoring**: bảng Postgres (patients, observations, medications, predictions, consents,
-   audit_log), Data Agent đọc lịch sử thật, Isolation Forest trên chuỗi đường huyết, trang Hồ sơ/Theo dõi.
-   Bước 8 xong: `backend/clinical/README.md` (mục Clinical Verifier). Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
-   Việc nhỏ còn lại của Bước 8: viết lại câu thay vì chỉ bỏ (tránh câu mồ côi).
+1. **Bước 10 — DL Glucose Forecasting**: cần dữ liệu CGM — HỎI người dùng trước khi tải ShanghaiT1DM/T2DM
+   (docs/CGM_DATASETS.md). Bước 11 (bộ đánh giá tổng 6 nhóm ca) làm được ngay.
+   Bước 9 xong: `backend/clinical/memory/README.md`. Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
+   Việc nhỏ còn lại: Verifier viết lại câu thay vì chỉ bỏ; cập nhật thời điểm đo của chỉ số đã lưu từ chat.
 2. Safety Gate: bộ mù #3 cho phiên bản luật mới; lớp LLM đã có (xem `backend/clinical/safety/README.md`).
 3. Bước 10: tải ShanghaiT1DM/T2DM (hỏi trước).
 4. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.

@@ -22,6 +22,7 @@ from backend.clinical.composer import POSSIBLE_EMERGENCY_REPLIES, compose
 from backend.clinical.extract.parser import Facts, parse_conversation, user_messages
 from backend.clinical.agents import activate
 from backend.clinical.interview import Memory, memory_from
+from backend.clinical.memory.link import history_summary, linked_patient, merge_profile, save_turn
 from backend.clinical.knowledge.graph import get_graph
 from backend.clinical.llm import LLM, get_llm
 from backend.clinical.orchestrator import Plan, plan
@@ -43,9 +44,20 @@ class GraphState(TypedDict, total=False):
     trace: list[str]
 
 
-def conversation_context(turn: ChatTurn) -> tuple[PatientContext | None, list[GlucoseReading]]:
-    """Cho Safety Gate: hồ sơ suy ra từ hội thoại + lần đo của lượt trước đã rõ đơn vị."""
+def turn_facts(turn: ChatTurn) -> tuple[Facts, int, list[str]]:
+    """Dữ kiện từ hội thoại, bổ sung bằng hồ sơ nếu người dùng đồng ý (Bước 9)."""
     facts, n_current = parse_conversation(user_messages(turn.question, turn.history))
+    notes: list[str] = []
+    patient = linked_patient(turn.patient_id)
+    if patient is not None:
+        notes = merge_profile(facts, patient)
+        facts.history = history_summary(patient.id)
+    return facts, n_current, notes
+
+
+def conversation_context(turn: ChatTurn) -> tuple[PatientContext | None, list[GlucoseReading]]:
+    """Cho Safety Gate: hồ sơ suy ra từ hội thoại (+ hồ sơ đã lưu) + lần đo của lượt trước đã rõ đơn vị."""
+    facts, n_current, _ = turn_facts(turn)
     return facts.context(), facts.resolved_previous_glucose(n_current)
 
 
@@ -73,12 +85,12 @@ class ClinicalEngine:
     # ---- các nút ----------------------------------------------------------------------------------------------------
     def _extract(self, s: GraphState) -> dict[str, Any]:
         turn = s['turn']
-        facts, n_current = parse_conversation(user_messages(turn.question, turn.history))
+        facts, n_current, profile_notes = turn_facts(turn)
         triage = self.triage.assess(turn.question, facts.context(), facts.resolved_previous_glucose(n_current))
         clinical = ClinicalState(patient_context=facts.context(), observations=facts.observations(),
                                  triage=triage.to_state())
         trace = [f'Trích xuất: {len(clinical.observations)} chỉ số, trạng thái {facts.diabetes_status}'
-                 + (f' ({facts.status_source})' if facts.status_source else '')] + facts.notes
+                 + (f' ({facts.status_source})' if facts.status_source else '')] + facts.notes + profile_notes
         return {'facts': facts, 'n_current': n_current, 'clinical': clinical, 'trace': trace,
                 'memory': memory_from(turn.question, turn.history)}
 
@@ -148,4 +160,7 @@ class ClinicalEngine:
         trace.append('Verifier: ' + ('đạt' if not findings else f'{len(findings)} vấn đề mức câu trả lời'))
         self.last_state = clinical.model_copy(update={'trace': trace, 'evidence': evidence,
                                                       'safety_verified': not findings})
+        if turn.patient_id and linked_patient(turn.patient_id) is not None:
+            save_turn(turn.patient_id, facts, out['n_current'], self.last_state, trace)
+            self.last_state = self.last_state.model_copy(update={'trace': trace})
         yield EngineEvent('done', trace=trace)

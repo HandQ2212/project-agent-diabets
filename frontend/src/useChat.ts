@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { HttpError, StreamFailed, StreamInterrupted, chatErrorMessage, readDetail } from './api';
 import { NdjsonEventReader, type StreamEvent } from './stream';
 import type { ChatTurn } from './types';
+import { getPatientId } from './patient';
 
 const HISTORY_LIMIT = 10;
 
@@ -41,7 +42,8 @@ export function useChat() {
       const r = await fetch('/api/chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, history, session_id: sessionId.current }),
+        // Hồ sơ (nếu có): máy chủ chỉ dùng khi người dùng đã đồng ý trong trang Hồ sơ.
+        body: JSON.stringify({ question: q, history, session_id: sessionId.current, patient_id: getPatientId() }),
         signal: controller.signal,
       });
       if (!r.ok || !r.body) throw new HttpError(r.status, await readDetail(r));

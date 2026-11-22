@@ -12,6 +12,7 @@ from starlette.concurrency import iterate_in_threadpool
 
 from backend.app.engine import ChatEngine, ChatTurn, get_engine
 from backend.app.limiter import limiter
+from backend.app.patients import router as patients_router
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ app.add_middleware(
     allow_origins=['http://localhost:5173', 'http://localhost:8080', 'https://diabetes.handq2212.site'],
     allow_origin_regex=r'https?://(localhost|127\.0\.0\.1|.*\.handq2212\.site)(:[0-9]+)?',
     allow_credentials=True,
-    allow_methods=['GET', 'POST', 'OPTIONS'],
+    allow_methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allow_headers=['*'],
 )
 
@@ -55,6 +56,7 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1500)
     history: list[ChatMessage] = Field(default_factory=list, max_length=10)
     session_id: str | None = Field(default=None, max_length=64)
+    patient_id: str | None = Field(default=None, max_length=64)    # hồ sơ (Bước 9) — chỉ dùng khi có đồng ý
 
     @field_validator('question')
     @classmethod
@@ -65,7 +67,10 @@ class ChatRequest(BaseModel):
         return cleaned
 
     def to_turn(self) -> ChatTurn:
-        return ChatTurn(self.question, [m.model_dump() for m in self.history], self.session_id)
+        return ChatTurn(self.question, [m.model_dump() for m in self.history], self.session_id, self.patient_id)
+
+
+app.include_router(patients_router)
 
 
 @app.get('/api/health')

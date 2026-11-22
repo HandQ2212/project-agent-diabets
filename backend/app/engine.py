@@ -42,6 +42,7 @@ class ChatTurn:
     question: str
     history: list[dict] = field(default_factory=list)
     session_id: str | None = None
+    patient_id: str | None = None          # Patient Memory (Bước 9): hồ sơ được dùng khi người dùng đồng ý
 
 
 class ChatEngine(Protocol):

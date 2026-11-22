@@ -91,6 +91,7 @@ class Facts:
     pregnant: bool | None = None
     symptoms_none: bool = False       # người dùng nói rõ không có triệu chứng (lượt cuối có nói về triệu chứng)
     last_reading: Literal['glucose', 'hba1c'] | None = None    # chỉ số người dùng nói gần nhất (để biết đang hỏi về gì)
+    history: str = ''                 # tóm tắt lịch sử đo đã lưu trong hồ sơ (Bước 9, chỉ khi có đồng ý)
     notes: list[str] = field(default_factory=list)
 
     # ---- tiện ích ------------------------------------------------------------------------------------------------

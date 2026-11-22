@@ -1,4 +1,4 @@
-# DCIS — lớp lâm sàng (Bước 1–8)
+# DCIS — lớp lâm sàng (Bước 1–9)
 
 ```
 POST /api/chat/stream
@@ -137,7 +137,7 @@ lần sinh câu trả lời. Agent được kích hoạt góp vào lần sinh đ
 | Data | ≥ 2 lần đo trong hội thoại, hoặc hỏi "dạo này / xu hướng" | tóm tắt các lần đo; số của người dùng được bộ kiểm số chấp nhận |
 
 Tối đa 2 agent chuyên môn mỗi lượt. Trace ghi lý do kích hoạt; `ClinicalState.required_specialists` ghi agent đã dùng.
-Data Agent hiện chỉ đọc các lần đo trong cuộc trò chuyện; lịch sử thật thuộc Bước 9 (Patient Memory).
+Data Agent đọc các lần đo trong cuộc trò chuyện và, khi có đồng ý, tóm tắt 14 ngày đo trong hồ sơ (Bước 9).
 
 **An toàn thuốc, ba lớp:**
 1. **Luật `dose_request`:** câu có tên thuốc + (động từ thay đổi hoặc câu hỏi về lượng), cùng một số mẫu cụm từ.
@@ -254,4 +254,4 @@ Kiểm chéo: 572 câu do mẫu tất định viết (71 hội thoại phỏng v
 - Phỏng vấn chỉ cho chỉ số đường huyết/HbA1c và mô hình nguy cơ; thuốc, triệu chứng, biến chứng chưa có bảng slot (Bước 7).
 - Người dùng chỉ bấm nút (`first`) cần trung bình 0,85 lượt hỏi, tối đa 3 lượt.
 - RAG đã có (Bước 6, [knowledge/README.md](knowledge/README.md)); kiểm chứng đầy đủ câu trả lời ở Bước 8.
-- Chưa lưu phiên/hồ sơ vào Postgres (Bước 9); Postgres hiện chỉ chứa chỉ mục tri thức.
+- Hồ sơ, đồng ý, theo dõi: [memory/README.md](memory/README.md) (Bước 9).

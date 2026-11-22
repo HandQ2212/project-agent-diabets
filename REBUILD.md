@@ -297,7 +297,14 @@ Kế hoạch ban đầu:
 - Kiểm: đổi liều/bỏ thuốc, mâu thuẫn với patient context, số không có căn cứ, giả thuyết nói như dữ kiện,
   **dự đoán dùng sai `intended_use`, độ tin cậy thấp bị trình bày như chắc chắn, tương quan bị nói thành nguyên nhân**.
 
-### Bước 9 — Patient Memory & Monitoring
+### Bước 9 — Patient Memory & Monitoring — ✅ xong 23/11/2026
+
+- Đã làm: [backend/clinical/memory/README.md](backend/clinical/memory/README.md) — bảng Postgres + kho bộ nhớ, đồng ý theo
+  mục đích, audit, xuất/xoá; chat dùng hồ sơ (không hỏi lại qua phiên) và lưu chỉ số/dự đoán khi đồng ý; Data Agent đọc
+  lịch sử; xu hướng + mẫu lặp lại + Isolation Forest (chuỗi giả lập test: AUROC 0,983, F1 0,76; z-score 0,901 / 0,68);
+  trang Hồ sơ, Theo dõi thật.
+
+Kế hoạch ban đầu:
 
 - Bảng: `patients, observations(value, unit, source, measured_at, verification_level, consent), medications,
   hypotheses, predictions(model, version, inputs_hash, output), consents, audit_log`.
