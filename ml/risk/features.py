@@ -35,7 +35,6 @@ FEATURES: dict[str, tuple[str, str, str]] = {
 
 CORE = ['age', 'male', 'bmi', 'fpg_mgdl', 'hba1c_pct']
 FULL = list(FEATURES)
-FEATURE_SETS = {'core': CORE, 'full': FULL}
 
 _TRANSFORMS = {'identity': lambda x: x, 'log': np.log, 'log1p': np.log1p}
 

@@ -5,10 +5,11 @@
     python kaggle/push.py status           # trạng thái lần chạy gần nhất
     python kaggle/push.py fetch            # tải notebook đã chạy + artifact về build/kaggle/output/
 
-Cần Kaggle CLI (`pip install kaggle`) và token trong ~/.kaggle. Ba thứ được đẩy lên, đều riêng tư:
-  <user>/dcis-ml-code      mã nguồn ml/ + backend/clinical/ + test + artifact tham chiếu (zip, kèm BUILD_INFO.json)
-  <user>/nagala-cohort     data/raw/nagala/nagala.xlsx (chỉ tạo lần đầu; dữ liệu không đổi)
-  <user>/dcis-t2d-risk-5y  notebook kaggle/t2d_risk_5y.ipynb, gắn hai dataset trên
+Cần Kaggle CLI (`pip install kaggle`) và token trong ~/.kaggle. Được đẩy lên, đều riêng tư:
+  <user>/dcis-ml-code            mã nguồn ml/ + backend/clinical/ + kaggle/ + test + artifact (zip, kèm BUILD_INFO.json)
+  <user>/nagala-cohort           data/raw/nagala/nagala.xlsx                     (chỉ tạo lần đầu)
+  <user>/rich-healthcare-cohort  data/raw/rich_healthcare/rc_health_care_20180820.xlsx (chỉ tạo lần đầu)
+  <user>/dcis-risk-models        kernel script kaggle/run_on_kaggle.py: chạy kaggle/risk_model.ipynb cho từng mô hình
 Notebook chỉ GỌI code trong ml/ (không chép code) để kết quả trên Kaggle và trên máy là cùng một pipeline.
 """
 from __future__ import annotations
@@ -25,16 +26,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'build' / 'kaggle'
-NOTEBOOK = ROOT / 'kaggle' / 't2d_risk_5y.ipynb'
-DATA_FILE = ROOT / 'data' / 'raw' / 'nagala' / 'nagala.xlsx'
+RUNNER = ROOT / 'kaggle' / 'run_on_kaggle.py'
 
 CODE_SLUG = 'dcis-ml-code'
-DATA_SLUG = 'nagala-cohort'
-KERNEL_SLUG = 'dcis-t2d-risk-5y'
+KERNEL_SLUG = 'dcis-risk-models'
+# slug → (file dữ liệu, tiêu đề, phụ đề, giấy phép)
+DATASETS = {
+    'nagala-cohort': (ROOT / 'data/raw/nagala/nagala.xlsx', 'NAGALA cohort',
+                      'NAfld in the Gifu Area, Longitudinal Analysis — bản sao riêng tư để huấn luyện', 'unknown'),
+    'rich-healthcare-cohort': (ROOT / 'data/raw/rich_healthcare/rc_health_care_20180820.xlsx',
+                               'Rich Healthcare China cohort',
+                               'Chen 2018 BMJ Open, Dryad doi:10.5061/dryad.ft8750v — bản sao riêng tư', 'CC0-1.0'),
+}
 
 # Chỉ lấy file Git đang theo dõi trong các thư mục này (không lấy dữ liệu thô, cache, .env...).
-CODE_PATHS = ['ml', 'backend/__init__.py', 'backend/clinical', 'backend/tests/__init__.py', 'backend/tests/clinical',
-              'artifacts/t2d_risk_5y', 'requirements.txt', 'requirements-ml.txt']
+CODE_PATHS = ['ml', 'kaggle', 'backend/__init__.py', 'backend/clinical', 'backend/tests/__init__.py',
+              'backend/tests/clinical', 'artifacts/t2d_risk_5y', 'artifacts/t2d_risk_3y_cn', 'requirements.txt',
+              'requirements-ml.txt']
 
 
 def kaggle_bin() -> str:
@@ -78,15 +86,15 @@ def build_code(user: str) -> Path:
     return out
 
 
-def build_data(user: str) -> Path:
-    out = BUILD / 'data'
+def build_data(user: str, slug: str) -> Path:
+    src, title, subtitle, license_ = DATASETS[slug]
+    out = BUILD / 'data' / slug
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    if not DATA_FILE.exists():
-        raise SystemExit(f'Không thấy {DATA_FILE.relative_to(ROOT)}')
-    shutil.copy2(DATA_FILE, out / DATA_FILE.name)
-    meta = {'title': 'NAGALA cohort', 'id': f'{user}/{DATA_SLUG}', 'licenses': [{'name': 'unknown'}],
-            'subtitle': 'NAfld in the Gifu Area, Longitudinal Analysis — bản sao riêng tư để huấn luyện'}
+    if not src.exists():
+        raise SystemExit(f'Không thấy {src.relative_to(ROOT)}')
+    shutil.copy2(src, out / src.name)
+    meta = {'title': title, 'id': f'{user}/{slug}', 'licenses': [{'name': license_}], 'subtitle': subtitle}
     (out / 'dataset-metadata.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2))
     return out
 
@@ -95,11 +103,11 @@ def build_kernel(user: str) -> Path:
     out = BUILD / 'kernel'
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    shutil.copy2(NOTEBOOK, out / NOTEBOOK.name)
-    meta = {'id': f'{user}/{KERNEL_SLUG}', 'title': KERNEL_SLUG, 'code_file': NOTEBOOK.name, 'language': 'python',
-            'kernel_type': 'notebook', 'is_private': True, 'enable_gpu': False, 'enable_tpu': False,
+    shutil.copy2(RUNNER, out / RUNNER.name)
+    meta = {'id': f'{user}/{KERNEL_SLUG}', 'title': KERNEL_SLUG, 'code_file': RUNNER.name, 'language': 'python',
+            'kernel_type': 'script', 'is_private': True, 'enable_gpu': False, 'enable_tpu': False,
             'enable_internet': True,   # pip cài đúng phiên bản xgboost/lifelines
-            'dataset_sources': [f'{user}/{CODE_SLUG}', f'{user}/{DATA_SLUG}'],
+            'dataset_sources': [f'{user}/{CODE_SLUG}', *(f'{user}/{s}' for s in DATASETS)],
             'competition_sources': [], 'kernel_sources': []}
     (out / 'kernel-metadata.json').write_text(json.dumps(meta, indent=2))
     return out
@@ -125,17 +133,19 @@ def push_dataset(path: Path, ref: str, message: str, update: bool = True) -> Non
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('action', choices=['build', 'push', 'status', 'fetch'])
-    ap.add_argument('--update-data', action='store_true', help='tạo phiên bản mới cho dataset NAGALA')
+    ap.add_argument('--update-data', action='store_true', help='tạo phiên bản mới cho các dataset dữ liệu')
     args = ap.parse_args()
     user = kaggle_user()
     kernel_ref = f'{user}/{KERNEL_SLUG}'
 
     if args.action in ('build', 'push'):
-        code, data, kernel = build_code(user), build_data(user), build_kernel(user)
+        code, kernel = build_code(user), build_kernel(user)
+        data = {slug: build_data(user, slug) for slug in DATASETS}
         print(f'Đã đóng gói vào {BUILD.relative_to(ROOT)}/')
         if args.action == 'push':
             info = json.loads((code / 'BUILD_INFO.json').read_text())
-            push_dataset(data, f'{user}/{DATA_SLUG}', 'Cập nhật dữ liệu', update=args.update_data)
+            for slug, path in data.items():
+                push_dataset(path, f'{user}/{slug}', 'Cập nhật dữ liệu', update=args.update_data)
             push_dataset(code, f'{user}/{CODE_SLUG}', f'commit {info["commit"]}')
             r = kaggle('kernels', 'push', '-p', str(kernel), check=False)
             print(r.stdout.strip() or r.stderr.strip())

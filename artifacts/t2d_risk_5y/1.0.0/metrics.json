@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "horizon_years": 5.0,
   "seed": 42,
+  "dataset": "NAGALA (Gifu, Nhật Bản) — cohort khám sức khỏe định kỳ",
   "data_quality": {
     "raw_rows": 15464,
     "raw_columns": 31,
@@ -24,8 +25,10 @@
   "split": {
     "train": 12360,
     "train_events": 298,
+    "train_events_by_t": 127,
     "test": 3090,
     "test_events": 75,
+    "test_events_by_t": 34,
     "cv_folds": 5
   },
   "variants": {
@@ -544,6 +547,22 @@
           "mean_predicted_t": 0.028991706669330597,
           "observed_km_t": 0.055011562279732695,
           "c_index": 0.6806506849315068
+        },
+        {
+          "group": "FPG < 100 mg/dL",
+          "n": 2463,
+          "events_by_t": 10,
+          "mean_predicted_t": 0.005522838793694973,
+          "observed_km_t": 0.004984048445528022,
+          "c_index": 0.8358436097775267
+        },
+        {
+          "group": "FPG 100–109 mg/dL",
+          "n": 627,
+          "events_by_t": 24,
+          "mean_predicted_t": 0.04538353905081749,
+          "observed_km_t": 0.055181790456837465,
+          "c_index": 0.7307948342431101
         }
       ],
       "importance_test": [
@@ -629,7 +648,9 @@
           "hba1c_pct": 3.059383305485981e-05
         }
       },
-      "logistic_5y_comparison": {
+      "external_validation": {},
+      "logistic_fixed_horizon": {
+        "horizon_years": 5.0,
         "train_known": 6760,
         "train_excluded_censored": 5600,
         "test_known": 1736,
@@ -643,7 +664,7 @@
           "auprc": 0.19337398756846028
         },
         "prevalence_known_subset": 0.019585253456221197,
-        "note": "Tập con \"biết trạng thái\" loại người theo dõi < 5 năm chưa mắc; chỉ để minh họa, không dùng triển khai."
+        "note": "Tập con \"biết trạng thái\" loại người theo dõi ngắn hơn mốc mà chưa mắc; chỉ để minh họa, không triển khai."
       }
     },
     "full": {
@@ -1175,6 +1196,22 @@
           "mean_predicted_t": 0.030474479533634784,
           "observed_km_t": 0.055011562279732695,
           "c_index": 0.7054794520547946
+        },
+        {
+          "group": "FPG < 100 mg/dL",
+          "n": 2463,
+          "events_by_t": 10,
+          "mean_predicted_t": 0.005756592690237872,
+          "observed_km_t": 0.004984048445528022,
+          "c_index": 0.8218017509178198
+        },
+        {
+          "group": "FPG 100–109 mg/dL",
+          "n": 627,
+          "events_by_t": 24,
+          "mean_predicted_t": 0.04310838671089143,
+          "observed_km_t": 0.055181790456837465,
+          "c_index": 0.7915723605378778
         }
       ],
       "importance_test": [
@@ -1470,7 +1507,9 @@
           "exercise": 0.06534373547316227
         }
       },
-      "logistic_5y_comparison": {
+      "external_validation": {},
+      "logistic_fixed_horizon": {
+        "horizon_years": 5.0,
         "train_known": 6760,
         "train_excluded_censored": 5600,
         "test_known": 1736,
@@ -1484,7 +1523,7 @@
           "auprc": 0.28628307752331955
         },
         "prevalence_known_subset": 0.019585253456221197,
-        "note": "Tập con \"biết trạng thái\" loại người theo dõi < 5 năm chưa mắc; chỉ để minh họa, không dùng triển khai."
+        "note": "Tập con \"biết trạng thái\" loại người theo dõi ngắn hơn mốc mà chưa mắc; chỉ để minh họa, không triển khai."
       }
     }
   }

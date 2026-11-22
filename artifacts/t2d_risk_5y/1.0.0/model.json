@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "horizon_years": 5.0,
   "intended_use": "Ước tính nguy cơ mắc đái tháo đường típ 2 trong 5 năm tới ở người trưởng thành CHƯA được chẩn đoán đái tháo đường, có đường huyết lúc đói < 110 mg/dL và HbA1c < 6,5%. Là ước tính nguy cơ, KHÔNG phải chẩn đoán.",
+  "dataset": "NAGALA (Gifu, Nhật Bản) — cohort khám sức khỏe định kỳ",
+  "population_warning": "Mô hình huấn luyện trên dân số Nhật Bản; chưa kiểm định trên người Việt Nam",
   "eligible_statuses": [
     "no_diabetes",
     "prediabetes",

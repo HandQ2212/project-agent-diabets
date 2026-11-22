@@ -1,4 +1,10 @@
-"""`t2d_risk_5y`: nguy cơ mắc ĐTĐ típ 2 trong 5 năm (luồng A) — nạp artifact do `python -m ml.risk.train` tạo.
+"""Công cụ nguy cơ mắc ĐTĐ típ 2 (luồng A) — nạp artifact do `python -m ml.risk.train --model <tên>` tạo.
+
+Hai mô hình (artifacts/<tên>/<phiên bản>/model.json):
+  t2d_risk_3y_cn  nguy cơ 3 năm, cohort Trung Quốc 211 nghìn người, FPG đến 125 mg/dL, không dùng HbA1c (mặc định)
+  t2d_risk_5y     nguy cơ 5 năm, NAGALA (Nhật), dùng HbA1c, chỉ FPG < 110 mg/dL
+`pick_risk_tool` chọn mô hình theo đầu vào: có HbA1c → ưu tiên t2d_risk_5y; không thì t2d_risk_3y_cn; mô hình ưu tiên
+không chạy được (vd. FPG ngoài miền) thì thử mô hình còn lại.
 
 Đầu vào là dict. Chỉ số xét nghiệm phải có đơn vị — KHÔNG đoán:
     {'age': 45, 'sex': 'male', 'bmi': 29,
@@ -26,8 +32,8 @@ from backend.clinical.state import PatientContext
 from backend.clinical.tools import units
 from backend.clinical.tools.glycemia import screening_category
 
-MODEL_NAME = 't2d_risk_5y'
-DEFAULT_VERSION = '1.0.0'
+RISK_MODELS: dict[str, str] = {'t2d_risk_3y_cn': '1.0.0', 't2d_risk_5y': '1.0.0'}   # tên → phiên bản đang dùng
+DEFAULT_MODEL = 't2d_risk_5y'
 REPO_ROOT = Path(__file__).resolve().parents[3]
 Z95 = 1.959964
 
@@ -115,10 +121,10 @@ def normalize_inputs(inputs: dict) -> tuple[dict[str, float], list[str]]:
 
 
 class T2DRiskTool:
-    name = MODEL_NAME
-
     def __init__(self, spec: dict):
         self.spec = spec
+        self.name: str = spec['name']
+        self.population_warning: str = spec.get('population_warning', 'Mô hình chưa được kiểm định trên người Việt Nam')
         self.version: str = spec['version']
         self.intended_use: str = spec['intended_use']
         self.horizon: float = spec['horizon_years']
@@ -129,8 +135,8 @@ class T2DRiskTool:
                            for v, s in self.variants.items() if s['model']['kind'] == 'xgb_cox'}
 
     @classmethod
-    def load(cls, path: Path | None = None) -> 'T2DRiskTool':
-        path = path or artifacts_dir() / MODEL_NAME / DEFAULT_VERSION / 'model.json'
+    def load(cls, path: Path | None = None, name: str = DEFAULT_MODEL) -> 'T2DRiskTool':
+        path = path or artifacts_dir() / name / RISK_MODELS[name] / 'model.json'
         return cls(json.loads(Path(path).read_text(encoding='utf-8')))
 
     # ---- điều kiện áp dụng ---------------------------------------------------------------------------------
@@ -221,11 +227,12 @@ class T2DRiskTool:
             warnings.append(f'Giá trị hiếm gặp trong dữ liệu huấn luyện: {", ".join(tails)} — ước tính kém chắc chắn')
         else:
             confidence = 'high' if variant == 'full' else 'medium'
-        if variant != 'full':
-            warnings.append('Chỉ dùng các chỉ số cơ bản; thêm vòng eo, huyết áp, mỡ máu, men gan sẽ ước tính đầy đủ hơn')
+        if variant != self.preference[0]:
+            extra = [f['label'] for f in self._features(self.preference[0]) if f['name'] not in values]
+            warnings.append(f'Chỉ dùng các chỉ số cơ bản; thêm {", ".join(extra)} sẽ ước tính đầy đủ hơn')
         if context is not None and context.diabetes_status == 'unknown':
             warnings.append('Chưa xác nhận người dùng chưa mắc đái tháo đường — kết quả chỉ có nghĩa nếu chưa mắc')
-        warnings.append('Mô hình huấn luyện trên dân số Nhật Bản; chưa kiểm định trên người Việt Nam')
+        warnings.append(self.population_warning)
 
         explanations = sorted(
             (Explanation(feature=f['name'], label=f['label'], value=values[f['name']], unit=f['unit'],
@@ -235,7 +242,8 @@ class T2DRiskTool:
         used = {f['name']: round(values[f['name']], 4) for f in feats}
         return Prediction(
             value=self._risk(model, lp), interval=interval, confidence=confidence, explanations=explanations,
-            model=self.name, version=self.version, variant=variant, intended_use=self.intended_use,
+            model=self.name, version=self.version, variant=variant, horizon_years=self.horizon,
+            intended_use=self.intended_use,
             warnings=warnings, inputs_used=used,
             inputs_hash=hashlib.sha256(json.dumps(used, sort_keys=True).encode()).hexdigest()[:16])
 
@@ -244,6 +252,24 @@ class T2DRiskTool:
         return 1.0 - math.exp(-model['cumhaz0_at_horizon'] * math.exp(lp))
 
 
-@lru_cache(maxsize=1)
-def get_risk_tool() -> T2DRiskTool:
-    return T2DRiskTool.load()
+@lru_cache(maxsize=None)
+def get_risk_tool(name: str = DEFAULT_MODEL) -> T2DRiskTool:
+    return T2DRiskTool.load(name=name)
+
+
+def pick_risk_tool(inputs: dict, context: PatientContext | None = None) -> tuple[T2DRiskTool | None, dict[str, list[str]]]:
+    """Chọn mô hình chạy được cho đầu vào này. Trả (công cụ hoặc None, lỗi của từng mô hình đã thử).
+
+    Có HbA1c → thử t2d_risk_5y trước (HbA1c là yếu tố mạnh nhất); không → t2d_risk_3y_cn (dữ liệu lớn hơn, châu Á,
+    phủ FPG đến 125 mg/dL). Lỗi chung (ngưỡng chẩn đoán, sai nhóm bệnh nhân, thiếu đơn vị) khiến cả hai đều từ chối.
+    """
+    has_hba1c = inputs.get('hba1c') is not None or inputs.get('hba1c_pct') is not None
+    order = ['t2d_risk_5y', 't2d_risk_3y_cn'] if has_hba1c else ['t2d_risk_3y_cn', 't2d_risk_5y']
+    errors: dict[str, list[str]] = {}
+    for name in order:
+        tool = get_risk_tool(name)
+        errs = (tool.check_eligibility(context) if context is not None else []) + tool.validate(inputs)
+        if not errs:
+            return tool, errors
+        errors[name] = errs
+    return None, errors

@@ -26,13 +26,15 @@
     "split": {
       "train": 12360,
       "train_events": 298,
+      "train_events_by_t": 127,
       "test": 3090,
       "test_events": 75,
+      "test_events_by_t": 34,
       "cv_folds": 5
     }
   },
   "outcome": {
-    "definition": "Mắc đái tháo đường mới trong thời gian theo dõi (Incident DM)",
+    "definition": "Mắc đái tháo đường mới trong thời gian theo dõi (theo định nghĩa của bộ dữ liệu gốc)",
     "type": "time-to-event, kiểm duyệt phải",
     "horizon_years": 5.0
   },
@@ -85,10 +87,11 @@
   "headline_metrics": {
     "core": {
       "family": "xgb",
+      "horizon_years": 5.0,
       "c_index": 0.8741646446996861,
-      "auc_5y": 0.9140607070931087,
-      "brier_5y": 0.013443459642092455,
-      "ipa_5y": 0.062035128018416485,
+      "auc_t": 0.9140607070931087,
+      "brier_t": 0.013443459642092455,
+      "ipa_t": 0.062035128018416485,
       "e_o_ratio": 0.9358381032943726,
       "ci95": {
         "c_index": [
@@ -115,10 +118,11 @@
     },
     "full": {
       "family": "cox",
+      "horizon_years": 5.0,
       "c_index": 0.8823836299344966,
-      "auc_5y": 0.9175555330030892,
-      "brier_5y": 0.0125914915016037,
-      "ipa_5y": 0.12147787632137796,
+      "auc_t": 0.9175555330030892,
+      "brier_t": 0.0125914915016037,
+      "ipa_t": 0.12147787632137796,
       "e_o_ratio": 0.9169073304058836,
       "ci95": {
         "c_index": [
@@ -151,13 +155,13 @@
     "Đầu vào ngoài miền huấn luyện bị từ chối; gần biên miền thì độ tin cậy thấp.",
     "Mối liên quan trong mô hình là tương quan, không phải quan hệ nhân quả.",
     "Kiểm định Schoenfeld: giả định hazard tỷ lệ bị vi phạm (p < 0,01) với Giới nam, HbA1c, Đã từng hút thuốc — hazard ratio là mức trung bình theo thời gian; nguy cơ tại mốc 5 năm được kiểm tra calibration trực tiếp thay vì dựa vào giả định này.",
-    "Biến thể core: trên test, họ cox có IPA cao hơn họ được chọn theo CV (0.084 so với 0.062); không đổi lựa chọn theo test để tránh rò rỉ — chênh lệch nằm trong khoảng tin cậy."
+    "Biến thể core: trên test, họ cox có IPA cao hơn họ được chọn theo CV (0.084 so với 0.062); không đổi lựa chọn theo test để tránh rò rỉ."
   ],
   "ethical_considerations": [
     "Không dùng để từ chối bảo hiểm/việc làm.",
     "Kết quả luôn kèm lời khuyên xét nghiệm và gặp bác sĩ; không thay thế chẩn đoán."
   ],
-  "created": "2026-11-17",
+  "created": "2026-11-22",
   "environment": {
     "python": "3.15.2"
   }

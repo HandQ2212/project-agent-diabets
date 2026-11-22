@@ -32,6 +32,7 @@ class Prediction(BaseModel):
     model: str
     version: str
     variant: str | None = None
+    horizon_years: float | None = None          # mốc thời gian của xác suất (vd. 3 hoặc 5 năm)
     intended_use: str
     warnings: list[str] = Field(default_factory=list)
     inputs_used: dict[str, float] = Field(default_factory=dict)   # sau quy đổi — lưu vết/audit

@@ -5,6 +5,7 @@
 data/
 artifacts/*
 !artifacts/t2d_risk_5y/
+!artifacts/t2d_risk_3y_cn/
 frontend/
 __pycache__/
 .pytest_cache/
