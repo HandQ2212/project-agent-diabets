@@ -25,7 +25,7 @@ from ml.common.model_card import ModelCard, write_card, write_json
 from ml.forecast import data as D
 from ml.forecast.baselines import PooledARIMA, last_value
 from ml.forecast.metrics import evaluate, hypo_detection, hypo_threshold, rmse
-from ml.forecast.nets import build, export_weights
+from ml.forecast.nets import AsymmetricMSELoss, build, export_weights
 
 HORIZON = 4                    # bước 15 phút → 60 phút
 HORIZONS = {30: 1, 60: 3}      # phút → chỉ số cột
@@ -38,7 +38,8 @@ def device() -> torch.device:
 
 
 def fit_net(kind: str, train: D.Windows, val: D.Windows, mean: float, std: float, seed: int, epochs: int,
-            patience: int = 6, batch: int = 512, lr: float = 1e-3) -> tuple[torch.nn.Module, float, int]:
+            patience: int = 6, batch: int = 512, lr: float = 1e-3,
+            loss_type: str = 'asymmetric', w_hypo: float = 3.0) -> tuple[torch.nn.Module, float, int]:
     torch.manual_seed(seed)
     np.random.seed(seed)
     dev = device()
@@ -46,6 +47,7 @@ def fit_net(kind: str, train: D.Windows, val: D.Windows, mean: float, std: float
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     xt = torch.tensor((train.x - mean) / std, dtype=torch.float32)
     yt = torch.tensor((train.y - train.x[:, -1:]) / std, dtype=torch.float32)
+    asym_loss = AsymmetricMSELoss(w_hypo=w_hypo, threshold=70.0).to(dev) if loss_type == 'asymmetric' else None
     best, best_state, best_ep, bad = float('inf'), None, 0, 0
     for ep in range(epochs):
         model.train()
@@ -53,7 +55,12 @@ def fit_net(kind: str, train: D.Windows, val: D.Windows, mean: float, std: float
         for i in range(0, len(perm), batch):
             idx = perm[i:i + batch]
             opt.zero_grad()
-            loss = torch.nn.functional.mse_loss(model(xt[idx].to(dev)), yt[idx].to(dev))
+            pred = model(xt[idx].to(dev))
+            if asym_loss is not None:
+                x_last = torch.tensor(train.x[idx.numpy(), -1:], dtype=torch.float32, device=dev)
+                loss = asym_loss(pred, yt[idx].to(dev), x_last, mean, std)
+            else:
+                loss = torch.nn.functional.mse_loss(pred, yt[idx].to(dev))
             loss.backward()
             opt.step()
         score = float(np.mean([rmse(val.y[:, c], p[:, c]) for p in [predict(model, val.x, mean, std)]
@@ -122,9 +129,12 @@ def main(argv=None) -> int:
     ap.add_argument('--histories', default='8,12,16,24')
     ap.add_argument('--seeds', type=int, default=3)
     ap.add_argument('--epochs', type=int, default=60)
+    ap.add_argument('--loss', choices=['mse', 'asymmetric'], default='asymmetric')
+    ap.add_argument('--w-hypo', type=float, default=3.0)
     a = ap.parse_args(argv)
     histories = [int(h) for h in a.histories.split(',')]
     seeds, epochs = (1, 3) if a.quick else (a.seeds, a.epochs)
+    loss_type, w_hypo = a.loss, a.w_hypo
     t0 = time.time()
 
     recs = D.load_recordings()
@@ -166,13 +176,15 @@ def main(argv=None) -> int:
     for kind in ('lstm', 'tcn'):
         by_h = {}
         for h in histories:
-            _, score, ep = fit_net(kind, win[h]['train'], common('val', h), mean, std, 0, epochs)
+            _, score, ep = fit_net(kind, win[h]['train'], common('val', h), mean, std, 0, epochs,
+                                   loss_type=loss_type, w_hypo=w_hypo)
             by_h[h] = score
             print(f'{kind} lịch sử {h} bước ({h * 15} phút): val RMSE TB {score:.2f} (epoch {ep})  [{time.time() - t0:.0f}s]')
         best_h = min(by_h, key=by_h.get)
         runs = []
         for seed in range(seeds):
-            model, score, ep = fit_net(kind, win[best_h]['train'], common('val', best_h), mean, std, seed, epochs)
+            model, score, ep = fit_net(kind, win[best_h]['train'], common('val', best_h), mean, std, seed, epochs,
+                                       loss_type=loss_type, w_hypo=w_hypo)
             # đánh giá trên cửa sổ chung: cắt lịch sử dài nhất về best_h điểm cuối (cùng mục tiêu, cùng mẫu)
             runs.append({'seed': seed, 'val': score, 'epochs': ep, 'model': model,
                          'pred': predict(model, test.x[:, -best_h:], mean, std)})

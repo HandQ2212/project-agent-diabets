@@ -92,3 +92,24 @@ def test_numpy_inference_matches_torch(kind):
                       std=std, history=12, horizons_min=[30, 60], intervals={}, hypo_alarm={}, value_range=(40, 400),
                       version='t', test_metrics={})
     assert m.predict(x) == pytest.approx(ref, abs=1e-3)
+
+
+def test_asymmetric_mse_loss():
+    torch = pytest.importorskip('torch')
+    torch.set_num_threads(1)
+    from ml.forecast.nets import AsymmetricMSELoss
+    loss_fn = AsymmetricMSELoss(w_hypo=4.0, threshold=70.0)
+
+    # Trường hợp 1: True = 60 (<70), Pred = 65 (đoán cao hơn -> nguy hiểm)
+    # diff = 5 -> sq = 25 -> weight = 4.0 -> weighted_sq = 100
+    x_last = torch.tensor([[60.0]])
+    target_delta = torch.tensor([[0.0]])
+    pred_delta = torch.tensor([[5.0]])
+    loss = loss_fn(pred_delta, target_delta, x_last, mean=0.0, std=1.0)
+    assert loss.item() == pytest.approx(100.0)
+
+    # Trường hợp 2: True = 100 (>=70), Pred = 105
+    # weight = 1.0 -> weighted_sq = 25
+    x_last_normal = torch.tensor([[100.0]])
+    loss_normal = loss_fn(pred_delta, target_delta, x_last_normal, mean=0.0, std=1.0)
+    assert loss_normal.item() == pytest.approx(25.0)

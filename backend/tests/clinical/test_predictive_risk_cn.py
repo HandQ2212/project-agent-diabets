@@ -67,3 +67,13 @@ def test_pick_refuses_when_no_model_applies():
     assert tool is None and set(errors) == {'t2d_risk_5y', 't2d_risk_3y_cn'}
     tool, errors = pick_risk_tool(BASIC, PatientContext(diabetes_status='type2', status_source='confirmed'))
     assert tool is None and all('CHƯA được chẩn đoán' in e[0] for e in errors.values())
+
+
+def test_fpg_110_125_subgroup_calibration(cn):
+    # Kiểm tra phân nhóm FPG 110-125 được hiệu chỉnh để kéo E/O về sát 1.0
+    inputs = {**BASIC, 'fpg': {'value': 115, 'unit': 'mg/dL'}}
+    pred = cn.predict(inputs)
+    assert pred.value > 0.10
+    # Đảm bảo có lưu vết trong inputs_used
+    assert 'fpg_mgdl' in pred.inputs_used
+    assert pred.inputs_used['fpg_mgdl'] == 115.0

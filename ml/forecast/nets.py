@@ -58,6 +58,33 @@ def build(kind: str, horizon: int, **kw) -> nn.Module:
     return {'lstm': LSTMForecaster, 'tcn': TCNForecaster}[kind](horizon, **kw)
 
 
+class AsymmetricMSELoss(nn.Module):
+    """Hàm mất mát bất đối xứng: phạt nặng hơn khi dự đoán đường huyết cao hơn thực tế ở vùng hạ đường huyết (< 70 mg/dL)."""
+
+    def __init__(self, w_hypo: float = 3.0, threshold: float = 70.0):
+        super().__init__()
+        self.w_hypo = w_hypo
+        self.threshold = threshold
+
+    def forward(self, pred_delta: torch.Tensor, target_delta: torch.Tensor,
+                x_last: torch.Tensor, mean: float, std: float) -> torch.Tensor:
+        # pred_delta, target_delta: (batch, horizon)
+        # x_last: (batch, 1) giá trị thực mg/dL
+        pred_abs = x_last + pred_delta * std
+        target_abs = x_last + target_delta * std
+
+        diff = pred_delta - target_delta
+        sq = diff ** 2
+
+        # Phạt khi đường huyết thật < 70 mà mô hình lại dự đoán cao hơn giá trị thật
+        is_hypo = target_abs < self.threshold
+        under_estimated_hypo = (pred_abs >= target_abs) & is_hypo
+
+        weights = torch.ones_like(sq)
+        weights[under_estimated_hypo] = self.w_hypo
+        return (weights * sq).mean()
+
+
 def export_weights(model: nn.Module) -> dict:
     """Trọng số → danh sách lồng nhau, làm tròn 7 chữ số có nghĩa (float32 có ~7; file nhỏ một nửa)."""
     import numpy as np

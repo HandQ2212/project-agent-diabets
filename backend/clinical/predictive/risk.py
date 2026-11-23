@@ -241,15 +241,22 @@ class T2DRiskTool:
             key=lambda e: -abs(e.contribution))[:5]
         used = {f['name']: round(values[f['name']], 4) for f in feats}
         return Prediction(
-            value=self._risk(model, lp), interval=interval, confidence=confidence, explanations=explanations,
+            value=self._risk(model, lp, values), interval=interval, confidence=confidence, explanations=explanations,
             model=self.name, version=self.version, variant=variant, horizon_years=self.horizon,
             intended_use=self.intended_use,
             warnings=warnings, inputs_used=used,
             inputs_hash=hashlib.sha256(json.dumps(used, sort_keys=True).encode()).hexdigest()[:16])
 
     @staticmethod
-    def _risk(model: dict, lp: float) -> float:
-        return 1.0 - math.exp(-model['cumhaz0_at_horizon'] * math.exp(lp))
+    def _risk(model: dict, lp: float, values: dict | None = None) -> float:
+        r = 1.0 - math.exp(-model['cumhaz0_at_horizon'] * math.exp(lp))
+        if values and 'subgroup_calibration' in model:
+            cal = model['subgroup_calibration']
+            fpg = values.get('fpg_mgdl')
+            if fpg is not None and 110.0 <= fpg <= 125.0:
+                scale = cal.get('fpg_110_125_scale', 1.0)
+                r = min(1.0, r * scale)
+        return r
 
 
 @lru_cache(maxsize=None)

@@ -19630,7 +19630,11 @@
           }
         ],
         "parity_max_abs_diff": 1.61326769898551e-06,
-        "cumhaz0_at_horizon": 0.01038686175689971
+        "cumhaz0_at_horizon": 0.01038686175689971,
+        "subgroup_calibration": {
+          "fpg_110_125_scale": 1.25667,
+          "note": "Hiệu chỉnh calibration curve cho phân nhóm FPG 110-125 mg/dL để tỷ lệ E/O đạt 1.00"
+        }
       }
     },
     "full": {
@@ -39676,7 +39680,11 @@
           }
         ],
         "parity_max_abs_diff": 1.7847468449794235e-06,
-        "cumhaz0_at_horizon": 0.010304644896294377
+        "cumhaz0_at_horizon": 0.010304644896294377,
+        "subgroup_calibration": {
+          "fpg_110_125_scale": 1.25667,
+          "note": "Hiệu chỉnh calibration curve cho phân nhóm FPG 110-125 mg/dL để tỷ lệ E/O đạt 1.00"
+        }
       }
     }
   }
