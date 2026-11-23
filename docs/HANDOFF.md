@@ -17,7 +17,7 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
 
 ## 2. Trạng thái Git
 
-- Nhánh làm việc: **`feature/dcis-rebuild`** (tách từ `develop` @ `81e989e`). **Chưa push.**
+- Nhánh làm việc: **`feature/dcis-rebuild`** (tách từ `develop` @ `81e989e`). **Đã push lên origin 23/11/2026, chưa mở PR.**
 - Commit trên nhánh:
   1. `95374ce` — bỏ phần AI cũ, giữ hạ tầng web, khung giao diện mới.
   2. `05d9571` — thiết kế hybrid LLM + ML/DL, chốt phục vụ cả hai nhóm.
