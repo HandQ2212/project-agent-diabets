@@ -74,21 +74,48 @@ function ForecastChart({ data }: { data: ForecastResponse }) {
   );
 }
 
-function ForecastCard({ id }: { id: string }) {
+function ForecastCard({ id, onUploaded }: { id: string; onUploaded?: () => void }) {
   const [data, setData] = useState<ForecastResponse | null>(null);
   const [error, setError] = useState('');
+  const [uploadMsg, setUploadMsg] = useState('');
+  const [uploading, setUploading] = useState(false);
   const load = useCallback(async () => {
     try { setData(await api.forecast(id)); setError(''); } catch (e) { setError(apiMessage(e)); }
   }, [id]);
   useEffect(() => { load(); }, [load]);
   const demo = async (scenario: 'stable' | 'falling') => {
-    try { await api.demoCgm(id, scenario); await load(); } catch (e) { setError(apiMessage(e)); }
+    try { await api.demoCgm(id, scenario); await load(); onUploaded?.(); } catch (e) { setError(apiMessage(e)); }
+  };
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError('');
+    setUploadMsg('');
+    try {
+      const res = await api.uploadCgm(id, file);
+      setUploadMsg(`Đã nạp thành công ${res.count} điểm đo CGM! TIR: ${res.metrics.tir}%, TB: ${res.metrics.mean} mg/dL, GMI: ${res.metrics.gmi}%.`);
+      await load();
+      onUploaded?.();
+    } catch (err) {
+      setError(apiMessage(err));
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
   };
   if (!data) return error ? <p className="form-error" role="alert">{error}</p> : null;
   const f = data.forecast;
   return (
     <div className="card stack">
-      <h2>Dự báo 30–60 phút (CGM)</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <h2 style={{ margin: 0 }}>Dự báo 30–60 phút (CGM)</h2>
+        <label className="primary small" style={{ cursor: uploading ? 'wait' : 'pointer', padding: '6px 12px', fontSize: 13 }}>
+          {uploading ? 'Đang nạp file…' : '📁 Tải lên file CGM (.csv, .xlsx)'}
+          <input type="file" accept=".csv,.xlsx,.xls,.tsv" style={{ display: 'none' }} disabled={uploading} onChange={handleUpload} />
+        </label>
+      </div>
+      {uploadMsg && <p className="small" style={{ color: 'var(--ok)', fontWeight: 500, margin: '4px 0' }}>{uploadMsg}</p>}
       {f ? (
         <>
           <p>Lần đo CGM lúc {fmtTime(f.at)}: <strong>{Math.round(f.last)} mg/dL</strong>.{' '}
@@ -173,7 +200,7 @@ export function Tracking() {
       </form>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <ForecastCard id={id} />
+      <ForecastCard id={id} onUploaded={load} />
 
       {rep && rep.n > 0 && data && (
         <>

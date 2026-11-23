@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, File, UploadFile
 from pydantic import BaseModel
 
 from datetime import datetime, timedelta, timezone
@@ -128,6 +128,50 @@ def demo_cgm(pid: str, body: DemoCGM, s: MemoryPatientStore = Depends(store)):
         _guard(s.add_observation, pid, ObservationIn(type='blood_glucose', value=v, unit='mg/dL', source='cgm',
                                                      measured_at=at), actor='system')
     return {'added': 96}
+
+
+@router.post('/{pid}/cgm/upload')
+async def upload_cgm(pid: str, file: UploadFile = File(...), s: MemoryPatientStore = Depends(store)):
+    """Tải lên file dữ liệu CGM (CSV, Excel) từ các thiết bị thông dụng và lưu vào hồ sơ."""
+    _guard(s.get_patient, pid)
+    content = await file.read()
+    if not content:
+        raise HTTPException(400, 'File tải lên trống.')
+
+    from backend.clinical.tools.cgm import glucose_metrics, parse_cgm_file
+    readings = parse_cgm_file(content, filename=file.filename or '')
+    if not readings:
+        raise HTTPException(400, 'Không tìm thấy dữ liệu đường huyết hợp lệ trong file. Vui lòng kiểm tra định dạng CSV/Excel.')
+
+    existing_times = {o.measured_at for o in s.observations(pid, 'blood_glucose') if o.source == 'cgm'}
+    added = 0
+    for r in readings:
+        if r.at in existing_times:
+            continue
+        _guard(s.add_observation, pid, ObservationIn(
+            type='blood_glucose', value=r.mgdl, unit='mg/dL', source='cgm',
+            timing='unknown', measured_at=r.at,
+        ), actor='user')
+        added += 1
+
+    metrics = glucose_metrics(readings, interval_minutes=15)
+    return {
+        'count': added,
+        'metrics': {
+            'n': metrics.n,
+            'span_days': round(metrics.span_days, 1),
+            'sufficient': metrics.sufficient,
+            'mean': round(metrics.mean, 1),
+            'sd': round(metrics.sd, 1),
+            'cv': round(metrics.cv, 1),
+            'gmi': round(metrics.gmi, 1),
+            'tir': round(metrics.tir, 1),
+            'tbr_70': round(metrics.tbr_70, 1),
+            'tbr_54': round(metrics.tbr_54, 1),
+            'tar_180': round(metrics.tar_180, 1),
+            'tar_250': round(metrics.tar_250, 1),
+        },
+    }
 
 
 @router.get('/{pid}/forecast')

@@ -89,6 +89,32 @@ export const api = {
   forecast: (id: string) => call<ForecastResponse>(`/${id}/forecast`),
   demoCgm: (id: string, scenario: 'stable' | 'falling') =>
     call<{ added: number }>(`/${id}/demo-cgm`, { method: 'POST', body: JSON.stringify({ scenario }) }),
+  uploadCgm: async (id: string, file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch(`/api/patients/${id}/cgm/upload`, {
+      method: 'POST',
+      body: fd,
+    });
+    if (!r.ok) throw new HttpError(r.status, await readDetail(r));
+    return r.json() as Promise<{
+      count: number;
+      metrics: {
+        n: number;
+        span_days: number;
+        sufficient: boolean;
+        mean: number;
+        sd: number;
+        cv: number;
+        gmi: number;
+        tir: number;
+        tbr_70: number;
+        tbr_54: number;
+        tar_180: number;
+        tar_250: number;
+      };
+    }>;
+  },
   exportAll: (id: string) => call<unknown>(`/${id}/export`),
 };
 

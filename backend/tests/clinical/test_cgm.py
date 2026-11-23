@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from backend.clinical.tools.cgm import Reading, daily_trend, glucose_metrics, window_exceedance
+from backend.clinical.tools.cgm import Reading, daily_trend, glucose_metrics, parse_cgm_file, window_exceedance
 
 T0 = datetime(2026, 11, 1, 0, 0)
 
@@ -60,3 +60,45 @@ def test_window_exceedance_after_dinner():
         rs.append(Reading(day.replace(hour=21), 210 if d < 3 else 150))
     assert window_exceedance(rs, 19, 23, 180) == (3, 5)
     assert window_exceedance(rs, 12, 14, 180) == (0, 0)
+
+
+def test_parse_cgm_file_generic_csv():
+    csv_text = """Timestamp,Glucose
+2026-11-23 08:00:00,110
+2026-11-23 08:15:00,125
+2026-11-23 08:30:00,140
+"""
+    readings = parse_cgm_file(csv_text, filename='export.csv')
+    assert len(readings) == 3
+    assert readings[0].mgdl == 110.0
+    assert readings[1].mgdl == 125.0
+    assert readings[2].mgdl == 140.0
+
+
+def test_parse_cgm_file_libre_format():
+    libre_csv = """FreeStyle Libre export
+Device,Serial,Device Timestamp,Record Type,Historic Glucose mg/dL,Scan Glucose mg/dL
+Libre,12345,2026-11-23 09:00:00,0,105,
+Libre,12345,2026-11-23 09:15:00,0,115,
+Libre,12345,2026-11-23 09:30:00,0,130,
+"""
+    readings = parse_cgm_file(libre_csv.encode('utf-8'), filename='libre.csv')
+    assert len(readings) == 3
+    assert readings[0].mgdl == 105.0
+    assert readings[2].mgdl == 130.0
+
+
+def test_parse_cgm_file_mmol_conversion():
+    csv_text = """Time,Glucose (mmol/L)
+2026-11-23 10:00:00,5.5
+2026-11-23 10:15:00,6.0
+2026-11-23 10:30:00,7.2
+"""
+    readings = parse_cgm_file(csv_text, filename='dexcom.csv')
+    assert len(readings) == 3
+    assert readings[0].mgdl == pytest.approx(5.5 * 18.016, abs=0.1)
+
+
+def test_parse_cgm_file_empty_and_corrupt():
+    assert parse_cgm_file('', filename='empty.csv') == []
+    assert parse_cgm_file('no,valid,data\nhere,is,text', filename='test.csv') == []
