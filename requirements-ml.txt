@@ -9,3 +9,6 @@ lifelines>=0.29
 xgboost>=2.1
 shap>=0.46
 matplotlib>=3.9
+# Bước 10 — dự báo CGM (ml/forecast): mạng LSTM/TCN; đọc .xls của bộ Shanghai
+torch>=2.4
+xlrd>=2.0

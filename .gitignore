@@ -22,6 +22,8 @@ artifacts/*
 # Mô hình đã chọn để demo (backend nạp lúc chạy)
 !artifacts/t2d_risk_5y/
 !artifacts/t2d_risk_3y_cn/
+# Bước 10: mô hình dự báo CGM (trọng số JSON, ~100 KB; dữ liệu huấn luyện CC BY 4.0)
+!artifacts/glucose_forecast/
 
 # Notebook cũ chỉ lưu trên máy (giống develop)
 notebooks/archive/

@@ -21,6 +21,7 @@
 | Clinical Verifier | `python -m eval.verifier.run [--llm]` | 24 / 120 | luật 0,613; luật OR LLM 0,973, báo nhầm 0,156 | [clinical/README](../backend/clinical/README.md#clinical-verifier-bước-8) |
 | Phát hiện bất thường | `python -m eval.monitoring.run` | 100 / 200 chuỗi **giả lập** | Isolation Forest AUROC 0,983, F1 0,76 (z-score 0,901 / 0,68) | [memory/README](../backend/clinical/memory/README.md) |
 | **Đầu-cuối 6 nhóm** | `python -m eval.clinical.run --set holdout --repeat 2` | 12 / 72 | xem dưới | dưới |
+| Dự báo CGM 30/60 phút | `python -m ml.forecast.train` | 17 người val / 17 người test (Shanghai, chia theo bệnh nhân) | LSTM RMSE 12,7 / 23,1 (ARIMA 13,6 / 25,3); Clarke A+B ≥ 98%; báo hạ 60′ nhạy 0,78, chính xác 0,16 | [forecast/README](../ml/forecast/README.md) |
 | Mô hình nguy cơ | `ml/risk` (Bước 2) | test nội bộ + kiểm định ngoài | C 0,923 (TQ), 0,874 (NAGALA); ngoài NAGALA C 0,859 | `artifacts/*/metrics.json` |
 | **Báo cáo phát hành** | `python -m eval.report` | — | tổng hợp phần tất định + cổng chặn | — |
 

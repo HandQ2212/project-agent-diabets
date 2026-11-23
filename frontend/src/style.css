@@ -152,6 +152,12 @@ main { flex: 1; display: flex; flex-direction: column; outline: none; }
 .table td.low, .table td.very_low { color: var(--danger); font-weight: 600; }
 .table td.high, .table td.very_high { color: var(--warn); font-weight: 600; }
 details.card summary { cursor: pointer; font-weight: 600; }
+.chart .cgm-line { fill: none; stroke: var(--text); stroke-width: 1.5; opacity: .7; }
+.chart .fc-band { stroke: var(--muted); stroke-width: 6; stroke-linecap: round; opacity: .35; }
+.pt.fc { stroke: var(--text); stroke-width: 1.5; }
+strong.low, strong.very_low { color: var(--danger); }
+strong.high, strong.very_high { color: var(--warn); }
+.warn { border: 1px solid var(--danger); background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: 10px 14px; }
 @media (max-width: 640px) { .table th:nth-child(4), .table td:nth-child(4) { display: none; } }
 
 @media (max-width: 640px) {

@@ -1,6 +1,6 @@
 # HANDOFF — Bối cảnh để tiếp tục ở phiên chat khác
 
-> Cập nhật: 23/11/2026 (Bước 11: bộ đánh giá tổng; Bước 3–9 xong; Bước 10 chờ dữ liệu CGM). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
+> Cập nhật: 23/11/2026 (đã xong mọi bước của REBUILD, gồm Bước 10 dự báo CGM). Mở phiên mới, bảo AI: *"Đọc `docs/HANDOFF.md` rồi tiếp tục"*.
 > Đọc kèm: [REBUILD.md](../REBUILD.md) (lộ trình chi tiết), [docs/design/01_AGENT_DCIS.md](design/01_AGENT_DCIS.md),
 > [docs/design/02_ML_DL.md](design/02_ML_DL.md).
 
@@ -32,7 +32,8 @@ Vai trò AI trợ lý: code nhanh + hướng dẫn; người dùng ra quyết đ
   11. Bước 7 — agent chuyên môn (`2effcdd`).
   12. Bước 8 — Clinical Verifier (`bc891f3`).
   13. Bước 9 — Patient Memory & Monitoring (`6cf42d6`).
-  14. Bước 11 — bộ đánh giá tổng (xem `git log`).
+  14. Bước 11 — bộ đánh giá tổng (`9afa180`).
+  15. Bước 10 — dự báo CGM LSTM/TCN (xem `git log`).
 - **Stash trên `develop`**: `stash@{0}` chứa 4 file đang sửa dở trước đó (`backend/app/rag.py`,
   `backend/tests/test_refresh_web.py`, `frontend/src/AssistantBubble.tsx`, `frontend/src/SourceGroups.tsx`).
   Lấy lại: `git checkout develop && git stash pop`.
@@ -114,6 +115,9 @@ backend/app/patients.py    API /api/patients (hồ sơ, đồng ý, chỉ số, 
 frontend/src/pages/        Profile.tsx, Tracking.tsx (thật), patient.ts (API); Placeholder.tsx đã bỏ
 eval/monitoring/run.py     phát hiện bất thường trên chuỗi giả lập (IF vs z-score)
 eval/clinical/             Bước 11: cases_dev (12), cases_holdout (72, 6 nhóm — đã dùng), run.py (đầu-cuối, LLM thật)
+ml/forecast/               Bước 10 (README.md): data.py (Shanghai, chia theo bệnh nhân), baselines.py, nets.py (LSTM/TCN),
+                           metrics.py (Clarke/Parkes theo ega), train.py → artifacts/glucose_forecast/1.0.0
+backend/clinical/predictive/forecast.py  suy luận numpy + điều kiện CGM liên tục; API /api/patients/{id}/forecast
 eval/report.py             báo cáo phát hành (phần tất định) + cổng chặn; eval/README.md = mục lục mọi bộ đánh giá
 backend/db/init.sql        bật extension vector cho Postgres
 backend/tests/             test_api.py + clinical/ — xem `pytest` (conftest tắt LLM thật)
@@ -156,7 +160,9 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 
 ## 7. Môi trường
 
-- Venv: `.venv` (Python **3.15.2**), đã có: scikit-learn 1.9.1, pandas 2.3.3, torch 2.15.0, openpyxl.
+- Venv: `.venv` (Python **3.15.2**), đã có: scikit-learn 1.9.1, pandas 2.3.3, torch 2.15.0, openpyxl, xlrd 2.0.2.
+  ⚠️ `pandas.read_excel` segfault trên 3.15 khi chuyển cột thời gian → `ml/forecast/data.py` đọc bằng openpyxl/xlrd.
+  ⚠️ xgboost + torch trong cùng tiến trình (pytest) segfault do OpenMP → test torch đặt `torch.set_num_threads(1)`.
 - Đã cài thêm: `xgboost 3.4.1`, `lifelines 0.30.3`, `shap 0.54.1`; macOS cần `brew install libomp` (đã cài).
   **Không** cài được `scikit-survival` trên 3.15 → chỉ số IPCW tự viết trong `ml/common/survival_metrics.py`.
 - Docker image API dùng Python 3.11, chỉ `requirements.txt`; thư viện train ở `requirements-ml.txt`.
@@ -169,13 +175,13 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 
 ## 8. Việc tiếp theo
 
-1. **Bước 10 — DL Glucose Forecasting**: cần dữ liệu CGM — HỎI người dùng trước khi tải ShanghaiT1DM/T2DM
-   (docs/CGM_DATASETS.md, figshare CC BY 4.0, ~3,7 MB). Đây là bước duy nhất còn lại của REBUILD.
+1. **Mọi bước REBUILD đã xong.** Bước 10: `ml/forecast/README.md`. Dữ liệu ở `data/raw/shanghai_cgm/` (gitignore); huấn
+   luyện lại `python -m ml.forecast.train` (~12 phút, MPS). Hướng tiếp: loss có trọng số vùng hạ đường huyết, thêm bữa
+   ăn/insulin, kiểm định ngoài trên bộ T1D 5 phút (hỏi trước khi tải).
    Bước 11 xong: `eval/README.md`. Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
    Đã làm thêm: Verifier bỏ câu mồ côi; cập nhật thời điểm đo của chỉ số lưu từ chat; mâu thuẫn trạng thái → hỏi lại.
 2. Safety Gate: bộ mù #3 cho phiên bản luật mới; lớp LLM đã có (xem `backend/clinical/safety/README.md`).
-3. Bước 10: tải ShanghaiT1DM/T2DM (hỏi trước).
-4. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.
+3. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.
 
 ## 9. Lưu ý khi làm việc với người dùng
 

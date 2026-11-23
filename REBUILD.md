@@ -310,7 +310,17 @@ Kế hoạch ban đầu:
   hypotheses, predictions(model, version, inputs_hash, output), consents, audit_log`.
 - Phân tích xu hướng + **anomaly detection** (Isolation Forest) trên chuỗi đường huyết; trang `Hồ sơ`, `Theo dõi` thật.
 
-### Bước 10 — DL Glucose Forecasting (khi có dữ liệu CGM)
+### Bước 10 — DL Glucose Forecasting — ✅ xong 23/11/2026
+
+- Đã làm: [ml/forecast/README.md](ml/forecast/README.md). Dữ liệu ShanghaiT1DM/T2DM (CC BY 4.0, 112 người). Chia theo bệnh
+  nhân, test 17 người. LSTM RMSE 12,7 / 23,1 mg/dL ở 30 / 60 phút, so với ARIMA 13,6 / 25,3; cải thiện có ý nghĩa nhưng nhỏ.
+  Clarke A+B ≥ 98%.
+- Mạng bắt hạ đường huyết kém nếu dùng "dự báo < 70" (độ nhạy 0,15 ở 60 phút). Ngưỡng báo động chọn trên val nâng lên
+  0,78, đổi lại độ chính xác 0,16. Vì vậy cảnh báo chỉ nhắc đo lại.
+- Backend chạy numpy từ JSON, chỉ dự báo khi có CGM liên tục; trang Theo dõi có thẻ dự báo, hồ sơ demo có CGM giả lập.
+
+Kế hoạch ban đầu:
+
 
 - `ml/forecast/`: chia theo bệnh nhân; baseline (last value, ARIMA) → LSTM → TCN; horizon 30/60 phút.
 - Chỉ số: RMSE/MAE, **Clarke/Parkes error grid**, sensitivity/precision bắt hạ đường huyết.

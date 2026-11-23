@@ -33,6 +33,14 @@ export type Monitoring = {
   readings: { id: number; mgdl: number; timing: Timing; at: string; source: string }[];
 };
 
+export type ForecastPoint = { minutes: number; value: number; low: number; high: number; hypo_alarm: boolean };
+export type ForecastResponse = {
+  demo: boolean;
+  cgm: { at: string; mgdl: number }[];
+  forecast: { at: string; last: number; points: ForecastPoint[]; hypo_warning: string | null; model: string; caution: string } | null;
+  reason: string | null;
+};
+
 export const STATUS_LABEL: Record<Status, string> = {
   unknown: 'Chưa rõ', no_diabetes: 'Chưa được chẩn đoán', prediabetes: 'Tiền đái tháo đường',
   type1: 'Đái tháo đường típ 1', type2: 'Đái tháo đường típ 2', gestational: 'Đái tháo đường thai kỳ', other: 'Thể khác',
@@ -78,6 +86,9 @@ export const api = {
   addMedication: (id: string, m: { name: string; note: string }) =>
     call<Medication>(`/${id}/medications`, { method: 'POST', body: JSON.stringify(m) }),
   monitoring: (id: string) => call<Monitoring>(`/${id}/monitoring`),
+  forecast: (id: string) => call<ForecastResponse>(`/${id}/forecast`),
+  demoCgm: (id: string, scenario: 'stable' | 'falling') =>
+    call<{ added: number }>(`/${id}/demo-cgm`, { method: 'POST', body: JSON.stringify({ scenario }) }),
   exportAll: (id: string) => call<unknown>(`/${id}/export`),
 };
 

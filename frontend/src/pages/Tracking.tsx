@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { TIMING_LABEL, api, apiMessage, band, getPatientId, type Monitoring, type Timing } from '../patient';
+import { TIMING_LABEL, api, apiMessage, band, getPatientId, type ForecastResponse, type Monitoring, type Timing } from '../patient';
 
 const BAND_LABEL: Record<string, string> = {
   very_low: 'Dưới 54', low: '54–69', in_range: '70–180', high: '181–250', very_high: 'Trên 250',
@@ -32,6 +32,82 @@ function Chart({ data }: { data: Monitoring }) {
         </circle>
       ))}
     </svg>
+  );
+}
+
+const fmtTime = (s: string | number) => new Date(s).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+/** 6 giờ CGM gần nhất + điểm dự báo 30/60 phút với khoảng dự báo 80%. */
+function ForecastChart({ data }: { data: ForecastResponse }) {
+  const f = data.forecast!;
+  const t1 = new Date(f.at).getTime();
+  const pts = data.cgm.filter(p => new Date(p.at).getTime() >= t1 - 6 * 3600e3);
+  const W = 720, H = 220, P = 32;
+  const t0 = t1 - 6 * 3600e3, tEnd = t1 + 60 * 60e3;
+  const maxV = Math.max(250, ...pts.map(p => p.mgdl), ...f.points.map(p => p.high));
+  const x = (t: number) => P + ((t - t0) / (tEnd - t0)) * (W - 2 * P);
+  const y = (v: number) => H - P - (v / maxV) * (H - 2 * P);
+  const line = pts.map(p => `${x(new Date(p.at).getTime())},${y(p.mgdl)}`).join(' ');
+  return (
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`CGM 6 giờ gần nhất và dự báo: ${f.points.map(p => `${p.minutes} phút tới khoảng ${p.value} mg/dL`).join(', ')}`}>
+      <rect x={P} y={y(180)} width={W - 2 * P} height={y(70) - y(180)} className="target" />
+      {[70, 180].map(v => (
+        <g key={v}><line x1={P} x2={W - P} y1={y(v)} y2={y(v)} className="gridline" />
+          <text x={4} y={y(v) + 4} className="axis">{v}</text></g>
+      ))}
+      <line x1={x(t1)} x2={x(t1)} y1={P / 2} y2={H - P} className="gridline" />
+      <text x={x(t1) + 4} y={P / 2 + 8} className="axis">bây giờ</text>
+      <polyline points={line} className="cgm-line" />
+      {f.points.map(p => {
+        const t = t1 + p.minutes * 60e3;
+        return (
+          <g key={p.minutes}>
+            <line x1={x(t)} x2={x(t)} y1={y(p.high)} y2={y(p.low)} className="fc-band" />
+            <circle cx={x(t)} cy={y(p.value)} r={5} className={`pt fc ${band(p.value)}`}>
+              <title>{`+${p.minutes} phút: ~${p.value} mg/dL (80%: ${p.low}–${p.high})`}</title>
+            </circle>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function ForecastCard({ id }: { id: string }) {
+  const [data, setData] = useState<ForecastResponse | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    try { setData(await api.forecast(id)); setError(''); } catch (e) { setError(apiMessage(e)); }
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+  const demo = async (scenario: 'stable' | 'falling') => {
+    try { await api.demoCgm(id, scenario); await load(); } catch (e) { setError(apiMessage(e)); }
+  };
+  if (!data) return error ? <p className="form-error" role="alert">{error}</p> : null;
+  const f = data.forecast;
+  return (
+    <div className="card stack">
+      <h2>Dự báo 30–60 phút (CGM)</h2>
+      {f ? (
+        <>
+          <p>Lần đo CGM lúc {fmtTime(f.at)}: <strong>{Math.round(f.last)} mg/dL</strong>.{' '}
+            {f.points.map(p => <span key={p.minutes}>Sau {p.minutes} phút: khoảng <strong className={band(p.value)}>{p.value}</strong> mg/dL
+              (80%: {p.low}–{p.high}). </span>)}</p>
+          {f.hypo_warning && <p className="warn" role="alert">{f.hypo_warning}</p>}
+          <ForecastChart data={data} />
+          <p className="small muted">{f.caution} Mô hình: {f.model}.</p>
+        </>
+      ) : <p>{data.reason}</p>}
+      {data.demo && (
+        <p className="small">
+          <span className="muted">Hồ sơ demo: </span>
+          <button className="link" onClick={() => demo('stable')}>Nạp 24 giờ CGM giả lập</button>{' · '}
+          <button className="link" onClick={() => demo('falling')}>CGM giả lập đang giảm</button>
+        </p>
+      )}
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </div>
   );
 }
 
@@ -96,6 +172,8 @@ export function Tracking() {
         <button className="primary">Thêm lần đo</button>
       </form>
       {error && <p className="form-error" role="alert">{error}</p>}
+
+      <ForecastCard id={id} />
 
       {rep && rep.n > 0 && data && (
         <>

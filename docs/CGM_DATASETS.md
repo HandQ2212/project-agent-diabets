@@ -49,7 +49,7 @@ Kaggle có thể vi phạm), T1DiabetesGranada (DUA, không có insulin/carb).
 - T1DEXI/Vivli: https://vivli.org/resources/requestdata/ · AI-READI: https://docs.aireadi.org/docs/3/about
 - GlucoBench (tổng hợp nhiều bộ): https://github.com/IrinaStatsLab/GlucoBench
 
-## Việc cần làm khi tới Bước 10
+## Việc cần làm khi tới Bước 10 (đã làm 23/11/2026 — xem `ml/forecast/README.md`; huấn luyện cục bộ, không cần Kaggle)
 
 Tải ShanghaiT1DM/T2DM (figshare, 3,7 MB) vào `data/raw/shanghai_cgm/` (gitignore), đẩy lên Kaggle như dataset riêng
 tư, chia tập **theo bệnh nhân**, baseline (giá trị cuối, ARIMA) → LSTM → TCN; chỉ số RMSE/MAE, Clarke/Parkes error grid,

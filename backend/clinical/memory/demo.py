@@ -73,3 +73,32 @@ def seed_demo_patient(store) -> str:
                                                   measured_at=end - timedelta(days=30 * months)), actor='system')
     store.add_medication(p.id, MedicationIn(name='Metformin', note='theo đơn bác sĩ', started_on=date(2024, 3, 1)))
     return p.id
+
+
+def simulate_cgm(end: datetime, hours: int = 24, seed: int = 0, scenario: str = 'stable') -> list[tuple[datetime, float]]:
+    """CGM GIẢ LẬP 15 phút/điểm kết thúc ở `end` (chỉ để demo dự báo Bước 10, không dùng để đánh giá).
+
+    Nền ~140 mg/dL + đáp ứng sau bữa (đỉnh ~60–90 phút) lúc 7h, 12h, 19h + nhiễu AR(1). `scenario='falling'`: 2 giờ cuối
+    giảm dần về ~80 mg/dL (để thấy cảnh báo sắp hạ đường huyết)."""
+    import math
+    rnd = random.Random(seed)
+    n = hours * 4
+    start = end - timedelta(minutes=15 * (n - 1))
+    base = rnd.uniform(125, 150)
+    noise, out = 0.0, []
+    for i in range(n):
+        t = start + timedelta(minutes=15 * i)
+        h = t.hour + t.minute / 60
+        v = base
+        for meal, size in ((7, 55), (12, 70), (19, 65)):
+            dt = (h - meal) % 24
+            if dt < 4:
+                v += size * (dt / 1.25) * math.exp(1 - dt / 1.25)        # đỉnh ở 75 phút sau ăn
+        noise = 0.8 * noise + rnd.gauss(0, 3)
+        out.append([t, v + noise])
+    if scenario == 'falling':
+        k = 8                                                            # 2 giờ cuối
+        top = out[-k - 1][1]
+        for j in range(k):
+            out[-k + j][1] = top + (80 - top) * (j + 1) / k + rnd.gauss(0, 1.5)
+    return [(t, round(max(40.0, v), 1)) for t, v in out]

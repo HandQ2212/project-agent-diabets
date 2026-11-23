@@ -80,6 +80,11 @@ con số chỉ cho thấy phương pháp hoạt động trên giả định củ
   khác thói quen; xu hướng; mẫu lặp lại; HbA1c; bảng lần đo có nút xoá.
 - Chat tự gửi `patient_id`; máy chủ chỉ dùng hồ sơ khi đã có đồng ý.
 
+## CGM và dự báo (Bước 10)
+
+Lần đo nguồn `cgm` (96 điểm/ngày) không đi vào thống kê và Isolation Forest ở trên, vì các phần đó thiết kế cho lần đo rời
+rạc. CGM đi sang `GET /api/patients/{id}/forecast`, xem [ml/forecast/README.md](../../../ml/forecast/README.md).
+
 ## Giới hạn
 
 - Không có xác thực người dùng: chỉ phù hợp demo. Ai có id hồ sơ đều đọc được.

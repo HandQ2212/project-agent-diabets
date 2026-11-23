@@ -95,12 +95,26 @@ def models() -> dict:
     return out
 
 
+def forecast() -> dict:
+    """Bước 10: đọc metrics.json của mô hình dự báo CGM (test theo bệnh nhân, bộ Shanghai)."""
+    path = REPO / 'artifacts' / 'glucose_forecast' / '1.0.0' / 'metrics.json'
+    if not path.exists():
+        return {}
+    m = json.loads(path.read_text(encoding='utf-8'))
+    out = {'chosen': m['chosen'], 'test_patients': m['test_patients'], 'test_windows': m['test_windows'], 'methods': {}}
+    for k, r in m['results'].items():
+        out['methods'][k] = {h: {'rmse': round(v['all']['rmse'], 2), 'clarke_ab': round(v['all']['clarke_ab'], 4),
+                                 'hypo_sens': v['all']['hypo_alarm']['sensitivity'],
+                                 'hypo_prec': v['all']['hypo_alarm']['precision']} for h, v in r.items()}
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--json')
     a = ap.parse_args(argv)
     rep = {'safety': safety(), 'interview': interview(), 'knowledge': knowledge(), 'dose_detection': dose(),
-           'verifier_rules': verifier(), 'risk_models': models()}
+           'verifier_rules': verifier(), 'risk_models': models(), 'glucose_forecast': forecast()}
 
     print('# Báo cáo phát hành DCIS (phần tất định)\n')
     print('## Safety Gate'); [print(f'- {k}: bỏ sót cấp cứu {v["missed_emergency"]}/{v["emergency"]}, đúng mức {v["exact"]}/{v["cases"]}')
@@ -123,6 +137,14 @@ def main(argv=None) -> int:
         print(f'- {k} ({v["horizon_years"]:g} năm, {v["family"]}): C {v["c_index"]} (95% {v["ci95_c"][0]}–{v["ci95_c"][1]}), '
               f'AUC(t) {v["auc_t"]}, Brier {v["brier_t"]}, E/O {v["e_o_ratio"]}' + (f'; ngoài — {ext}' if ext else ''))
         print('  phân nhóm: ' + ', '.join(f'{s["group"]} C {s["c_index"]}' for s in v['subgroups'] if s['c_index']))
+
+    fc = rep['glucose_forecast']
+    if fc:
+        print(f'## Dự báo CGM (test {fc["test_patients"]} bệnh nhân, {fc["test_windows"]} cửa sổ; chọn {fc["chosen"]})')
+        for k, v in fc['methods'].items():
+            print(f'- {k}: ' + '; '.join(f'{h} phút RMSE {x["rmse"]}, Clarke A+B {x["clarke_ab"]}, báo hạ nhạy '
+                                         f'{(x["hypo_sens"] or 0):.2f}/chính xác {(x["hypo_prec"] or 0):.2f}'
+                                         for h, x in v.items()))
 
     missed = sum(v['missed_emergency'] for v in rep['safety'].values())
     print(f'\n## Cổng phát hành: bỏ sót cấp cứu (luật, 3 bộ) = {missed}'

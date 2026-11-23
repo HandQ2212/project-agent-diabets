@@ -7,10 +7,13 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from backend.clinical.memory.demo import seed_demo_patient
+from datetime import datetime, timedelta, timezone
+
+from backend.clinical.memory.demo import seed_demo_patient, simulate_cgm
 from backend.clinical.memory.store import (ConsentRequired, MedicationIn, MemoryPatientStore, NotFound, ObservationIn,
                                            Profile, get_store)
 from backend.clinical.monitoring import Reading, analyze
+from backend.clinical.predictive import forecast as fc
 
 router = APIRouter(prefix='/api/patients', tags=['patients'])
 CONSENT_MESSAGE = {'store_health_data': 'Bạn chưa đồng ý cho lưu dữ liệu sức khỏe. Bật đồng ý trong trang Hồ sơ trước.',
@@ -99,11 +102,57 @@ def add_medication(pid: str, med: MedicationIn, s: MemoryPatientStore = Depends(
 
 @router.get('/{pid}/monitoring')
 def monitoring(pid: str, s: MemoryPatientStore = Depends(store)):
-    glucose = _guard(s.observations, pid, 'blood_glucose')
+    # Thống kê/Isolation Forest thiết kế cho lần đo rời rạc (SMBG); CGM (96 điểm/ngày) đi riêng sang /forecast.
+    glucose = [o for o in _guard(s.observations, pid, 'blood_glucose') if o.source != 'cgm']
     rep = analyze([Reading(o.id, o.value, o.timing, o.measured_at) for o in glucose])
     return {'report': rep, 'hba1c': _guard(s.observations, pid, 'hba1c'),
             'readings': [{'id': o.id, 'mgdl': o.value, 'timing': o.timing, 'at': o.measured_at, 'source': o.source}
                          for o in glucose]}
+
+
+class DemoCGM(BaseModel):
+    scenario: Literal['stable', 'falling'] = 'stable'
+
+
+@router.post('/{pid}/demo-cgm')
+def demo_cgm(pid: str, body: DemoCGM, s: MemoryPatientStore = Depends(store)):
+    """Chỉ cho hồ sơ demo: thêm 24 giờ CGM GIẢ LẬP kết thúc lúc này (để thử dự báo)."""
+    if not _guard(s.get_patient, pid).demo:
+        raise HTTPException(403, 'Chỉ hồ sơ demo mới được thêm CGM giả lập.')
+    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    old = [o for o in s.observations(pid, 'blood_glucose') if o.source == 'cgm' and o.measured_at > now - timedelta(days=1)]
+    for o in old:                                    # thay chuỗi giả lập cũ trong 24 giờ để không chồng hai chuỗi
+        s.delete_observation(pid, o.id)
+    seed = int(now.timestamp()) // 900
+    for at, v in simulate_cgm(now, seed=seed, scenario=body.scenario):
+        _guard(s.add_observation, pid, ObservationIn(type='blood_glucose', value=v, unit='mg/dL', source='cgm',
+                                                     measured_at=at), actor='system')
+    return {'added': 96}
+
+
+@router.get('/{pid}/forecast')
+def forecast(pid: str, s: MemoryPatientStore = Depends(store)):
+    """Dự báo 30/60 phút — chỉ khi có CGM liên tục; không thì nói rõ lý do (không giả vờ dự báo)."""
+    patient = _guard(s.get_patient, pid)
+    now = datetime.now(timezone.utc)
+    cgm = [o for o in s.observations(pid, 'blood_glucose') if o.source == 'cgm' and o.measured_at > now - timedelta(hours=24)]
+    out = {'demo': patient.demo, 'cgm': [{'at': o.measured_at, 'mgdl': o.value} for o in cgm], 'forecast': None,
+           'reason': None}
+    if patient.diabetes_status not in ('type1', 'type2'):
+        out['reason'] = 'Dự báo chỉ dành cho người đã được chẩn đoán đái tháo đường típ 1 hoặc típ 2 có dùng CGM.'
+        return out
+    if patient.pregnant:
+        out['reason'] = 'Mô hình không được huấn luyện cho thai kỳ, nên không dự báo.'
+        return out
+    if not cgm:
+        out['reason'] = ('Chưa có dữ liệu CGM (máy đo liên tục). Với lần đo đầu ngón tay rời rạc, trang này chỉ phân tích '
+                         'xu hướng, không dự báo.')
+        return out
+    try:
+        out['forecast'] = fc.forecast([(o.measured_at, o.value) for o in cgm], now)
+    except fc.ForecastUnavailable as e:
+        out['reason'] = e.reason
+    return out
 
 
 @router.get('/{pid}/audit')
