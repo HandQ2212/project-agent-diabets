@@ -43,11 +43,11 @@ class Tree:
     def expect(self, x: list[float], known: frozenset[int], node: int = 0) -> float:
         if self.left[node] == -1:
             return self.value[node]
-        l, r = self.left[node], self.right[node]
+        left_node, right_node = self.left[node], self.right[node]
         if self.feature[node] in known:
-            return self.expect(x, known, l if x[self.feature[node]] < self.threshold[node] else r)
-        cl, cr = self.cover[l], self.cover[r]
-        return (cl * self.expect(x, known, l) + cr * self.expect(x, known, r)) / (cl + cr)
+            return self.expect(x, known, left_node if x[self.feature[node]] < self.threshold[node] else right_node)
+        cl, cr = self.cover[left_node], self.cover[right_node]
+        return (cl * self.expect(x, known, left_node) + cr * self.expect(x, known, right_node)) / (cl + cr)
 
 
 @lru_cache(maxsize=None)

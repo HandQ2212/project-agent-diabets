@@ -109,7 +109,7 @@ class XGBCoxModel:
             trees.append({'left': left, 'right': t['right_children'], 'feature': t['split_indices'],
                           'threshold': t['split_conditions'], 'cover': t['sum_hessian'],
                           # Ở nút lá, split_conditions chứa giá trị lá (đã nhân learning rate).
-                          'value': [c if l == -1 else 0.0 for c, l in zip(t['split_conditions'], left)]})
+                          'value': [c if left_idx == -1 else 0.0 for c, left_idx in zip(t['split_conditions'], left)]})
         rows = X[self.columns].to_numpy(float)
         ens = TreeEnsemble(trees, 0.0)
         offset = self.lp(X) - np.array([ens.margin(list(r)) for r in rows])
