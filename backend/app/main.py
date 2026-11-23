@@ -13,6 +13,7 @@ from starlette.concurrency import iterate_in_threadpool
 from backend.app.engine import ChatEngine, ChatTurn, get_engine
 from backend.app.limiter import limiter
 from backend.app.patients import router as patients_router
+from backend.app.risk import router as risk_router
 
 log = logging.getLogger(__name__)
 
@@ -71,6 +72,7 @@ class ChatRequest(BaseModel):
 
 
 app.include_router(patients_router)
+app.include_router(risk_router)
 
 
 @app.get('/api/health')

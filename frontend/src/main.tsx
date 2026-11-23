@@ -6,11 +6,13 @@ import { Chat } from './pages/Chat';
 import { About } from './pages/About';
 import { Profile } from './pages/Profile';
 import { Tracking } from './pages/Tracking';
+import { RiskAssessment } from './pages/RiskAssessment';
 
 const ROUTES = [
   { id: 'chat', label: 'Trò chuyện' },
-  { id: 'profile', label: 'Hồ sơ' },
+  { id: 'risk', label: 'Đánh giá nguy cơ' },
   { id: 'tracking', label: 'Theo dõi' },
+  { id: 'profile', label: 'Hồ sơ' },
   { id: 'about', label: 'Giới thiệu' },
 ] as const;
 type RouteId = (typeof ROUTES)[number]['id'];
@@ -59,6 +61,7 @@ function App() {
       </header>
       <main id="main" tabIndex={-1}>
         {route === 'chat' && <Chat />}
+        {route === 'risk' && <RiskAssessment />}
         {route === 'profile' && <Profile />}
         {route === 'tracking' && <Tracking />}
         {route === 'about' && <About health={health} />}
