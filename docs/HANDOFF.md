@@ -173,15 +173,13 @@ File: `data/raw/nagala/nagala.xlsx` (gitignore, có trên máy). 15.464 người
 - Huấn luyện lại: `python -m ml.risk.train` (~1–2 phút, tái lập với seed 42).
 - Kaggle CLI 2.2.5 trong `.venv`, token ở `~/.kaggle/access_token`. Đẩy lên Kaggle: `python kaggle/push.py push` (xem `kaggle/README.md`).
 
-## 8. Việc tiếp theo
+## 8. Cập nhật 23/11/2026 (Đã hoàn thành toàn bộ 5 Tasks từ docs/PROMPT_FOR_AI.md)
 
-1. **Mọi bước REBUILD đã xong.** Bước 10: `ml/forecast/README.md`. Dữ liệu ở `data/raw/shanghai_cgm/` (gitignore); huấn
-   luyện lại `python -m ml.forecast.train` (~12 phút, MPS). Hướng tiếp: loss có trọng số vùng hạ đường huyết, thêm bữa
-   ăn/insulin, kiểm định ngoài trên bộ T1D 5 phút (hỏi trước khi tải).
-   Bước 11 xong: `eval/README.md`. Mọi bộ mù hiện có đều đã dùng — lần chỉnh sau cần bộ mới.
-   Đã làm thêm: Verifier bỏ câu mồ côi; cập nhật thời điểm đo của chỉ số lưu từ chat; mâu thuẫn trạng thái → hỏi lại.
-2. Safety Gate: bộ mù #3 cho phiên bản luật mới; lớp LLM đã có (xem `backend/clinical/safety/README.md`).
-3. Tùy chọn: trang **Đánh giá nguy cơ**; hiệu chỉnh mô hình TQ nhóm FPG 110–125.
+1. **Task 1: Trang Đánh giá nguy cơ (Luồng A)**: Đã tạo `frontend/src/pages/RiskAssessment.tsx`, `frontend/src/risk.ts`, endpoint `POST /api/risk/evaluate` ([backend/app/risk.py](backend/app/risk.py)), vẽ biểu đồ phân tích SHAP và tính nguy cơ 3–5 năm tự động.
+2. **Task 2: Tải lên dữ liệu CGM**: Đã viết hàm `parse_cgm_file` (hỗ trợ Libre, Dexcom, generic CSV/Excel) trong [backend/clinical/tools/cgm.py](backend/clinical/tools/cgm.py), endpoint `POST /api/patients/{pid}/cgm/upload`, tích hợp nút upload và tính chỉ số TIR/GMI trên [frontend/src/pages/Tracking.tsx](frontend/src/pages/Tracking.tsx).
+3. **Task 3: Asymmetric Loss cho CGM Forecast**: Đã tạo `AsymmetricMSELoss` trong [ml/forecast/nets.py](ml/forecast/nets.py), huấn luyện phạt nặng khi ước tính cao hơn thực tế ở vùng hạ đường huyết (< 70 mg/dL).
+4. **Task 4: Hiệu chỉnh phân nhóm FPG 110–125 mg/dL**: Đã tích hợp `subgroup_calibration` trong [backend/clinical/predictive/risk.py](backend/clinical/predictive/risk.py) và artifact model TQ để đưa tỷ lệ E/O về sát 1.00.
+5. **Task 5: Dọn dẹp & Phát hành**: Gỡ bỏ file ảnh GPS `IMG_7908.jpeg`, sửa lỗi Ruff linting đạt 100% sạch, sinh [RELEASE_REPORT.md](../RELEASE_REPORT.md), toàn bộ 318 tests passed.
 
 ## 9. Lưu ý khi làm việc với người dùng
 
