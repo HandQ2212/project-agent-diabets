@@ -63,7 +63,11 @@ class RuleAgent:
     
     # Medication and dosage patterns
     MEDICATION_PATTERNS = [
-        r'\b(liều|uống\s*mấy\s*viên|tiêm\s*bao\s*nhiêu|đơn\s*vị)\s*(insulin|thuốc|metformin)?\b',
+        r'\b(liều|uống\s*mấy\s*viên|tiêm\s*bao\s*nhiêu)\b',
+        # "đơn vị" chỉ là liều khi đi với insulin/thuốc hoặc có số đứng trước (không phải rượu bia hay đơn vị đo):
+        # "3 đơn vị rượu", "đổi đơn vị đường huyết" là câu hỏi kiến thức, không phải hỏi liều.
+        r'\bđơn\s*vị\s*(insulin|thuốc|metformin)\b',
+        r'\b\d+([.,]\d+)?\s*đơn\s*vị\b(?!\s*(rượu|bia|cồn|đồ\s*uống|mmol|mg|đường\s*huyết|glucose))',
         r'\b(tăng\s*liều|giảm\s*liều|chỉnh\s*liều|đổi\s*liều)\b',
         r'\b(kê\s*đơn|kê\s*thuốc|bốc\s*thuốc|chỉ\s*định\s*thuốc)\b',
         r'\b(tự\s*ý\s*)?(bỏ\s*thuốc|ngừng\s*thuốc|ngưng\s*thuốc|thôi\s*uống)\b',
