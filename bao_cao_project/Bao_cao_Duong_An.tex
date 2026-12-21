@@ -59,7 +59,7 @@
 \section*{Phạm vi và lưu ý}\addcontentsline{toc}{section}{Phạm vi và lưu ý}
 Đường An là nguyên mẫu học thuật minh họa kiến trúc multi agent, phân loại dữ liệu, truy xuất tri thức và học tăng cường. Kết quả không phải chẩn đoán, không dùng để kê đơn hoặc thay thế bác sĩ. Nội dung tóm tắt thủ công chưa được thẩm định chuyên môn độc lập. Không nhập thông tin sức khỏe hoặc định danh thật khi demo.
 
-Báo cáo dùng kết quả huấn luyện đã lưu trong \texttt{artifacts/*/report.json}; không khẳng định đã huấn luyện lại khi viết báo cáo. Các ảnh giao diện được chụp từ ứng dụng đang chạy ngày 04/11/2026, dùng câu hỏi hoặc dữ liệu giả lập. Ảnh chụp là minh chứng lịch sử; cấu hình và kết quả notebook mới được ghi rõ ở phần thực nghiệm. Báo cáo được cập nhật ngày 12/11/2026 theo đợt nâng cấp dữ liệu, kho tri thức và Knowledge Graph Agent; số liệu của đợt này lấy từ \texttt{notebooks/training/KET\_QUA\_V2.md}, \texttt{docs/EMBEDDING\_EVAL.md} và \texttt{docs/KB\_DOI\_CHIEU\_NGUON\_GOC.md}. Không có ảnh giao diện mới cho đợt này.
+Báo cáo dùng kết quả huấn luyện đã lưu trong \texttt{artifacts/*/report.json}; không khẳng định đã huấn luyện lại khi viết báo cáo. Các ảnh giao diện được chụp từ ứng dụng đang chạy ngày 04/11/2026, dùng câu hỏi hoặc dữ liệu giả lập. Ảnh chụp là minh chứng lịch sử; cấu hình và kết quả notebook mới được ghi rõ ở phần thực nghiệm. Báo cáo được cập nhật ngày 12/11/2026 theo đợt nâng cấp dữ liệu, kho tri thức và Knowledge Graph Agent; số liệu của đợt này lấy từ \texttt{notebooks/training/KET\_QUA\_V2.md}, \texttt{docs/EMBEDDING\_EVAL.md} và \texttt{docs/KB\_DOI\_CHIEU\_NGUON\_GOC.md}. Không có ảnh giao diện mới cho đợt này. Ngày 21/12/2026 có thêm đợt nâng cấp \emph{Agent v2} (Planner Agent chọn tool, Prediction Agent và Learning Agent trong chat, bộ nhớ phiên, NHANES 7 chu kỳ, đồ thị 91 thực thể); số liệu của đợt này ở mục \ref{sec:agentv2}, lấy từ \texttt{artifacts/nhanes4\_v2}, \texttt{artifacts/nhanes15\_v2} và \texttt{artifacts/agent\_eval}. Bảng vai trò ở mục 2.2 đã cập nhật theo đợt này.
 \newpage\pagenumbering{arabic}
 \section{Giới thiệu}
 \subsection{Bài toán và động lực}
@@ -75,14 +75,15 @@ Agent là thành phần nhận đầu vào, xử lý theo chức năng được 
 \subsection{Hệ đa agent và vai trò trong Đường An}
 \begin{longtable}{p{3.4cm}p{10.6cm}}\toprule
 \textbf{Vai trò}&\textbf{Chức năng và biểu hiện trong mã}\\\midrule\endhead
-Coordinator & Luồng hỏi đáp được mô tả bằng LangGraph: rules, blocked, conversation, knowledge, response; định tuyến theo kết quả kiểm tra. API streaming tái sử dụng các hàm node và tuần tự xuất dữ liệu.\\
+Coordinator & Đồ thị LangGraph: rules $\rightarrow$ (blocked | conversation | planner) $\rightarrow$ router lặp qua các bước kế hoạch $\rightarrow$ response. Từ 21/12/2026, \texttt{/api/chat} và \texttt{/api/chat/stream} chạy cùng một đồ thị (bản stream bỏ nút response để phát theo câu).\\
+Planner Agent & \emph{Mới 21/12/2026.} Đọc chỉ số trong câu hỏi bằng bộ phân tích tất định, gộp bộ nhớ phiên, chọn tool (máy tính y khoa, Prediction Agent) trước các bước tri thức; ghi lý do vào trace (\texttt{planner.py}, \texttt{tools.py}).\\
 Rule Agent & Áp dụng các mẫu/quy tắc để nhận diện một số tình huống khẩn cấp, hỏi liều, dữ liệu nhạy cảm và prompt injection. Đây không phải bộ phát hiện ngữ nghĩa đầy đủ.\\
 Conversation Agent & Trả lời ngay lời chào, cảm ơn; không truy xuất (\texttt{agents.py}, \texttt{conversational\_reply}).\\
 Knowledge Agent (RAG) & Viết lại câu hỏi tiếp nối khi có lịch sử; khôi phục dấu nếu câu gõ không dấu; tạo embedding \texttt{bge-m3} và tìm đoạn tương đồng trong Neo4j với ngưỡng cosine 0,53 (\texttt{rag.py}, \texttt{retrieve}).\\
 Knowledge Graph Agent & \emph{Mới ngày 12/11/2026.} Chỉ chạy khi Knowledge Agent đã có ít nhất một nguồn. Nhận diện thực thể trong câu hỏi (HbA1c, hạ đường huyết, béo bụng\dots), lấy quan hệ có ngưỡng số từ đồ thị và kéo đoạn tài liệu gốc mà quan hệ trích dẫn (\texttt{knowledge\_graph.py}, \texttt{lookup}).\\
 Response Agent & Trả lời dựa trên đoạn nhập thủ công và nguồn đồ thị; khi chỉ tìm thấy nguồn web chưa kiểm duyệt thì đưa liên kết thay vì tự tổng hợp. Sau khi sinh, hậu kiểm số: mọi con số phải có trong nguồn hoặc câu hỏi; vi phạm thì sinh lại một lần, vẫn vi phạm thì trả câu an toàn (\texttt{number\_guard.py}, \texttt{rag.guard\_answer}).\\
-Prediction Agent & API kiểm tra biểu mẫu, nạp bộ tiền xử lý, MLP hoặc CNN rồi trả điểm và vết xử lý.\\
-Learning Agent & API dùng chính sách DQN chọn chủ đề trong môi trường giáo dục giả lập; có quy tắc dự phòng nếu chọn chủ đề đã hoàn tất.\\\bottomrule
+Prediction Agent & Chạy mô hình NHANES v2 (CNN 1D) đã nạp sẵn trong bộ nhớ, kiểm hợp đồng mô hình. Từ 21/12/2026 là \emph{tool} trong luồng chat (đủ 4 chỉ số mới chạy, thiếu thì hỏi lại) và vẫn phục vụ trang Đánh giá mô hình (\texttt{prediction.py}).\\
+Learning Agent & Chính sách DQN chọn chủ đề trong môi trường giáo dục giả lập; có quy tắc dự phòng nếu chọn chủ đề đã hoàn tất. Từ 21/12/2026 chạy trong mỗi lượt chat, gợi ý câu hỏi kế tiếp từ các chủ đề đã hỏi trong phiên (\texttt{learning.py}).\\\bottomrule
 \end{longtable}
 \input{noi_dung/02_agent.tex}
 \section{Kiến trúc tổng quan}
@@ -119,7 +120,7 @@ Learning Agent & API dùng chính sách DQN chọn chủ đề trong môi trư�
 \draw[arrow] (kg)--(neo);
 \draw[arrow] (resp.east) -- ++(0.6,0) |- node[lab,pos=0.75,above]{LLM} ([yshift=0.5cm]oll.north) -- (oll.north);
 \end{tikzpicture}}
-\caption{Kiến trúc hiện thực sau nâng cấp 12/11/2026 (khối cam là phần mới). Luồng hỏi đáp, phân loại và mô phỏng là các nhánh API riêng; nhánh hội thoại chào hỏi không vẽ để gọn}\label{fig:architecture}\end{figure}
+\caption{Kiến trúc hiện thực sau nâng cấp 12/11/2026 (khối cam là phần mới của đợt đó; luồng Agent v2 ngày 21/12/2026 ở hình \ref{fig:agent-v2}). Luồng hỏi đáp, phân loại và mô phỏng là các nhánh API riêng; nhánh hội thoại chào hỏi không vẽ để gọn}\label{fig:architecture}\end{figure}
 Các container gồm web, API, MySQL và Neo4j; tunnel là dịch vụ bổ sung. Ollama chạy trên máy host. MySQL chỉ ghi thời điểm và loại sự kiện nếu bật cấu hình lịch sử; không là nguồn huấn luyện hay kho tri thức. Website không tự thu thập dữ liệu trong lúc chat: nguồn được nạp riêng bằng lệnh refresh.
 \subsection{Luồng một lượt hỏi đáp và các node chạy}
 \begin{enumerate}
@@ -196,9 +197,11 @@ Ngày 05/11/2026, danh sách có 18 đoạn thủ công và 25 nguồn web; sau 
 Khởi động Ollama với hai mô hình \texttt{qwen3:4b-instruct}, \texttt{bge-m3} (trước 12/11/2026 là \texttt{nomic-embed-text}); chạy \texttt{docker compose up --build -d}; nạp tài liệu thủ công, nạp đồ thị (\texttt{ml.seed\_graph}) và dùng profile ingest cho các nguồn web. Sáu notebook ban đầu trong \texttt{notebooks/training} đã chạy đầy đủ và lưu các biểu đồ, đầu ra và báo cáo trong \texttt{artifacts/notebook\_runs}. Các artifact này không tự cập nhật model website; mô hình NHANES 15 chỉ số trên web được sao chép cố định từ lần chạy đã chọn để bảo đảm đúng bộ tiền xử lý và ngưỡng. Không đưa mật khẩu, dữ liệu gốc hoặc credential tunnel vào hồ sơ.
 
 \input{noi_dung/05_ket_thuc.tex}
+\section{Nâng cấp Agent v2 (21/12/2026): Planner, tool, bộ nhớ}\label{sec:agentv2}
+\input{noi_dung/08_agent_v2.tex}
 \input{noi_dung/06_gioi_han.tex}
 \section{Kết luận}
-Đồ án đã tích hợp các nhánh hỏi đáp RAG, mô hình phân loại và mô phỏng DQN trong một giao diện. Đợt nâng cấp 12/11/2026 bổ sung Knowledge Graph Agent, chuyển embedding sang \texttt{bge-m3} (hit@3 0,59 $\rightarrow$ 0,95), hậu kiểm số trong câu trả lời, khôi phục dấu, KB đối chiếu ADA 2026 và QĐ 5481, cùng dữ liệu huấn luyện lớn hơn (BRFSS ROC-AUC 0,7648 $\rightarrow$ 0,8217 trên cùng tập test; NHANES 0,9314 $\rightarrow$ 0,9468). Thí nghiệm với 3,8 triệu dòng BRFSS 2015--2023 cho thấy thêm năm không làm tăng ROC-AUC (0,8214 so với 0,8217), còn thêm biến thì có (0,8349); hướng cải thiện là thêm thông tin, không phải thêm dòng. Các minh chứng gồm ảnh chụp giao diện, trace node, báo cáo định lượng và notebook có mã nguồn. Giới hạn chính (mục \ref{sec:gioihan}) gồm chất lượng nguồn chưa được chuyên gia thẩm định, quy tắc an toàn chỉ theo mẫu, mô hình không được hiệu chỉnh/kiểm chứng ở Việt Nam, cùng sự phụ thuộc máy chủ cá nhân. Cần đánh giá RAG bằng bộ câu hỏi có đáp án, thẩm định y khoa, kiểm thử bảo mật, kiểm định ngoài và xác định rõ mục tiêu dữ liệu trước khi mở rộng.
+Đồ án đã tích hợp các nhánh hỏi đáp RAG, mô hình phân loại và mô phỏng DQN trong một giao diện. Đợt nâng cấp 12/11/2026 bổ sung Knowledge Graph Agent, chuyển embedding sang \texttt{bge-m3} (hit@3 0,59 $\rightarrow$ 0,95), hậu kiểm số trong câu trả lời, khôi phục dấu, KB đối chiếu ADA 2026 và QĐ 5481, cùng dữ liệu huấn luyện lớn hơn (BRFSS ROC-AUC 0,7648 $\rightarrow$ 0,8217 trên cùng tập test; NHANES 0,9314 $\rightarrow$ 0,9468). Thí nghiệm với 3,8 triệu dòng BRFSS 2015--2023 cho thấy thêm năm không làm tăng ROC-AUC (0,8214 so với 0,8217), còn thêm biến thì có (0,8349); hướng cải thiện là thêm thông tin, không phải thêm dòng. Đợt Agent v2 (21/12/2026) đưa hệ thống gần mô hình agent của tài liệu môn học hơn: Planner Agent chọn tool, Prediction Agent (CNN NHANES 7 chu kỳ, test 2021--2023 ROC-AUC 0,954) và Learning Agent chạy ngay trong chat, có bộ nhớ phiên và đồ thị 91 thực thể / 132 quan hệ; chọn tool đúng 16/20 câu ở tập giữ lại lần chạy đầu. Các minh chứng gồm ảnh chụp giao diện, trace node, báo cáo định lượng và notebook có mã nguồn. Giới hạn chính (mục \ref{sec:gioihan}) gồm chất lượng nguồn chưa được chuyên gia thẩm định, quy tắc an toàn chỉ theo mẫu, mô hình không được hiệu chỉnh/kiểm chứng ở Việt Nam, cùng sự phụ thuộc máy chủ cá nhân. Cần đánh giá RAG bằng bộ câu hỏi có đáp án, thẩm định y khoa, kiểm thử bảo mật, kiểm định ngoài và xác định rõ mục tiêu dữ liệu trước khi mở rộng.
 \section{Hỏi đáp bảo vệ đồ án (Câu 39--51)}\label{sec:vandap}
 \input{noi_dung/07_van_dap.tex}
 \section*{Tài liệu tham khảo}\addcontentsline{toc}{section}{Tài liệu tham khảo}

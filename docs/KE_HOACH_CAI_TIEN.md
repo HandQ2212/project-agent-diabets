@@ -6,7 +6,22 @@ Viết ngày 21/12/2026, đối chiếu ba tài liệu thầy giao với code nh
 - **[Bảng]** Dàn ý thầy ghi trên bảng, ảnh `IMG_7908.jpeg`.
 - **[Đề]** Đề vấn đáp `examination_50_questions_v2.pdf`, câu 39–51.
 
-Đây là kế hoạch, chưa có mục nào được cài đặt.
+Đây là kế hoạch viết trước khi làm. **Trạng thái 21/12/2026 (nhánh `feature/agent-tools`):**
+
+| Mục | Trạng thái | Ghi chú |
+|---|---|---|
+| A. Mở rộng KG | **Xong** | 91 thực thể, 132 quan hệ, 17 loại quan hệ, 7 nhãn; snapshot 636 node / 950 quan hệ |
+| B. Prediction Agent thành tool trong chat | **Xong** | `prediction.py` (nạp một lần), nguồn `tool://prediction`, thiếu chỉ số thì hỏi lại |
+| C. Máy tính y khoa | **Xong** | `tools.py`: BMI, glucose mg/dL ↔ mmol/L, HbA1c % ↔ mmol/mol |
+| D. Bảng 5 truy vấn × 8 mục | **Xong** | Báo cáo đồ án mục "Nâng cấp Agent v2" |
+| E. Planner chọn tool | **Xong** | `planner.py` tất định; dev 42/42, held-out 16/20 lần đầu (`artifacts/agent_eval/`) |
+| F. Bộ nhớ phiên | **Xong** | `memory` trong API, chỉ giữ ở tab trình duyệt |
+| G. Gợi ý DQN trong chat | **Xong** | `learning.py`, nút gợi ý câu hỏi kế tiếp |
+| H. Đánh giá + Error Analysis | **Một phần** | Chọn tool, hồi quy câu trả lời, bảng lỗi đã có; Recall@k sau khi thêm PDF chưa đo lại |
+| I. Số trang PDF trên UI | Chưa làm | |
+| J, K. GraphRAG, vector index | Chưa làm | |
+| Dữ liệu bước 1–3 | **Xong (khác kế hoạch)** | NHANES 7 chu kỳ 2005–2018 train, 2021–2023 test: 4 chỉ số ROC-AUC 0,954, 15 chỉ số 0,958 (`ml/train_nhanes_v2.py`) |
+| Dữ liệu bước 4–5 | Chưa làm | |
 
 ## 1. Đối chiếu yêu cầu với hiện trạng
 

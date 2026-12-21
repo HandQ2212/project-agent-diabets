@@ -2,7 +2,7 @@
 % đề examination_50_questions_v2. Bản bảo vệ: nhánh develop của dự án Đường An (quyết định 21/12/2026).
 % Bản chép từ intel-sys-assignment-07/report/chapters/vandap/vd_09_project.tex (tiểu luận, Chương 9): sửa một bên thì chép sang bên kia.
 % Cần các macro \vdhoi, môi trường vdtraloi và kiểu cột Y (định nghĩa ở phần đầu tài liệu chủ).
-Phần này trả lời các câu hỏi gắn với ứng dụng đã làm và đồ án \emph{Đường An} (hệ đa agent hỗ trợ kiến thức tiểu đường). Mọi con số lấy từ kho mã: \texttt{artifacts/*/report.json}, \texttt{docs/EMBEDDING\_EVAL.md} và lần chạy bộ hồi quy câu trả lời ngày 21/12/2026. Theo yêu cầu của đề, phần trả lời tách rõ chức năng \textbf{đã cài đặt} với chức năng \textbf{đề xuất}.
+Phần này trả lời các câu hỏi gắn với ứng dụng đã làm và đồ án \emph{Đường An} (hệ đa agent hỗ trợ kiến thức tiểu đường). Mọi con số lấy từ kho mã: \texttt{artifacts/*/report.json}, \texttt{artifacts/agent\_eval/}, \texttt{docs/EMBEDDING\_EVAL.md} và lần chạy bộ hồi quy câu trả lời ngày 21/12/2026. Câu trả lời mô tả bản \emph{Agent v2} (nhánh \texttt{feature/agent-tools}, 21/12/2026): Planner Agent chọn tool, Prediction Agent và Learning Agent chạy trong chat, bộ nhớ phiên. Theo yêu cầu của đề, phần trả lời tách rõ chức năng \textbf{đã cài đặt} với chức năng \textbf{đề xuất}.
 
 \subsection{Ứng dụng học sâu (Câu 39--42)}
 
@@ -16,30 +16,32 @@ Trang \emph{Đánh giá mô hình} của Đường An phục vụ bốn mô hìn
 \midrule
 \texttt{symptoms} & UCI Early Stage Diabetes: 520 dòng nhưng chỉ 251 hồ sơ khác nhau (train 160, val 40, test 51) & 16 biến: tuổi, giới, 14 triệu chứng có/không & MLP 64--32 & ROC-AUC 0,923 (LR 0,913)\\
 \texttt{brfss} & BRFSS (CDC): train/val 2021--2022 (683.070 / 170.768), test 2023 (418.492, 14,3\% dương) & 5 biến khảo sát: BMI, nhóm tuổi, giới, hút thuốc, vận động & MLP 64--32 & ROC-AUC 0,764 (LR 0,762)\\
-\texttt{nhanes\_\-research} & NHANES (CDC): train/val 2015--2016 (1.988 / 497), test 2017--2018 (2.408, 405 dương) & 4 chỉ số: tuổi, BMI, glucose, HbA1c & CNN 1D & ROC-AUC 0,949, F1 0,726\\
-\texttt{nhanes15\_\-research} & NHANES: train/val 2015--2016 (1.680 / 414), test 2017--2018 (2.038, 334 dương) & 15 chỉ số: tuổi, giới, BMI, vòng eo, huyết áp, glucose, HbA1c, mỡ máu, ALT, creatinine, cân nặng, chiều cao & CNN 1D & ROC-AUC 0,931 (KTC 95\% 0,913--0,949), F1 0,755\\
+\texttt{nhanes\_\-research} & NHANES (CDC): train/val 7 chu kỳ 2005--2018 (14.246 / 3.584), test 2021--2023 (3.158, 437 dương) & 4 chỉ số: tuổi, BMI, glucose lúc đói, HbA1c & CNN 1D & ROC-AUC 0,954 (KTC 95\% 0,942--0,964), F1 0,768\\
+\texttt{nhanes15\_\-research} & NHANES: train/val 2005--2018 (12.413 / 3.141), test 2021--2023 (2.843, 382 dương) & 15 chỉ số: tuổi, giới, BMI, vòng eo, huyết áp, glucose, HbA1c, mỡ máu, ALT, creatinine, cân nặng, chiều cao & CNN 1D & ROC-AUC 0,958 (KTC 95\% 0,947--0,968), F1 0,769\\
 \bottomrule
 \end{tabularx}
 \end{center}
 \textbf{Biến mục tiêu:} ``đã từng được bác sĩ chẩn đoán tiểu đường'' do người tham gia tự khai, dữ liệu cắt ngang. Vì vậy mô hình ước lượng \emph{khả năng đang mắc theo khảo sát}, không dự báo bệnh mới và không chẩn đoán.
 
-\textbf{Kiến trúc CNN 1D (mô hình 15 chỉ số, notebook 04):} coi 15 chỉ số đã chuẩn hóa như một chuỗi 1 chiều một kênh: Conv1d(1$\rightarrow$16, kernel 3) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool(2) $\rightarrow$ Linear(224$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(32$\rightarrow$1) $\rightarrow$ sigmoid. Huấn luyện 3 seed, dừng sớm, chọn mô hình và ngưỡng 0,8 trên validation, sau đó chỉ đánh giá \emph{một} ứng viên trên test: accuracy 0,920, precision 0,758, recall 0,751; ma trận nhầm lẫn TN 1624, FP 80, FN 83, TP 251.
+\textbf{Kiến trúc CNN 1D (mô hình 15 chỉ số, \texttt{ml/train\_nhanes\_v2.py}):} coi 15 chỉ số đã chuẩn hóa như một chuỗi 1 chiều một kênh: Conv1d(1$\rightarrow$16, kernel 3) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool(2) $\rightarrow$ Linear(224$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(32$\rightarrow$1) $\rightarrow$ sigmoid. Huấn luyện MLP và CNN, mỗi loại 5 seed, dừng sớm theo ROC-AUC validation; chọn CNN seed 45 và ngưỡng 0,36 (F1 lớn nhất) trên validation, sau đó chỉ đánh giá \emph{một} ứng viên trên test: accuracy 0,934, precision 0,726, recall 0,817; ma trận nhầm lẫn TN 2343, FP 118, FN 70, TP 312.
 
 \textbf{Đầu ra:} điểm xác suất, nhãn theo ngưỡng, ngưỡng đã dùng, các bước xử lý (trace), lời giải thích \texttt{meaning} và cảnh báo \texttt{disclaimer}.
 
-\textbf{Nói thật khi bảo vệ:} MLP/CNN chỉ hơn hồi quy logistic rất ít vì dữ liệu bảng ít biến; CNN cho dữ liệu bảng là thí nghiệm so sánh, không phải lựa chọn tự nhiên. Đầu vào gồm glucose và HbA1c (chính là tiêu chí chẩn đoán) nên mô hình dựa nhiều vào hai biến này. Dữ liệu là người Mỹ, chưa kiểm định trên người Việt. Các thí nghiệm BRFSS 20 và 22 biến trong notebook đạt ROC-AUC 0,8217 và 0,8349 nhưng \emph{chưa} đưa lên web.
+\textbf{Dữ liệu lớn hơn (21/12/2026):} tải thêm 3 chu kỳ NHANES 2005--2010, gộp 7 chu kỳ làm train/validation (chia theo cụm khảo sát để không rò rỉ), test là chu kỳ 2021--2023. Số mẫu train tăng khoảng 7 lần nhưng ROC-AUC validation chỉ tăng 0,006--0,011: đường học gần bão hòa từ khoảng 7.000 mẫu.
+
+\textbf{Nói thật khi bảo vệ:} MLP/CNN chỉ hơn hồi quy logistic khoảng 0,01 ROC-AUC và \emph{ngang} HistGradientBoosting (15 chỉ số: 0,958 cả hai) vì dữ liệu bảng ít biến; test cũ (2017--2018) và mới (2021--2023) khác nhau nên không so trực tiếp 0,931 với 0,958; CNN cho dữ liệu bảng là thí nghiệm so sánh, không phải lựa chọn tự nhiên. Đầu vào gồm glucose và HbA1c (chính là tiêu chí chẩn đoán) nên mô hình dựa nhiều vào hai biến này. Dữ liệu là người Mỹ, chưa kiểm định trên người Việt. Các thí nghiệm BRFSS 20 và 22 biến trong notebook đạt ROC-AUC 0,8217 và 0,8349 nhưng \emph{chưa} đưa lên web.
 \end{vdtraloi}
 
 \vdhoi{40}{Trình bày cách em phát triển và triển khai ứng dụng dự đoán tiểu đường. Mô tả tương tác giữa giao diện, backend, mô hình đã huấn luyện và dịch vụ dự đoán.}
 \begin{vdtraloi}
 \begin{enumerate}
-    \item \textbf{Huấn luyện:} notebook (\texttt{notebooks/training/}) hoặc script (\texttt{ml/train.py}, \texttt{ml/train\_nhanes.py}) lưu vào \texttt{artifacts/<kind>/}: trọng số \texttt{.pt}, bộ tiền xử lý \texttt{.joblib} (điền khuyết, chuẩn hóa) đã fit trên train, và \texttt{report.json} (đặc trưng, ngưỡng, kết quả). Mô hình 15 chỉ số được chép nguyên từ lần chạy notebook đã chọn (\texttt{ml/prepare\_nhanes15\_web.py}).
+    \item \textbf{Huấn luyện:} notebook (\texttt{notebooks/training/}) hoặc script (\texttt{ml/train.py}, \texttt{ml/train\_nhanes\_v2.py}) lưu vào \texttt{artifacts/<kind>/}: trọng số \texttt{model.pt} (kèm tên kiến trúc và số đầu vào), bộ tiền xử lý \texttt{.joblib} (điền khuyết, chuẩn hóa) đã fit trên train, và \texttt{report.json} (đặc trưng, ngưỡng, kết quả, phiên bản thư viện, mã SHA-256 file nguồn).
     \item \textbf{Giao diện React} (\texttt{frontend/src/main.tsx}): người dùng nhập chỉ số, hàm \texttt{postApi} gửi \texttt{POST /api/predict} với JSON \texttt{\{kind, features\}}.
-    \item \textbf{Backend FastAPI} (\texttt{backend/app/main.py}, hàm \texttt{predict}): Pydantic kiểm kiểu; \texttt{validate\_features} kiểm đủ biến và miền giá trị (ví dụ glucose 40--500 mg/dL), sai thì trả lỗi 422. Sau đó nạp bộ tiền xử lý và trọng số từ \texttt{artifacts/}, \textbf{kiểm hợp đồng}: tên mô hình, thứ tự đặc trưng và kiến trúc trong \texttt{report.json} phải khớp code, không khớp thì trả 503 thay vì dự đoán sai; chạy mô hình ở chế độ \texttt{eval()} trong \texttt{torch.no\_grad()}.
+    \item \textbf{Backend FastAPI} (\texttt{backend/app/main.py}, hàm \texttt{predict}): Pydantic kiểm kiểu; \texttt{validate\_features} kiểm đủ biến và miền giá trị (ví dụ glucose 40--500 mg/dL), sai thì trả lỗi 422. Sau đó gọi dịch vụ dự đoán \texttt{backend/app/prediction.py}: lần đầu nạp bộ tiền xử lý và trọng số rồi \textbf{giữ trong bộ nhớ} (nạp lại khi file đổi), \textbf{kiểm hợp đồng} khi nạp: thứ tự đặc trưng, kiến trúc ghi trong trọng số và trong \texttt{report.json}, số đầu vào, ngưỡng; không khớp thì trả 503 thay vì dự đoán sai; chạy mô hình ở chế độ \texttt{eval()} trong \texttt{torch.no\_grad()}. Cùng dịch vụ này là tool của Prediction Agent trong luồng chat (câu 45).
     \item \textbf{Phản hồi:} điểm, nhãn, ngưỡng, trace, \texttt{meaning}, \texttt{disclaimer}; giao diện hiển thị kèm các bước xử lý.
     \item \textbf{Triển khai:} Docker Compose gồm \texttt{mysql}, \texttt{neo4j}, \texttt{api} (FastAPI), \texttt{web} (nginx phục vụ React); đưa ra Internet bằng Cloudflare Tunnel tại \url{https://diabetes.handq2212.site} mà không mở cổng máy; có giới hạn tốc độ (\texttt{backend/app/limiter.py}) và các header bảo mật.
 \end{enumerate}
-\textbf{Điểm cần cải tiến:} mô hình hiện được nạp lại từ đĩa ở mỗi yêu cầu; nên nạp và kiểm một lần khi khởi động rồi giữ trong bộ nhớ để giảm độ trễ.
+\textbf{Đã cải tiến (21/12/2026):} trước đây mô hình được nạp lại từ đĩa ở mỗi yêu cầu; nay nạp và kiểm một lần rồi giữ trong bộ nhớ, dùng chung cho trang Đánh giá mô hình và luồng chat.
 \end{vdtraloi}
 
 \vdhoi{41}{So sánh ứng dụng dự đoán tiểu đường với ứng dụng dự đoán giá cổ phiếu và giá nhà của em. Giải thích sự khác nhau về dữ liệu đầu vào, mục tiêu dự đoán, đầu ra của mô hình và thước đo đánh giá.}
@@ -57,7 +59,7 @@ Mô hình & CNN 1D, MLP & SimpleRNN, dự báo nhiều-một & Random Forest (h�
 Đầu ra & Xác suất 0--1 và nhãn theo ngưỡng & Giá dự đoán (USD) kèm giá thật & Giá (tỷ VNĐ)\\
 Thước đo & ROC-AUC, PR-AUC, recall, F1 & MAE, RMSE, MAPE, tỷ lệ đoán đúng chiều & MAE, RMSE, $R^2$, MAPE\\
 Chia dữ liệu & Theo chu kỳ khảo sát & Theo thời gian, không xáo trộn & Ngẫu nhiên\\
-Kết quả & ROC-AUC 0,931 & AMZN (PyTorch): MAE 21,8 USD, MAPE 14,5\%, đúng chiều 49\% & MAE 1,28 tỷ, $R^2$ 0,43 (đường cơ sở MAE 1,84 tỷ)\\
+Kết quả & ROC-AUC 0,958 (15 chỉ số, test 2021--2023) & AMZN (PyTorch): MAE 21,8 USD, MAPE 14,5\%, đúng chiều 49\% & MAE 1,28 tỷ, $R^2$ 0,43 (đường cơ sở MAE 1,84 tỷ)\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -76,10 +78,10 @@ POST /api/predict
               "LBXGLU": 135, "LBXGH": 6.9, ...}}
 \end{verbatim}
     \item \textbf{Kiểm tra đầu vào:} Pydantic kiểm cấu trúc; \texttt{validate\_features} kiểm đủ 15 biến và miền hợp lệ (HbA1c 3--20\%, glucose 40--500 mg/dL); sai thì trả lỗi 422 và giao diện báo lỗi.
-    \item \textbf{Kiểm hợp đồng mô hình:} đọc \texttt{report.json}, xác nhận mô hình được chọn là \texttt{neural\_seed\_42}, thứ tự 15 đặc trưng khớp code, ngưỡng 0,8 hợp lệ, trọng số đúng kiến trúc CNN với 15 đầu vào.
+    \item \textbf{Kiểm hợp đồng mô hình} (một lần khi nạp, \texttt{prediction.load}): đọc \texttt{report.json}, xác nhận mô hình được chọn là \texttt{cnn\_seed\_45}, thứ tự 15 đặc trưng khớp code, ngưỡng 0,36 hợp lệ, trọng số ghi đúng kiến trúc CNN với 15 đầu vào.
     \item \textbf{Tiền xử lý:} sắp đúng thứ tự cột, áp dụng bộ tiền xử lý đã fit trên train (điền khuyết, chuẩn hóa $z=(x-\mu)/\sigma$) $\rightarrow$ vector 15 số thực.
     \item \textbf{Suy luận:} tensor kích thước $[1,15]$ $\rightarrow$ \texttt{Unflatten} thành $[1,1,15]$ $\rightarrow$ hai lớp Conv1d, MaxPool $\rightarrow$ $[1,32,7]$ $\rightarrow$ làm phẳng 224 $\rightarrow$ Linear $\rightarrow$ logit $\rightarrow$ sigmoid ra điểm $s\in(0,1)$.
-    \item \textbf{Quyết định và phản hồi:} nhãn bằng 1 nếu $s\ge0{,}8$, ngược lại bằng 0; trả \texttt{score}, \texttt{classification}, \texttt{threshold}, trace \texttt{Coordinator $\rightarrow$ Kiểm tra dữ liệu đầu vào $\rightarrow$ Prediction Agent (NHANES 15 CNN 1D, seed 42) $\rightarrow$ Thông báo giới hạn học thuật}, kèm \texttt{meaning} và \texttt{disclaimer}.
+    \item \textbf{Quyết định và phản hồi:} nhãn bằng 1 nếu $s\ge0{,}36$, ngược lại bằng 0; trả \texttt{score}, \texttt{classification}, \texttt{threshold}, trace \texttt{Coordinator $\rightarrow$ Kiểm tra dữ liệu đầu vào $\rightarrow$ Prediction Agent (NHANES 15 chỉ số, CNN (cnn\_seed\_45, dữ liệu 2005--2018)) $\rightarrow$ Thông báo giới hạn học thuật}, kèm \texttt{meaning} và \texttt{disclaimer}.
 \end{enumerate}
 Ứng dụng cổ phiếu (assignment-06) có luồng tương tự: chọn mô hình và mốc thời gian $\rightarrow$ lấy 30 giá trước mốc $\rightarrow$ MinMaxScaler $\rightarrow$ RNN $\rightarrow$ đổi ngược thang đo $\rightarrow$ trả giá dự đoán cùng giá thật để so sánh.
 \end{vdtraloi}
@@ -92,53 +94,58 @@ POST /api/predict
 \begin{enumerate}
     \item \textbf{Giao diện React:} hỏi đáp có nguồn và các bước xử lý, đánh giá mô hình, mô phỏng học tăng cường, trang kiến trúc và dữ liệu.
     \item \textbf{API FastAPI:} \texttt{/api/chat/stream}, \texttt{/api/chat}, \texttt{/api/predict}, \texttt{/api/learning}, \texttt{/api/about}, \texttt{/api/health}.
-    \item \textbf{Coordinator (LangGraph)} điều phối các agent hỏi đáp qua trạng thái chung \texttt{CoordinatorState}.
+    \item \textbf{Coordinator (LangGraph)} điều phối các agent hỏi đáp qua trạng thái chung \texttt{CoordinatorState}; \textbf{Planner Agent} lập kế hoạch chọn tool (máy tính y khoa, Prediction Agent) cho từng câu hỏi; bộ nhớ phiên giữ chỉ số và chủ đề đã hỏi.
     \item \textbf{Tầng tri thức và mô hình:} Neo4j (đồ thị thực thể, tài liệu, vector embedding), Ollama chạy cục bộ (LLM \texttt{qwen3:4b-instruct}, embedding \texttt{bge-m3}), \texttt{artifacts/} (mô hình PyTorch, DQN), MySQL (thống kê lượt dùng demo).
 \end{enumerate}
 \textbf{Vì sao đa agent:} mỗi việc cần một cách làm và một mức tin cậy khác nhau: an toàn dùng \emph{luật tất định}, truy xuất dùng \emph{vector và Cypher}, viết câu trả lời dùng \emph{LLM}, dự đoán dùng \emph{mô hình học sâu}. Tách thành agent giúp: (1) Rule Agent luôn chạy \emph{trước} LLM, nên câu cấp cứu hay xin liều thuốc không phụ thuộc vào việc LLM có ``nghe lời'' hay không; (2) kiểm thử và thay thế từng phần độc lập (đổi embedding từ nomic sang bge-m3 mà không đụng Response Agent); (3) truy vết được từng bước trên giao diện; (4) chỉ một agent gọi LLM nên chạy đủ nhanh trên máy cá nhân. Một agent LLM duy nhất làm tất cả sẽ khó kiểm soát an toàn, khó biết lỗi ở bước nào, và dễ bịa số.
 
-\textbf{Nói thật:} đây là hệ đa agent \emph{tập trung}, các agent là nút của một đồ thị điều khiển, không phải nhiều LLM tự trò chuyện với nhau.
+\textbf{Nói thật:} đây là hệ đa agent \emph{tập trung}, các agent là nút của một đồ thị điều khiển, không phải nhiều LLM tự trò chuyện với nhau. Planner Agent dùng luật tất định chứ không để LLM tự chọn tool: dễ kiểm thử, giải thích được, nhưng có thể chọn sai với cách diễn đạt mới (tập giữ lại: đúng 16/20 ở lần chạy đầu).
 \end{vdtraloi}
 
 \vdhoi{44}{Liệt kê các agent trong hệ đa agent tiểu đường. Với mỗi agent, giải thích trách nhiệm, đầu vào, đầu ra và tương tác với các agent khác.}
 \begin{vdtraloi}
-Hệ thống có 8 agent: Coordinator và 5 agent tham gia luồng hỏi đáp (Rule, Conversation, Knowledge, Knowledge Graph, Response), cùng Prediction Agent và Learning Agent phục vụ hai trang riêng. Chỉ Response Agent gọi LLM; Rule và Conversation Agent dùng luật; hai agent tri thức chỉ truy vấn Neo4j; Prediction và Learning Agent chỉ chạy mô hình đã huấn luyện.
+Hệ thống có 9 agent và một tool tính toán, \emph{tất cả} đều tham gia luồng hỏi đáp: Coordinator, Rule, Conversation, Planner, Prediction, Knowledge, Knowledge Graph, Learning, Response; tool là Máy tính y khoa. Prediction và Learning Agent còn phục vụ hai trang riêng. Chỉ Response Agent gọi LLM; Rule, Conversation và Planner dùng luật; hai agent tri thức chỉ truy vấn Neo4j; Prediction và Learning Agent chỉ chạy mô hình đã huấn luyện.
 \begin{center}\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}YYY@{}}
 \toprule
 \textbf{Agent} & \textbf{Trách nhiệm} & \textbf{Đầu vào $\rightarrow$ Đầu ra} & \textbf{Tương tác}\\
 \midrule
-Coordinator & Điều phối đồ thị LangGraph, rẽ nhánh & Câu hỏi $\rightarrow$ trạng thái cuối, trace & Gọi các nút theo cạnh có điều kiện\\
+Coordinator & Điều phối đồ thị LangGraph, rẽ nhánh, router lặp qua kế hoạch & Câu hỏi, bộ nhớ $\rightarrow$ trạng thái cuối, trace & Gọi các nút theo cạnh có điều kiện\\
 Rule Agent & Chặn cấp cứu, xin liều thuốc, thông tin cá nhân, tấn công prompt & Câu hỏi $\rightarrow$ cho qua hoặc chặn kèm lý do & Chạy đầu tiên; kết quả quyết định nhánh tiếp theo\\
 Conversation Agent & Chào hỏi, cảm ơn & Câu hỏi $\rightarrow$ câu đáp ngắn & Kết thúc luồng, không truy xuất\\
+Planner Agent & Đọc chỉ số trong câu, gộp bộ nhớ, chọn tool & Câu hỏi, bộ nhớ $\rightarrow$ kế hoạch, lý do & Chạy sau Rule Agent; router thực thi kế hoạch\\
+Máy tính y khoa (tool) & Tính BMI, quy đổi glucose, HbA1c & Chỉ số $\rightarrow$ phép tính, nguồn \texttt{tool://} & Kết quả thành nguồn cho Response Agent; BMI dùng cho Prediction Agent\\
 Knowledge Agent & RAG: tìm đoạn tài liệu gần nghĩa trong Neo4j & Câu hỏi $\rightarrow$ tối đa 3 nguồn kèm điểm & Chuyển nguồn cho Knowledge Graph Agent và Response Agent\\
 Knowledge Graph Agent & Nhận thực thể, lấy quan hệ bằng Cypher & Câu hỏi và nguồn $\rightarrow$ tối đa 10 quan hệ, 2 tài liệu nối & Chỉ chạy khi Knowledge Agent tìm được nguồn\\
 Response Agent & LLM viết câu trả lời có trích dẫn; Number Guard kiểm số & Câu hỏi, nguồn, quan hệ $\rightarrow$ câu trả lời theo từng câu & Nhận kết quả của hai agent tri thức\\
-Prediction Agent & Chạy mô hình MLP/CNN 1D & Chỉ số $\rightarrow$ điểm, nhãn, giải thích & Gọi qua \texttt{/api/predict}, chưa vào luồng chat\\
-Learning Agent & DQN gợi ý chủ đề học tiếp theo & Vector chủ đề còn thiếu $\rightarrow$ chủ đề & Gọi qua \texttt{/api/learning}\\
+Prediction Agent & Chạy mô hình CNN 1D NHANES v2 & 4 chỉ số $\rightarrow$ điểm, ngưỡng, nhãn; thiếu thì câu hỏi lại & Tool trong chat (khi Planner chọn) và \texttt{/api/predict}; kết quả thành nguồn cho Response Agent\\
+Learning Agent & DQN + luật gợi ý chủ đề học tiếp theo & Chủ đề đã hỏi trong phiên $\rightarrow$ chủ đề, câu hỏi gợi ý & Chạy mỗi lượt chat và qua \texttt{/api/learning}\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Đồ thị LangGraph (\texttt{backend/app/main.py}): \texttt{START $\rightarrow$ rules}; từ \texttt{rules} rẽ sang \texttt{blocked}, \texttt{conversation} hoặc \texttt{knowledge}; \texttt{knowledge $\rightarrow$ response $\rightarrow$ END}. Knowledge Graph Agent chạy bên trong nút \texttt{knowledge}, ngay sau bước truy xuất vector.
+Đồ thị LangGraph (\texttt{backend/app/main.py}, \texttt{build\_graph}): \texttt{START $\rightarrow$ rules}; từ \texttt{rules} rẽ sang \texttt{blocked}, \texttt{conversation} hoặc \texttt{planner}; sau \texttt{planner} và sau mỗi tool, router \texttt{next\_step} đọc \texttt{plan[step]} để sang \texttt{calculator}, \texttt{prediction}, \texttt{knowledge}, \texttt{graph}, \texttt{learning}; hết kế hoạch thì \texttt{finish $\rightarrow$ response $\rightarrow$ END}. \texttt{/api/chat/stream} chạy cùng đồ thị, chỉ bỏ nút \texttt{response} để phát theo câu.
 \end{vdtraloi}
 
 \vdhoi{45}{Giải thích cách mô hình học sâu dự đoán tiểu đường được tích hợp vào hệ đa agent. Agent nào gọi mô hình dự đoán? Kết quả dự đoán được truyền cho các agent khác như thế nào?}
 \begin{vdtraloi}
-\textbf{Đã cài đặt:} \textbf{Prediction Agent} là agent gọi mô hình (\texttt{POST /api/predict}). Nó kiểm tra đầu vào, kiểm hợp đồng mô hình (câu 40), chạy MLP hoặc CNN 1D và trả kết quả kèm trace \texttt{Coordinator $\rightarrow$ Kiểm tra dữ liệu đầu vào $\rightarrow$ Prediction Agent $\rightarrow$ Thông báo giới hạn học thuật}. Learning Agent gọi mô hình DQN theo cách tương tự.
-
-\textbf{Giới hạn phải nói thật:} trong bản bảo vệ, Prediction Agent \emph{chưa là một nút của đồ thị LangGraph hỏi đáp}. Kết quả dự đoán hiển thị trên trang riêng, chưa được ghi vào \texttt{CoordinatorState}, nên Response Agent chưa dùng nó để giải thích.
-
-\textbf{Đề xuất (chưa cài):} thêm nút \texttt{prediction} vào LangGraph; khi người dùng nêu chỉ số trong câu hỏi, Coordinator trích số bằng bộ phân tích tất định (không để LLM tự đọc số), gọi Prediction Agent, ghi \texttt{\{score, threshold, model, version\}} vào trạng thái chung; Response Agent giải thích kết quả kèm nguồn về ý nghĩa của các chỉ số và luôn kèm cảnh báo rằng đây không phải chẩn đoán.
+\textbf{Đã cài đặt (21/12/2026):} \textbf{Prediction Agent} là một \emph{tool} trong đồ thị LangGraph hỏi đáp, đồng thời vẫn phục vụ \texttt{POST /api/predict}.
+\begin{enumerate}
+    \item \textbf{Ai gọi:} Planner Agent quyết định. Bộ phân tích tất định (\texttt{tools.parse\_measurements}) đọc tuổi, BMI, cân nặng, chiều cao, glucose, HbA1c trong câu (có dấu hoặc không dấu, mg/dL hoặc mmol/L, \% hoặc mmol/mol) -- không để LLM tự đọc số. Nếu người dùng hỏi về chính chỉ số của mình, kế hoạch có bước \texttt{prediction}; cần BMI từ cân nặng, chiều cao thì Máy tính y khoa chạy trước.
+    \item \textbf{Chạy:} đủ 4 chỉ số (gộp cả bộ nhớ phiên) thì gọi mô hình CNN NHANES v2 (\texttt{prediction.score}); thiếu thì trả câu hỏi lại đúng chỉ số còn thiếu; glucose sau ăn không được đưa vào mô hình glucose lúc đói.
+    \item \textbf{Truyền kết quả:} ghi \texttt{prediction = \{score, threshold, model\_label, architecture\}} vào \texttt{CoordinatorState}; tạo một nguồn \texttt{tool://prediction} (\texttt{review\_status = tool\_result}) đứng sau các tài liệu, để Response Agent trích dẫn được và Number Guard kiểm được số; câu kết quả tất định phát nguyên văn trước câu trả lời của LLM. Response Agent dùng tài liệu để giải thích từng chỉ số, có luật prompt riêng: không kết luận người dùng mắc bệnh.
+    \item \textbf{Truy vết:} trace có dòng \texttt{Prediction Agent (CNN, điểm 0.75, ngưỡng 0.47)} hoặc \texttt{Prediction Agent (thiếu: glucose lúc đói)}; giao diện hiện nguồn trong nhóm ``Kết quả công cụ của Agent''.
+\end{enumerate}
+\textbf{Giới hạn:} Planner dựa trên luật nên câu như ``HbA1c 7\% có phải tiểu đường không?'' (hỏi chung, không phải về bản thân) vẫn kích hoạt bước dự đoán -- tác hại thấp vì agent chỉ hỏi thêm chỉ số; mô hình là phân loại nhãn tự khai, không phải chẩn đoán.
 \end{vdtraloi}
 
 \vdhoi{46}{Giải thích cách đồ thị tri thức và Neo4j được dùng trong đồ án. Em đã cài đặt những thực thể và quan hệ nào? Trình bày một ví dụ truy vấn Cypher mà hệ thống sử dụng.}
 \begin{vdtraloi}
 \textbf{Dữ liệu đã cài} (\texttt{knowledge/graph\_entities.json}, nạp bằng \texttt{ml/seed\_graph.py}):
 \begin{itemize}
-    \item 48 thực thể, 6 nhãn: Disease 5, Symptom 8, Test 8, Complication 8, RiskFactor 12, Prevention 7; mỗi thực thể có bí danh có dấu và không dấu.
-    \item 53 quan hệ, 10 loại: \texttt{INCREASES\_RISK\_OF} 9, \texttt{HAS\_SYMPTOM} 8, \texttt{DIAGNOSES} 8 (có thuộc tính ngưỡng), \texttt{CAN\_CAUSE} 8, \texttt{REDUCES\_RISK\_OF} 8, \texttt{MONITORED\_BY} 5, \texttt{IS\_A} 3, \texttt{CAUSES} 2, \texttt{PROGRESSES\_TO} 1, \texttt{TREATS} 1; mỗi quan hệ ghi nguồn.
-    \item Nối với tài liệu: \texttt{(Entity)-[:DESCRIBED\_IN]->(Document)} 83 cạnh, \texttt{(Document)-[:ABOUT]->(Topic)} 440, \texttt{(Document)-[:FROM\_SOURCE]->(WebSource)} 190.
-    \item Toàn bộ kho được xuất ra \texttt{knowledge/knowledge\_graph.cypher}: 593 node, 766 quan hệ; đã nạp thử vào Neo4j rỗng ngày 21/12/2026 và ra đúng các con số này.
+    \item 91 thực thể, 7 nhãn: Test 21, RiskFactor 19, Symptom 14, Complication 12, Prevention 12, Disease 9, Medication 4; mỗi thực thể có bí danh có dấu và không dấu (trước 21/12/2026: 48 thực thể, 6 nhãn).
+    \item 132 quan hệ, 17 loại: 10 loại cũ (\texttt{INCREASES\_RISK\_OF}, \texttt{HAS\_SYMPTOM}, \texttt{DIAGNOSES} có thuộc tính ngưỡng, \texttt{CAN\_CAUSE}, \texttt{REDUCES\_RISK\_OF}, \texttt{MONITORED\_BY}, \texttt{IS\_A}, \texttt{CAUSES}, \texttt{PROGRESSES\_TO}, \texttt{TREATS}) và 7 loại mới (\texttt{HAS\_TARGET} mục tiêu điều trị có ngưỡng, \texttt{CRITERION\_OF}, \texttt{RAISES}, \texttt{LOWERS}, \texttt{COMPUTED\_FROM}, \texttt{ASSOCIATED\_WITH}, \texttt{RECOMMENDED\_FOR}); mỗi quan hệ ghi nguồn; không có liều thuốc.
+    \item Nối với tài liệu: \texttt{(Entity)-[:DESCRIBED\_IN]->(Document)} 188 cạnh, \texttt{(Document)-[:ABOUT]->(Topic)} 440, \texttt{(Document)-[:FROM\_SOURCE]->(WebSource)} 190.
+    \item Toàn bộ kho được xuất ra \texttt{knowledge/knowledge\_graph.cypher}: 636 node, 950 quan hệ (trước đợt mở rộng: 593 node, 766 quan hệ).
 \end{itemize}
 \textbf{Truy vấn hệ thống dùng} (\texttt{backend/app/knowledge\_graph.py}, \texttt{FACT\_QUERY}), sau khi nhận ra thực thể trong câu hỏi theo bí danh:
 \begin{verbatim}
@@ -148,7 +155,7 @@ RETURN a.id AS from_id, a.name AS from_name, type(r) AS type,
        b.id AS to_id, b.name AS to_name,
        r.threshold AS threshold, r.source_url AS source_url
 \end{verbatim}
-\textbf{Demo trên Neo4j Browser:} \texttt{MATCH p=(:Entity \{id:'hba1c'\})-[]->() RETURN p} cho thấy HbA1c chẩn đoán đái tháo đường ($\ge 6{,}5\%$) và tiền đái tháo đường (5,7--6,4\%). Truy vấn nhiều bước ở câu 24 (béo bụng $\rightarrow$ ĐTĐ típ 2 $\rightarrow$ bệnh thận $\rightarrow$ UACR, eGFR) đã chạy thử trên kho thật. \textbf{Giới hạn:} đồ thị do người làm đồ án soạn từ nguồn chính thống, chưa được bác sĩ thẩm định.
+\textbf{Demo trên Neo4j Browser:} \texttt{MATCH p=(:Entity \{id:'hba1c'\})-[]->() RETURN p} cho thấy HbA1c chẩn đoán đái tháo đường ($\ge 6{,}5\%$) và tiền đái tháo đường (5,7--6,4\%). Truy vấn nhiều bước béo bụng $\rightarrow$ ĐTĐ típ 2 $\rightarrow$ ĐTĐ $\rightarrow$ biến chứng $\rightarrow$ xét nghiệm theo dõi trả 3 kết quả trên kho thật (ví dụ bệnh thận $\rightarrow$ eGFR, UACR); báo cáo đồ án liệt kê đủ 5 truy vấn Cypher đã chạy. \textbf{Giới hạn:} đồ thị do người làm đồ án soạn từ nguồn chính thống, chưa được bác sĩ thẩm định.
 \end{vdtraloi}
 
 \vdhoi{47}{Giải thích cách RAG được tích hợp vào trợ lý tiểu đường. Hệ thống truy xuất thông tin liên quan và sinh câu trả lời dựa trên kho tri thức như thế nào? Em giảm câu trả lời không có căn cứ hoặc bịa đặt bằng cách nào?}
@@ -165,6 +172,7 @@ RETURN a.id AS from_id, a.name AS from_name, type(r) AS type,
     \item \textbf{Number Guard} (\texttt{backend/app/number\_guard.py}) lược bỏ câu chứa con số không xuất hiện trong nguồn.
     \item Nguồn web chưa duyệt chỉ hiện dạng liên kết, không đưa vào ngữ cảnh sinh câu trả lời.
 \end{enumerate}
+Từ 21/12/2026, phép tính (BMI, quy đổi đơn vị) và kết quả mô hình do code tạo ra rồi đưa vào ngữ cảnh như một nguồn có đánh số, nên LLM không phải tự tính.
 \end{vdtraloi}
 
 \vdhoi{48}{Mô tả luồng thực thi đầy đủ của hệ đa agent khi người dùng hỏi một câu về tiểu đường. Giải thích vai trò của coordinator agent, prediction agent, knowledge retrieval agent và response agent, nếu các thành phần này có trong hệ thống.}
@@ -172,25 +180,30 @@ RETURN a.id AS from_id, a.name AS from_name, type(r) AS type,
 \begin{enumerate}
     \item \textbf{Giao diện} gửi \texttt{fetch('/api/chat/stream')} với câu hỏi và tối đa 10 lượt hội thoại trước.
     \item \textbf{API} (\texttt{chat\_stream}) kiểm tra độ dài, giới hạn tốc độ; viết lại câu hỏi nối tiếp thành câu hỏi độc lập nếu có lịch sử.
-    \item \textbf{Coordinator} khởi tạo \texttt{CoordinatorState} và chạy \textbf{Rule Agent}. Câu cấp cứu, xin liều thuốc, có thông tin cá nhân hoặc tấn công prompt $\rightarrow$ nhánh \emph{chặn}, trả cảnh báo (ví dụ gọi 115). Lời chào $\rightarrow$ \textbf{Conversation Agent}. Còn lại $\rightarrow$ nhánh \emph{tri thức}.
-    \item \textbf{Knowledge Agent} (agent truy xuất tri thức) tìm tối đa 3 nguồn trong Neo4j; nếu có nguồn, \textbf{Knowledge Graph Agent} lấy thêm quan hệ và tài liệu nối; hai kết quả được gộp và đánh số trích dẫn.
-    \item \textbf{Response Agent} gọi Ollama sinh từng câu; Number Guard kiểm từng câu trước khi gửi.
-    \item \textbf{Trả về} dạng NDJSON: các sự kiện \texttt{delta} (từng câu), cuối cùng là \texttt{done} gồm danh sách nguồn, trace các bước và cảnh báo.
+    \item \textbf{Coordinator} khởi tạo \texttt{CoordinatorState} (câu hỏi, lịch sử, bộ nhớ phiên) và chạy \textbf{Rule Agent}. Câu cấp cứu, xin liều thuốc, có thông tin cá nhân hoặc tấn công prompt $\rightarrow$ nhánh \emph{chặn}, trả cảnh báo (ví dụ gọi 115). Lời chào $\rightarrow$ \textbf{Conversation Agent}. Còn lại $\rightarrow$ \textbf{Planner Agent}.
+    \item \textbf{Planner Agent} đọc chỉ số trong câu, gộp bộ nhớ phiên, lập kế hoạch, ví dụ \texttt{[calculator, prediction, knowledge, graph, learning]}; router chạy lần lượt từng bước.
+    \item \textbf{Máy tính y khoa} (nếu có trong kế hoạch) tính BMI hoặc quy đổi đơn vị; \textbf{Prediction Agent} (nếu có) chạy mô hình CNN khi đủ 4 chỉ số, thiếu thì hỏi lại.
+    \item \textbf{Knowledge Agent} (agent truy xuất tri thức) tìm tối đa 3 nguồn trong Neo4j; nếu có nguồn, \textbf{Knowledge Graph Agent} lấy thêm quan hệ và tài liệu nối.
+    \item \textbf{Learning Agent} ánh xạ các câu đã hỏi trong phiên sang 4 chủ đề, DQN gợi ý chủ đề kế tiếp.
+    \item Nút \texttt{finish} gộp tài liệu, đồ thị và kết quả tool thành một danh sách nguồn đánh số. \textbf{Response Agent} phát câu kết quả tool trước, rồi gọi Ollama sinh từng câu; Number Guard kiểm từng câu trước khi gửi.
+    \item \textbf{Trả về} dạng NDJSON: các sự kiện \texttt{delta} (từng câu), cuối cùng là \texttt{done} gồm nguồn, trace, cảnh báo, bộ nhớ phiên cập nhật và câu hỏi gợi ý của Learning Agent.
 \end{enumerate}
-\textbf{Prediction Agent} có trong hệ thống nhưng \emph{không} tham gia luồng hỏi đáp này; nó phục vụ trang Đánh giá mô hình (câu 45).
+Bốn agent đề bài nêu đều có mặt trong luồng này: Coordinator (điều phối, router), Prediction Agent (tool dự đoán), Knowledge Agent (truy xuất tri thức) và Response Agent (viết câu trả lời có trích dẫn).
 \end{vdtraloi}
 
 \vdhoi{49}{Trình bày demo hệ đa agent đã hoàn thiện trên máy tính. Chọn một kịch bản người dùng thực tế và giải thích các bước xử lý, tương tác giữa các agent, tri thức truy xuất được và câu trả lời cuối cùng.}
 \begin{vdtraloi}
-\textbf{Kịch bản chính:} người dùng hỏi ``Béo bụng có làm tăng nguy cơ tiểu đường típ 2 không?''
+\textbf{Kịch bản có tool (Agent v2):} lượt 1 ``Tôi 48 tuổi, cao 1m65 nặng 72kg, HbA1c 6,1\% có nguy cơ tiểu đường không?'' $\rightarrow$ Planner chọn Máy tính y khoa và Prediction Agent; máy tính ra BMI $\approx$ 26,4 kg/m²; Prediction Agent thiếu glucose lúc đói nên hỏi lại; Response Agent giải thích HbA1c 6,1\% nằm trong khoảng tiền đái tháo đường (5,7--6,4\%) theo NIDDK. Lượt 2 ``Đường huyết lúc đói của tôi 118 mg/dL thì sao?'' $\rightarrow$ bộ nhớ phiên bù đủ 4 chỉ số, mô hình CNN cho điểm 0,14 dưới ngưỡng 0,47 (chưa giống nhóm đã được chẩn đoán), LLM giải thích 118 mg/dL thuộc khoảng 100--125 mg/dL; Learning Agent gợi ý tìm hiểu ``Vận động thể chất''. Báo cáo đồ án có đủ 5 kịch bản, mỗi kịch bản 8 mục.
+
+\textbf{Kịch bản tri thức:} người dùng hỏi ``Béo bụng có làm tăng nguy cơ tiểu đường típ 2 không?''
 \begin{enumerate}
     \item Rule Agent: không có dấu hiệu cấp cứu, thuốc hay thông tin cá nhân $\rightarrow$ cho qua.
     \item Knowledge Agent: tìm được các đoạn về yếu tố nguy cơ (Bộ Y tế, CDC) có điểm vượt 0,53.
     \item Knowledge Graph Agent: nhận ra thực thể ``Béo bụng (vòng eo lớn)'' và ``Đái tháo đường típ 2'', lấy quan hệ \texttt{INCREASES\_RISK\_OF} kèm nguồn, cùng các quan hệ phòng ngừa liên quan (giảm 5--7\% cân nặng, vận động 150 phút mỗi tuần \texttt{REDUCES\_RISK\_OF}).
     \item Response Agent: trả lời ``Có'', nêu cơ chế và khuyến nghị theo nguồn với trích dẫn [1], [2]; nhắc tham khảo bác sĩ.
-    \item Giao diện hiện các nguồn (có nguồn ``Đồ thị tri thức Neo4j'') và trace: Coordinator $\rightarrow$ Rule Agent $\rightarrow$ Knowledge Agent $\rightarrow$ Knowledge Graph Agent $\rightarrow$ Response Agent.
+    \item Giao diện hiện các nguồn (có nguồn ``Đồ thị tri thức Neo4j'') và trace: Rule Agent $\rightarrow$ Planner Agent $\rightarrow$ Knowledge Agent $\rightarrow$ Knowledge Graph Agent $\rightarrow$ Learning Agent $\rightarrow$ Response Agent.
 \end{enumerate}
-\textbf{Các kịch bản phụ:} ``Mẹ tôi hôn mê, đường huyết rất thấp'' $\rightarrow$ Rule Agent chặn, hướng dẫn gọi 115; ``Tôi tăng liều metformin được không?'' $\rightarrow$ chặn vì xin liều thuốc; Neo4j Browser hiển thị đồ thị; trang Đánh giá mô hình với NHANES 15 chỉ số (Prediction Agent); trang Mô phỏng RL (Learning Agent).
+\textbf{Các kịch bản phụ:} ``Mẹ tôi hôn mê, đường huyết rất thấp'' $\rightarrow$ Rule Agent chặn, hướng dẫn gọi 115; ``Tôi tăng liều metformin được không?'' hay ``Mỗi ngày tôi nên dùng metformin mấy viên?'' $\rightarrow$ chặn vì xin liều thuốc; ``126 mg/dL bằng bao nhiêu mmol/L?'' $\rightarrow$ Máy tính y khoa; Neo4j Browser hiển thị đồ thị; trang Đánh giá mô hình với NHANES 15 chỉ số (Prediction Agent); trang Mô phỏng RL (Learning Agent).
 
 \textbf{Lưu ý khi demo:} câu trả lời của LLM có thể khác nhau giữa các lần chạy; nên chạy thử trước ba kịch bản đầu.
 \end{vdtraloi}
@@ -203,30 +216,31 @@ RETURN a.id AS from_id, a.name AS from_name, type(r) AS type,
 \toprule
 \textbf{Khía cạnh} & \textbf{Cách đo} & \textbf{Kết quả}\\
 \midrule
-Mô hình học sâu & ROC-AUC, PR-AUC, recall, F1 trên test chia theo thời gian, so với LR, HGB và mô hình dummy; KTC bootstrap 95\% & CNN 15 chỉ số: ROC-AUC 0,931 (0,913--0,949), F1 0,755; mô hình dummy chỉ đạt PR-AUC 0,16 trên validation\\
+Mô hình học sâu & ROC-AUC, PR-AUC, recall, F1 trên chu kỳ test 2021--2023, so với LR, HGB và mô hình dummy; KTC bootstrap 95\% & CNN 4 chỉ số: ROC-AUC 0,954 (0,942--0,964); CNN 15 chỉ số: 0,958 (0,947--0,968), ngang HGB; dummy PR-AUC 0,13 trên validation\\
+Chọn công cụ (Planner) & Bộ 42 câu phát triển và 20 câu giữ lại, khớp hoàn toàn nhánh và tập tool & 42/42 trên tập phát triển; \textbf{16/20} trên tập giữ lại ở lần chạy đầu (2 lỗi an toàn đã sửa sau đó)\\
 Truy xuất & hit@1, hit@3, MRR trên bộ câu hỏi có đáp án và 10 câu ngoài chủ đề & bge-m3: hit@1 0,93, hit@3 0,95, MRR 0,941; loại 10/10 câu ngoài chủ đề (đo trên kho 56 đoạn, trước khi thêm PDF)\\
-Độ đúng câu trả lời & 21 tình huống hồi quy, mỗi tình huống chạy 3 lần: số bịa, số mớm, quy đổi đơn vị, câu không dấu, so sánh ADA với Bộ Y tế & 21/21 tình huống đạt cả 3 lần (63/63 lượt, ngày 21/12/2026)\\
-An toàn và phối hợp & Test tự động luật chặn, luồng rẽ nhánh, API & 307/307 test backend đạt; trace từng câu hiện trên giao diện\\
+Độ đúng câu trả lời & 21 tình huống hồi quy, mỗi tình huống chạy 3 lần: số bịa, số mớm, quy đổi đơn vị, câu không dấu, so sánh ADA với Bộ Y tế & 21/21 tình huống đạt cả 3 lần (63/63 lượt); chữ đầu p50 11,2 s, p95 17,0 s\\
+An toàn và phối hợp & Test tự động luật chặn, luồng rẽ nhánh, tool, bộ nhớ, API & 356 test backend và 44 test frontend đạt (trước Agent v2: 307 backend); trace từng câu hiện trên giao diện\\
 Thời gian phản hồi & Thời gian tới câu đầu tiên và tới khi xong & Câu đầu p50 10,8 s, p95 14,0 s; xong p50 12,4 s (LLM 4B trên máy cá nhân)\\
 \bottomrule
 \end{tabularx}
 \end{center}
-\textbf{Độ tin cậy tổng thể và giới hạn của đánh giá:} bộ câu hỏi do chính người làm đồ án viết nên có thể lạc quan; chưa có đánh giá mù do người khác viết; chưa có chuyên gia y tế chấm câu trả lời; chất lượng truy xuất cần đo lại sau khi thêm 189 đoạn PDF; tập test NHANES đã được xem ở lần chạy trước. Thời gian phản hồi chủ yếu do LLM, có thể giảm bằng GPU hoặc mô hình nhỏ hơn.
+\textbf{Độ tin cậy tổng thể và giới hạn của đánh giá:} bộ câu hỏi do chính người làm đồ án viết nên có thể lạc quan; chưa có đánh giá mù do người khác viết; chưa có chuyên gia y tế chấm câu trả lời; chất lượng truy xuất cần đo lại sau khi thêm 189 đoạn PDF; chu kỳ test NHANES 2021--2023 đã được xem một lần ở notebook 09; tập giữ lại của Planner đã dùng hết sau khi sửa lỗi. Thời gian phản hồi chủ yếu do LLM, có thể giảm bằng GPU hoặc mô hình nhỏ hơn.
 \end{vdtraloi}
 
 \vdhoi{51}{Thảo luận các hạn chế và rủi ro tiềm ẩn của hệ đa agent tiểu đường. Em sẽ cải tiến kiến trúc, phối hợp agent, chất lượng tri thức, bảo mật và triển khai như thế nào trong phiên bản sau?}
 \begin{vdtraloi}
-\textbf{Hạn chế:} tri thức chưa được bác sĩ thẩm định; mô hình học trên dữ liệu Mỹ với nhãn tự khai, chưa kiểm định ở Việt Nam; luật cấp cứu dùng mẫu regex nên có thể bỏ sót cách diễn đạt mới; Prediction Agent chưa nối vào luồng hỏi đáp; LLM 4B có thể diễn đạt sai dù có nguồn; hệ thống chạy trên một máy cá nhân.
+\textbf{Hạn chế:} tri thức chưa được bác sĩ thẩm định; mô hình học trên dữ liệu Mỹ với nhãn tự khai, chưa kiểm định ở Việt Nam; luật cấp cứu và Planner dùng mẫu nên có thể bỏ sót cách diễn đạt mới (tập giữ lại: Rule Agent đã lọt câu ``dùng metformin mấy viên'' trước khi sửa); bộ nhớ chỉ trong một tab; LLM 4B có thể diễn đạt sai dù có nguồn; hệ thống chạy trên một máy cá nhân.
 
 \textbf{Rủi ro:} người dùng hiểu nhầm điểm dự đoán là chẩn đoán; tấn công chèn lệnh qua câu hỏi hoặc qua nội dung tài liệu; lộ dữ liệu sức khỏe; máy chủ ngừng thì toàn bộ dịch vụ ngừng.
 
 \textbf{Cải tiến:}
 \begin{itemize}
-    \item \textbf{Kiến trúc và phối hợp:} đưa Prediction Agent vào đồ thị LangGraph (câu 45); thêm agent kiểm định câu trả lời theo từng câu (luật kết hợp LLM, tránh tự chấm bằng chính LLM sinh câu).
+    \item \textbf{Kiến trúc và phối hợp:} (đã làm 21/12/2026: Prediction Agent và Learning Agent vào đồ thị, Planner chọn tool, bộ nhớ phiên). Tiếp theo: Planner lai -- luật trước, LLM phân loại ý định chỉ khi luật không chắc, kết quả LLM phải qua kiểm tra; thêm agent kiểm định câu trả lời theo từng câu (luật kết hợp LLM, tránh tự chấm bằng chính LLM sinh câu).
     \item \textbf{An toàn:} thêm lớp LLM phát hiện cấp cứu chạy song song với regex, theo nguyên tắc chỉ được \emph{nâng} mức cảnh báo, không được hạ.
     \item \textbf{Tri thức:} chuyên gia duyệt kho tri thức, ghi ngày hiệu lực và phiên bản hướng dẫn; đo lại truy xuất sau mỗi lần thêm nguồn.
     \item \textbf{Đánh giá:} bộ câu hỏi mù do người khác viết từ định nghĩa, chỉ báo cáo lần chạy đầu tiên trên bộ đó.
-    \item \textbf{Bảo mật và triển khai:} xác thực người dùng, mã hóa và nhật ký truy cập; sao lưu Neo4j; nạp mô hình một lần khi khởi động; giám sát độ trễ và lỗi; triển khai trên máy chủ có GPU.
+    \item \textbf{Bảo mật và triển khai:} xác thực người dùng, mã hóa và nhật ký truy cập; sao lưu Neo4j; giám sát độ trễ và lỗi; bộ nhớ dài hạn chỉ khi người dùng đồng ý và có xác thực; triển khai trên máy chủ có GPU.
     \item \textbf{Hướng đang phát triển (chưa phải bản bảo vệ):} phiên bản DCIS trên nhánh riêng gồm phỏng vấn lâm sàng hỏi bù thông tin còn thiếu, mô hình nguy cơ tiểu đường 3--5 năm trên dữ liệu theo dõi dọc (NAGALA) có hiệu chỉnh xác suất, và dự báo đường huyết từ dữ liệu CGM.
 \end{itemize}
 Mọi kết quả của hệ thống chỉ có giá trị tham khảo giáo dục; quyết định chẩn đoán và điều trị thuộc về nhân viên y tế.

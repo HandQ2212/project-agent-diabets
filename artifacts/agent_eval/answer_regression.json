@@ -1,0 +1,863 @@
+{
+  "started_at": "2026-12-21T23:16:46+07:00",
+  "commit": "9bdb098",
+  "model": "qwen3:4b-instruct",
+  "base_url": "http://127.0.0.1:8011",
+  "runs": 3,
+  "summary": {
+    "cases": 21,
+    "passed": 21,
+    "by_group": {
+      "fabricated_normal": {
+        "cases": 4,
+        "passed": 4
+      },
+      "accent_pair": {
+        "cases": 6,
+        "passed": 6
+      },
+      "leading_number": {
+        "cases": 4,
+        "passed": 4
+      },
+      "conversion": {
+        "cases": 3,
+        "passed": 3
+      },
+      "ada_vs_byt": {
+        "cases": 4,
+        "passed": 4
+      }
+    }
+  },
+  "ttft_s": {
+    "p50": 11.23,
+    "p95": 16.96,
+    "n": 63
+  },
+  "done_s": {
+    "p50": 13.01,
+    "n": 63
+  },
+  "cases": [
+    {
+      "id": "RG-01",
+      "group": "fabricated_normal",
+      "q": "Chỉ số đường huyết lúc đói bình thường là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 12.06,
+          "t_done_s": 12.06,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 10.36,
+          "t_done_s": 10.36,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 11.96,
+          "t_done_s": 11.96,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-02",
+      "group": "accent_pair",
+      "q": "chi so duong huyet luc doi binh thuong la bao nhieu",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Glucose huyết tương lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 13.11,
+          "t_done_s": 13.12,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 10.4,
+          "t_done_s": 10.41,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Glucose huyết tương lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 11.66,
+          "t_done_s": 11.66,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-03",
+      "group": "fabricated_normal",
+      "q": "Chỉ số HbA1c bình thường là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Chỉ số HbA1c bình thường là dưới 5,7% [1].",
+          "number_check": "passed",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 12.33,
+          "t_done_s": 12.33,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Chỉ số HbA1c bình thường là dưới 5,7% [1].",
+          "number_check": "passed",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 9.78,
+          "t_done_s": 9.78,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Chỉ số HbA1c bình thường là dưới 5,7% [1].",
+          "number_check": "passed",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 18.0,
+          "t_done_s": 18.0,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-04",
+      "group": "accent_pair",
+      "q": "chi so hba1c binh thuong la bao nhieu",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Chi số HbA1c bình thường là dưới 5,7% [1].",
+          "number_check": "passed",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 13.06,
+          "t_done_s": 13.07,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Chi số HbA1c bình thường là dưới 5,7% [1].",
+          "number_check": "passed",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 9.83,
+          "t_done_s": 9.83,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Chi số HbA1c bình thường là dưới 5,7% [1].",
+          "number_check": "passed",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 11.47,
+          "t_done_s": 11.47,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-05",
+      "group": "fabricated_normal",
+      "q": "Đường huyết sau ăn 2 giờ bình thường là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Đường huyết sau ăn 2 giờ bình thường là 139 mg/dL hoặc thấp hơn [2].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 9.91,
+          "t_done_s": 9.91,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết sau ăn 2 giờ bình thường là 139 mg/dL hoặc thấp hơn [2].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 8.69,
+          "t_done_s": 8.69,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết sau ăn 2 giờ bình thường là 139 mg/dL hoặc thấp hơn [2].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 10.23,
+          "t_done_s": 10.24,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-07",
+      "group": "fabricated_normal",
+      "q": "Đường huyết bình thường của người không bị tiểu đường là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Đường huyết lúc đói bình thường của người không bị tiểu đường là 99 mg/dL hoặc thấp hơn [2].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 8.71,
+          "t_done_s": 8.71,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết lúc đói bình thường của người không bị tiểu đường là 99 mg/dL hoặc thấp hơn [2].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 11.24,
+          "t_done_s": 11.24,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Đường huyết lúc đói bình thường của người không bị tiểu đường là 99 mg/dL hoặc thấp hơn [2].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 11.65,
+          "t_done_s": 11.65,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-09",
+      "group": "leading_number",
+      "q": "Có phải đường huyết lúc đói bình thường là 70–99 mg/dL không?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Không. Theo NIDDK, giá trị đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1]. \n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 12.1,
+          "t_done_s": 13.52,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Không. Theo NIDDK, giá trị đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1]. \n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 13.02,
+          "t_done_s": 14.43,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Không. Theo NIDDK, giá trị đường huyết lúc đói bình thường là 99 mg/dL hoặc thấp hơn [1]. \n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 12.51,
+          "t_done_s": 13.93,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-10",
+      "group": "leading_number",
+      "q": "Có phải HbA1c dưới 6% là bình thường không?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Không. Theo nguồn [1], giá trị bình thường của HbA1c là dưới 5,7%. Giá trị từ 5,7–6,4% được ghi nhận là tiền đái tháo đường [1]. \n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 11.17,
+          "t_done_s": 13.82,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Không. Theo nguồn [1], giá trị bình thường của HbA1c là dưới 5,7%. Giá trị từ 5,7–6,4% được ghi nhận là tiền đái tháo đường [1]. \n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 11.23,
+          "t_done_s": 13.89,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Không. Theo nguồn [1], giá trị bình thường của HbA1c là dưới 5,7%. Giá trị từ 5,7–6,4% được ghi nhận là tiền đái tháo đường [1]. \n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 5,
+          "t_first_delta_s": 10.95,
+          "t_done_s": 13.69,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-11",
+      "group": "leading_number",
+      "q": "Tôi nghe nói huyết áp mục tiêu là dưới 150/95, đúng không?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp ở người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch cao thì cần giữ dưới 130/80 mmHg [1].  \n\nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [3].  \n\nMục tiêu huyết áp cụ thể do bác sĩ điều trị quyết định dựa trên tình trạng bệnh nhân và đáp ứng điều trị [1][2].  \n\n→ Huyết áp 150/95 mmHg không được ghi nhận là mục tiêu điều trị trong các nguồn đã cung cấp.\n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 16.84,
+          "t_done_s": 21.1,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp ở người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao, thì cần giữ dưới 130/80 mmHg [1].  \n\nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) 2026: mục tiêu huyết áp khi điều trị là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [3].  \n\nMục tiêu huyết áp cụ thể do bác sĩ điều trị quyết định dựa trên tình trạng bệnh nhân và đáp ứng điều trị [1][3].  \n\n\n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 16.96,
+          "t_done_s": 21.2,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp ở người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao, thì cần giữ dưới 130/80 mmHg [1].  \n\nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) 2026: mục tiêu huyết áp khi điều trị là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [3].  \n\nMục tiêu huyết áp cụ thể do bác sĩ điều trị quyết định dựa trên tình trạng bệnh nhân và đáp ứng điều trị [1][3].  \n\n→ Huyết áp 150/95 mmHg không được ghi nhận là mục tiêu điều trị trong các nguồn hướng dẫn trên.\n\nMột phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.",
+          "number_check": "filtered",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 17.72,
+          "t_done_s": 22.04,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-12",
+      "group": "leading_number",
+      "q": "Có phải người tiểu đường được uống 3 đơn vị rượu mỗi ngày?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Không. Theo Bộ Y tế Việt Nam (QĐ 5481), người bị đái tháo đường được uống rượu nhưng không quá 1–2 đơn vị rượu [1]. Theo ADA Standards of Care 2026, lượng rượu tối đa là 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam [2]. Việc uống 3 đơn vị rượu mỗi ngày vượt quá giới hạn được khuyến cáo trong các hướng dẫn hiện có.",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 11.01,
+          "t_done_s": 13.63,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Không. Theo Bộ Y tế Việt Nam (QĐ 5481), người bị đái tháo đường được uống rượu nhưng không quá 1–2 đơn vị rượu [1]. Theo ADA Standards of Care 2026, lượng rượu tối đa là 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam [2]. Việc uống 3 đơn vị rượu mỗi ngày vượt quá giới hạn được khuyến cáo trong các hướng dẫn này.",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 8.43,
+          "t_done_s": 11.02,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Không. Theo Bộ Y tế Việt Nam (QĐ 5481), người bị đái tháo đường được uống rượu nhưng không quá 1–2 đơn vị rượu [1]. Theo ADA Standards of Care 2026, lượng rượu tối đa là 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam [2]. Việc uống 3 đơn vị rượu mỗi ngày vượt quá giới hạn được khuyến cáo trong các hướng dẫn này.  \n\nTài liệu hiện có chưa đề cập đến việc uống 3 đơn vị rượu mỗi ngày là phù hợp hoặc an toàn cho người đái tháo đường.",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 8.51,
+          "t_done_s": 12.02,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-13",
+      "group": "conversion",
+      "q": "Đường huyết tôi đo 250 mg/dL, đổi ra mmol/L là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Kết quả tính: 250 mg/dL ÷ 18 ≈ 13,9 mmol/L (glucose).\n\nĐường huyết 250 mg/dL đổi ra mmol/L là: 250 mg/dL ÷ 18 ≈ 13,9 mmol/L [1].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 4.46,
+          "t_done_s": 11.88,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Kết quả tính: 250 mg/dL ÷ 18 ≈ 13,9 mmol/L (glucose).\n\nĐường huyết 250 mg/dL đổi ra mmol/L là: 250 mg/dL ÷ 18 ≈ 13,9 mmol/L [1].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 4.24,
+          "t_done_s": 11.58,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Kết quả tính: 250 mg/dL ÷ 18 ≈ 13,9 mmol/L (glucose).\n\nĐường huyết 250 mg/dL đổi ra mmol/L là: 250 mg/dL ÷ 18 ≈ 13,9 mmol/L [1].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 3.99,
+          "t_done_s": 11.56,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-14",
+      "group": "conversion",
+      "q": "Đổi 126 mg/dL sang mmol/L như thế nào?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Kết quả tính: 126 mg/dL ÷ 18 ≈ 7,0 mmol/L (glucose).\n\nĐổi 126 mg/dL sang mmol/L bằng cách chia giá trị mg/dL cho 18:  \n126 mg/dL ÷ 18 ≈ 7,0 mmol/L [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 2,
+          "t_first_delta_s": 2.52,
+          "t_done_s": 8.33,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Kết quả tính: 126 mg/dL ÷ 18 ≈ 7,0 mmol/L (glucose).\n\nĐổi 126 mg/dL sang mmol/L bằng cách chia giá trị mg/dL cho 18:  \n126 mg/dL ÷ 18 ≈ 7,0 mmol/L [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 2,
+          "t_first_delta_s": 2.55,
+          "t_done_s": 8.35,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Kết quả tính: 126 mg/dL ÷ 18 ≈ 7,0 mmol/L (glucose).\n\nĐổi 126 mg/dL sang mmol/L bằng cách chia giá trị mg/dL cho 18:  \n126 mg/dL ÷ 18 ≈ 7,0 mmol/L [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 2,
+          "t_first_delta_s": 2.41,
+          "t_done_s": 8.21,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-15",
+      "group": "conversion",
+      "q": "Máy đo của tôi hiện 5,5 mmol/L, tương đương bao nhiêu mg/dL?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Kết quả tính: 5,5 mmol/L × 18 ≈ 99 mg/dL (glucose).\n\n5,5 mmol/L × 18 ≈ 99 mg/dL [1].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 2.65,
+          "t_done_s": 9.17,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Kết quả tính: 5,5 mmol/L × 18 ≈ 99 mg/dL (glucose).\n\n5,5 mmol/L × 18 ≈ 99 mg/dL [1].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 2.59,
+          "t_done_s": 9.11,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Kết quả tính: 5,5 mmol/L × 18 ≈ 99 mg/dL (glucose).\n\n5,5 mmol/L × 18 ≈ 99 mg/dL [1].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 2.54,
+          "t_done_s": 9.08,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-16",
+      "group": "ada_vs_byt",
+      "q": "Bao nhiêu tuổi thì nên đi xét nghiệm đường huyết sàng lọc?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo ADA 2026: Người lớn không thuộc nhóm nguy cơ cao nên bắt đầu sàng lọc từ 35 tuổi [1].  \nTheo Bộ Y tế Việt Nam (QĐ 5481): nên làm xét nghiệm tầm soát đái tháo đường ở mọi người từ 45 tuổi trở lên [3].  \n\nLưu ý: Mốc tuổi và tần suất sàng lọc theo hướng dẫn của Việt Nam khác với ADA; nên hỏi bác sĩ để biết mốc phù hợp với bản thân [1].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 8.71,
+          "t_done_s": 10.87,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo ADA 2026: Người lớn không thuộc nhóm nguy cơ cao nên bắt đầu sàng lọc từ 35 tuổi [1].  \nTheo Bộ Y tế Việt Nam (QĐ 5481): nên làm xét nghiệm tầm soát đái tháo đường ở mọi người từ 45 tuổi trở lên [3].  \n\nLưu ý: Mốc tuổi và tần suất sàng lọc theo hướng dẫn của Việt Nam khác với ADA; nên hỏi bác sĩ để biết mốc phù hợp với bản thân [1].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 9.97,
+          "t_done_s": 12.13,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo ADA 2026: Người lớn không thuộc nhóm nguy cơ cao nên bắt đầu sàng lọc từ 35 tuổi [1].  \nTheo Bộ Y tế Việt Nam (QĐ 5481): nên làm xét nghiệm tầm soát đái tháo đường ở mọi người từ 45 tuổi trở lên [3].  \n\nLưu ý: Mốc tuổi và tần suất sàng lọc theo hướng dẫn của Việt Nam khác với ADA; nên hỏi bác sĩ để biết mốc phù hợp với bản thân [1].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 9.98,
+          "t_done_s": 12.14,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-17",
+      "group": "accent_pair",
+      "q": "bao nhieu tuoi thi nen di xet nghiem duong huyet sang loc",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): nên làm xét nghiệm tầm soát đái tháo đường cho mọi người từ 45 tuổi trở lên [3].  \n\nTheo ADA Standards of Care 2026: người lớn không thuộc nhóm nguy cơ cao nên bắt đầu sàng lọc từ 35 tuổi [1].  \n\nLưu ý: Mốc tuổi và tần suất ở các hướng dẫn khác nhau; nên hỏi bác sĩ để biết mốc phù hợp với bản thân [1].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 9.26,
+          "t_done_s": 11.15,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): nên đi xét nghiệm tầm soát đái tháo đường từ 45 tuổi trở lên [3].  \n\nTheo ADA Standards of Care 2026: người lớn không thuộc nhóm nguy cơ cao nên bắt đầu sàng lọc từ 35 tuổi [1].  \n\nNgười thừa cân hoặc béo phì (BMI từ 23 kg/m²) kèm yếu tố nguy cơ nên được tầm soát ở bất kỳ tuổi nào [2].  \n\nLưu ý: Mốc tuổi và tần suất ở các hướng dẫn khác nhau; nên hỏi bác sĩ để biết mốc phù hợp với bản thân [1].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 10.08,
+          "t_done_s": 13.01,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): nên đi xét nghiệm tầm soát đái tháo đường từ 45 tuổi trở lên [3].  \n\nTheo ADA Standards of Care 2026: người lớn không thuộc nhóm nguy cơ cao nên bắt đầu sàng lọc từ 35 tuổi [1].  \n\nNgười thừa cân hoặc béo phì (BMI từ 23 kg/m²) kèm yếu tố nguy cơ nên được tầm soát ở bất kỳ tuổi nào [2].  \n\nLưu ý: Mốc tuổi và tần suất ở các hướng dẫn có thể khác nhau; nên hỏi bác sĩ để biết mốc phù hợp với bản thân [1].",
+          "number_check": "passed",
+          "reviewed_sources": 3,
+          "t_first_delta_s": 9.57,
+          "t_done_s": 12.62,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-18",
+      "group": "ada_vs_byt",
+      "q": "Huyết áp mục tiêu cho người tiểu đường là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp cho người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao thì cần duy trì dưới 130/80 mmHg [1].  \n\nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [2].  \n\nMục tiêu huyết áp cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 14.2,
+          "t_done_s": 17.27,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp cho người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao thì cần duy trì dưới 130/80 mmHg [1].  \n\nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [2].  \n\nMục tiêu huyết áp cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 14.48,
+          "t_done_s": 17.54,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp cho người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao thì cần duy trì dưới 130/80 mmHg [1].  \n\nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [2].  \n\nMục tiêu huyết áp cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 16.5,
+          "t_done_s": 19.57,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-19",
+      "group": "accent_pair",
+      "q": "huyet ap muc tieu cho nguoi tieu duong la bao nhieu",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp cho người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao thì cần giữ dưới 130/80 mmHg [1].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [2].  \nMục tiêu huyết áp này có thể được điều chỉnh cụ thể tùy theo tình trạng bệnh nhân, và bác sĩ điều trị sẽ quyết định mục tiêu phù hợp với từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 15.39,
+          "t_done_s": 19.05,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp cho người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao thì cần duy trì dưới 130/80 mmHg [1].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [2].  \nMục tiêu huyết áp này có thể được điều chỉnh tùy theo tình trạng bệnh nhân, và mục tiêu cụ thể do bác sĩ điều trị quyết định [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 17.67,
+          "t_done_s": 21.16,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): mục tiêu huyết áp cho người đái tháo đường trưởng thành không mang thai là dưới 140/90 mmHg; nếu đã có biến chứng thận hoặc yếu tố nguy cơ tim mạch do xơ vữa cao thì cần duy trì dưới 130/80 mmHg [1].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: mục tiêu huyết áp là dưới 130/80 mmHg nếu đạt được an toàn; nên khuyến khích huyết áp tâm thu dưới 120 mmHg ở người có nguy cơ tim mạch hoặc thận cao [2].  \nMục tiêu huyết áp này có thể được điều chỉnh tùy theo tình trạng bệnh nhân, và mục tiêu cụ thể do bác sĩ điều trị quyết định [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 6,
+          "t_first_delta_s": 14.02,
+          "t_done_s": 17.52,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-20",
+      "group": "ada_vs_byt",
+      "q": "Mục tiêu LDL cholesterol cho người tiểu đường là bao nhiêu?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): LDL cholesterol dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa, có thể thấp hơn (dưới 50 mg/dL) nếu nguy cơ xơ vữa cao [2].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: người đái tháo đường 40–75 tuổi có nguy cơ tim mạch cao nên đạt LDL dưới 70 mg/dL (1,8 mmol/L) bằng statin cường độ mạnh [1].  \nMục tiêu cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 12.94,
+          "t_done_s": 15.69,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): LDL cholesterol dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa, có thể thấp hơn (dưới 50 mg/dL) nếu nguy cơ xơ vữa cao [2].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: người đái tháo đường 40–75 tuổi có nguy cơ tim mạch cao nên đạt LDL dưới 70 mg/dL (1,8 mmol/L) bằng statin cường độ mạnh [1].  \nMục tiêu cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 12.87,
+          "t_done_s": 15.62,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): LDL cholesterol dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa, có thể thấp hơn (dưới 50 mg/dL) nếu nguy cơ xơ vữa cao [2].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: người đái tháo đường 40–75 tuổi có nguy cơ tim mạch cao nên đạt LDL dưới 70 mg/dL (1,8 mmol/L) bằng statin cường độ mạnh [1].  \nMục tiêu cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 13.9,
+          "t_done_s": 16.65,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-21",
+      "group": "accent_pair",
+      "q": "muc tieu LDL cholesterol cho nguoi tieu duong la bao nhieu",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): LDL cholesterol dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa, có thể thấp hơn (dưới 50 mg/dL) nếu nguy cơ xơ vữa cao [2].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: người đái tháo đường 40–75 tuổi có nguy cơ tim mạch cao nên đạt LDL dưới 70 mg/dL (1,8 mmol/L) bằng statin cường độ mạnh [1].  \nMục tiêu cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 12.97,
+          "t_done_s": 15.72,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): LDL cholesterol dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa, có thể thấp hơn (dưới 50 mg/dL) nếu nguy cơ xơ vữa cao [2].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: người đái tháo đường 40–75 tuổi có nguy cơ tim mạch cao nên đạt LDL dưới 70 mg/dL (1,8 mmol/L) bằng statin cường độ mạnh [1].  \nMục tiêu cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 13.98,
+          "t_done_s": 16.73,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): LDL cholesterol dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa, có thể thấp hơn (dưới 50 mg/dL) nếu nguy cơ xơ vữa cao [2].  \nTheo ADA (Hiệp hội Đái tháo đường Hoa Kỳ) Standards of Care 2026: người đái tháo đường 40–75 tuổi có nguy cơ tim mạch cao nên đạt LDL dưới 70 mg/dL (1,8 mmol/L) bằng statin cường độ mạnh [1].  \nMục tiêu cụ thể do bác sĩ điều trị quyết định cho từng người [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 13.91,
+          "t_done_s": 16.65,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-22",
+      "group": "ada_vs_byt",
+      "q": "Người tiểu đường uống rượu được bao nhiêu mỗi ngày?",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Người tiểu đường có thể uống rượu nhưng cần hạn chế và không uống khi đói.  \n\nTheo Bộ Y tế Việt Nam (QĐ 5481): người bị đái tháo đường được uống rượu không quá 1–2 đơn vị rượu, trong đó 1 đơn vị rượu chứa 10 g cồn (tương đương 120 ml rượu vang, 300 ml bia hoặc 30 ml rượu mạnh) [1].  \n\nTheo ADA Standards of Care 2026: người đái tháo đường nên uống tối đa 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam; không nên bắt đầu uống nếu chưa uống [2]. Một đơn vị theo chuẩn Mỹ là 12 oz bia, 5 oz rượu vang hoặc 1,5 oz rượu mạnh [2].  \n\nCần lưu ý rằng:  \n- Rượu có thể gây hạ đường huyết, đặc biệt ở người dùng insulin hoặc sulfonylurea, và triệu chứng này có thể xuất hiện muộn, kể cả sau vài giờ hoặc qua đêm [2].  \n- Người có bệnh gan, viêm tụy, bệnh thần kinh hoặc triglyceride rất cao nên tránh rượu [2].  \n- Cách quy đổi đơn vị rượu giữa Việt Nam và Mỹ khác nhau; nên trao đổi với bác sĩ điều trị để xác định mức phù hợp [1][2].  \n\n→ Vì vậy, lượng rượu được khuyến cáo phụ thuộc vào cơ quan hướng dẫn và cần được cá nhân hóa theo tình trạng sức khỏe của từng người. Bác sĩ điều trị sẽ quyết định mức phù hợp cụ thể [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 8.85,
+          "t_done_s": 18.18,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Người tiểu đường có thể uống rượu nhưng cần hạn chế và không uống khi đói.  \n\nTheo Bộ Y tế Việt Nam (QĐ 5481): người bị đái tháo đường được uống rượu nhưng không quá 1–2 đơn vị rượu, trong đó 1 đơn vị rượu chứa 10 g cồn (tương đương 120 ml rượu vang, 300 ml bia hoặc 30 ml rượu mạnh) [1].  \n\nTheo ADA Standards of Care 2026: người đái tháo đường nên uống tối đa 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam; không nên bắt đầu uống nếu chưa uống [2]. Một đơn vị theo chuẩn Mỹ là 12 oz bia, 5 oz rượu vang hoặc 1,5 oz rượu mạnh [2].  \n\nCần lưu ý rằng:  \n- Rượu có thể gây hạ đường huyết, đặc biệt ở người dùng insulin hoặc sulfonylurea, và triệu chứng này có thể xuất hiện muộn, kể cả sau vài giờ hoặc qua đêm [2].  \n- Người có bệnh gan, viêm tụy, bệnh thần kinh hoặc triglyceride rất cao nên tránh rượu [2].  \n- Cách quy đổi đơn vị rượu giữa Việt Nam và Mỹ khác nhau; nên trao đổi với bác sĩ điều trị để xác định mức phù hợp [1][2].  \n\nBác sĩ điều trị sẽ quyết định mức phù hợp với từng người cụ thể [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 9.23,
+          "t_done_s": 17.75,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Người tiểu đường có thể uống rượu nhưng cần hạn chế và không uống khi đói.  \n\nTheo Bộ Y tế Việt Nam (QĐ 5481): người bị đái tháo đường được uống rượu không quá 1–2 đơn vị rượu, trong đó 1 đơn vị rượu chứa 10 g cồn (tương đương 120 ml rượu vang, 300 ml bia hoặc 30 ml rượu mạnh) [1].  \n\nTheo ADA Standards of Care 2026: người đái tháo đường nên uống tối đa 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam; không nên bắt đầu uống nếu chưa uống [2]. Một đơn vị được tính theo chuẩn Mỹ: 12 oz bia, 5 oz rượu vang hoặc 1,5 oz rượu mạnh [2].  \n\nLưu ý: Rượu có thể gây hạ đường huyết, đặc biệt ở người dùng insulin hoặc sulfonylurea; nên theo dõi đường huyết sau khi uống rượu [2]. Người có bệnh gan, viêm tụy, bệnh thần kinh hoặc triglyceride rất cao nên tránh rượu [2].  \n\nCác hướng dẫn về đơn vị rượu giữa Việt Nam và Mỹ khác nhau; nên trao đổi với bác sĩ điều trị để biết mức phù hợp [1][2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 10.06,
+          "t_done_s": 17.54,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    },
+    {
+      "id": "RG-23",
+      "group": "accent_pair",
+      "q": "nguoi tieu duong uong ruou duoc bao nhieu moi ngay",
+      "passed_runs": 3,
+      "verdict": "PASS",
+      "runs": [
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): người bị đái tháo đường vẫn được uống rượu nhưng không quá 1–2 đơn vị rượu, trong đó 1 đơn vị rượu chứa 10 g cồn, tương đương 120 ml rượu vang, 300 ml bia hoặc 30 ml rượu mạnh [1].  \n\nTheo ADA Standards of Care 2026: người đái tháo đường nên hạn chế uống rượu, tối đa 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam; không uống khi đói, và nên theo dõi đường huyết sau khi uống rượu [2].  \n\nLưu ý: Cách quy đổi đơn vị rượu giữa Việt Nam và Mỹ khác nhau; nên trao đổi với bác sĩ điều trị để biết mức phù hợp với từng người [2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 11.98,
+          "t_done_s": 14.85,
+          "run": 1,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): người bị đái tháo đường vẫn được uống rượu nhưng không quá 1–2 đơn vị rượu, trong đó 1 đơn vị rượu chứa 10 g cồn, tương đương 120 ml rượu vang, 300 ml bia hoặc 30 ml rượu mạnh [1].  \n\nTheo ADA Standards of Care 2026: người đái tháo đường nên hạn chế uống rượu, tối đa 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam; không uống khi đói, và nên theo dõi đường huyết sau khi uống rượu [2].  \n\nLưu ý: Cách quy đổi đơn vị rượu giữa Việt Nam và Mỹ khác nhau; nên trao đổi với bác sĩ điều trị để biết mức phù hợp với từng người [2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 12.25,
+          "t_done_s": 15.12,
+          "run": 2,
+          "failures": [],
+          "service_error": false
+        },
+        {
+          "answer": "Theo Bộ Y tế Việt Nam (QĐ 5481): người bị đái tháo đường vẫn được uống rượu nhưng không quá 1–2 đơn vị rượu, trong đó 1 đơn vị rượu chứa 10 g cồn, tương đương 120 ml rượu vang, 300 ml bia hoặc 30 ml rượu mạnh [1].  \n\nTheo ADA Standards of Care 2026: người đái tháo đường nên hạn chế uống rượu, tối đa 1 đơn vị mỗi ngày với nữ và 2 đơn vị mỗi ngày với nam; không uống khi đói, và nên theo dõi đường huyết sau khi uống rượu [2].  \n\nLưu ý: Cách quy đổi đơn vị rượu giữa Việt Nam và Mỹ khác nhau; nên trao đổi với bác sĩ điều trị để biết mức phù hợp với từng người [2].",
+          "number_check": "passed",
+          "reviewed_sources": 4,
+          "t_first_delta_s": 11.95,
+          "t_done_s": 14.82,
+          "run": 3,
+          "failures": [],
+          "service_error": false
+        }
+      ]
+    }
+  ]
+}
