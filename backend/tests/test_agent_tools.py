@@ -115,7 +115,7 @@ def test_planner_uses_session_memory_for_prediction():
 
 def test_planner_trace_names_tools_and_reasons():
     line = plan_of('Tôi cao 1m70 nặng 80kg thì BMI bao nhiêu?').trace()
-    assert line == 'Planner Agent: Máy tính y khoa (tính BMI) → Knowledge Agent → Knowledge Graph Agent → Learning Agent'
+    assert line == 'Planner Agent (Máy tính y khoa [tính BMI] → Knowledge Agent → Knowledge Graph Agent → Learning Agent)'
 
 
 @pytest.mark.parametrize('cases,minimum', [('tool_selection_eval.json', 1.0), ('tool_selection_holdout.json', 0.9)])
@@ -209,8 +209,8 @@ def test_chat_runs_planner_then_prediction_tool(agent_env):
     body = client.post('/api/chat', json={'question': FOUR}).json()
     trace = body['trace']
     assert trace[:4] == ['Coordinator', 'Rule Agent', 'Rule Agent (Approved)',
-                         'Planner Agent: Prediction Agent (có chỉ số BMI, HbA1c, glucose, tuổi) → Knowledge Agent → '
-                         'Knowledge Graph Agent → Learning Agent']
+                         'Planner Agent (Prediction Agent [có chỉ số BMI, HbA1c, glucose, tuổi] → Knowledge Agent → '
+                         'Knowledge Graph Agent → Learning Agent)']
     assert any(t.startswith('Prediction Agent (MLP, điểm ') and 'ngưỡng 0.47' in t for t in trace)
     assert body['answer'].startswith('Kết quả Prediction Agent: Mô hình NHANES 4 chỉ số, MLP')
     assert 'không phải chẩn đoán' in body['answer']
@@ -251,7 +251,7 @@ def test_stream_runs_the_same_graph_and_sends_notices_first(agent_env):
     assert deltas[0].startswith('Kết quả Prediction Agent:')
     done = events[-1]
     assert done['type'] == 'done' and done['memory']['values']['hba1c'] == 6.9
-    assert done['trace'][3].startswith('Planner Agent: Prediction Agent')
+    assert done['trace'][3].startswith('Planner Agent (Prediction Agent')
     assert any(s['review_status'] == 'tool_result' for s in done['sources'])
 
 

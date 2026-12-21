@@ -295,7 +295,7 @@ def test_ut13_ac9_trace_matches_v1_steps_with_one_number_check_line(pipeline):
     events = post_stream(make_deps(FakeLLM(['A [1]. ', 'Có 77 [1]. ', 'C [1].'])))
     trace = events[-1]['trace']
     assert trace == ['Coordinator', 'Rule Agent', 'Rule Agent (Approved)',
-                     'Planner Agent: Knowledge Agent → Knowledge Graph Agent → Learning Agent',
+                     'Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)',
                      'Knowledge Agent (Retrieved 1 sources)', 'Knowledge Graph Agent (No matching entity)',
                      LEARNING_TRACE, 'Response Agent (Cited Generation)',
                      'Response Agent (Number check: filtered 1/3 sentences, unsupported: 77)']

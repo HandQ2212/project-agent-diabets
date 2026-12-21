@@ -32,8 +32,9 @@ class Plan:
     reasons: dict[str, str] = field(default_factory=dict)
 
     def trace(self) -> str:
-        return 'Planner Agent: ' + ' → '.join(
-            f"{TOOL_NAMES[s]}" + (f" ({self.reasons[s]})" if s in self.reasons else '') for s in self.steps)
+        # Cùng dạng "Tên (chi tiết)" với các Agent khác để frontend/src/trace.ts tách được.
+        return 'Planner Agent (' + ' → '.join(
+            f"{TOOL_NAMES[s]}" + (f" [{self.reasons[s]}]" if s in self.reasons else '') for s in self.steps) + ')'
 
 
 def make_plan(question: str, parsed: Measurements, values: dict[str, float]) -> Plan:
