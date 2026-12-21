@@ -3,10 +3,11 @@
  * v2 theo câu (REQ-DA-03), không cờ phiên bản. Sự kiện có `type` lạ (vd `stage`) hoặc sai kiểu → bỏ qua.
  */
 import type { Source } from './types.ts';
+import { toMemory, toSuggestion, type SessionMemory, type Suggestion } from './memory.ts';
 
 export type StreamEvent =
   | { type: 'delta'; text: string }
-  | { type: 'done'; sources: Source[]; trace: string[] }
+  | { type: 'done'; sources: Source[]; trace: string[]; memory: SessionMemory | null; suggestion: Suggestion | null }
   | { type: 'error' };
 
 /** Chuẩn hoá một object JSON thành sự kiện UI hiểu; null = bỏ qua. */
@@ -17,7 +18,8 @@ export function toStreamEvent(raw: unknown): StreamEvent | null {
   if (e.type === 'done') {
     const sources = Array.isArray(e.sources) ? (e.sources as Source[]).filter(s => s && typeof s === 'object') : [];
     const trace = Array.isArray(e.trace) ? (e.trace as unknown[]).filter((x): x is string => typeof x === 'string') : [];
-    return { type: 'done', sources, trace };
+    // memory/suggestion: Agent v2; backend cũ không gửi → null.
+    return { type: 'done', sources, trace, memory: toMemory(e.memory), suggestion: toSuggestion(e.suggestion) };
   }
   if (e.type === 'error') return { type: 'error' };
   return null;

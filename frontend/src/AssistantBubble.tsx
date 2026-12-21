@@ -20,9 +20,11 @@ type Props = {
   onAskAgain: () => void;
   onGoData: (anchor: string) => void;
   onStatus: (message: string) => void;
+  /** Agent v2: điền câu hỏi gợi ý của Learning Agent vào ô nhập (không tự gửi). Chỉ lượt cuối. */
+  onSuggest?: (question: string) => void;
 };
 
-export function AssistantBubble({ turn, index, streaming, canRetry, onRetry, onAskAgain, onGoData, onStatus }: Props) {
+export function AssistantBubble({ turn, index, streaming, canRetry, onRetry, onAskAgain, onGoData, onStatus, onSuggest }: Props) {
   const traceRef = useRef<HTMLDetailsElement>(null);
   const finished = !!turn.done && !turn.error;
   const outcome = answerOutcome(finished ? turn.trace : undefined);
@@ -65,6 +67,12 @@ export function AssistantBubble({ turn, index, streaming, canRetry, onRetry, onA
         {finished && !!turn.trace?.length && <OutcomeSummary outcome={outcome} onOpenTrace={openTrace} onGoData={onGoData} />}
         {showSources && <SourceGroups sources={sources} turnIndex={index} facts={outcome.facts} webOpen={kind === 'links-only'} />}
         {finished && !!turn.trace?.length && <TraceTimeline ref={traceRef} trace={turn.trace} outcome={outcome} defaultOpen={false} onGoData={onGoData} />}
+        {finished && onSuggest && turn.suggestion && (
+          <div className="chat-suggest">
+            <small>{t('chat.suggest', { topic: turn.suggestion.topic })}</small>
+            <button type="button" className="pill" onClick={() => onSuggest(turn.suggestion!.question)}>{turn.suggestion.question}</button>
+          </div>
+        )}
         {disclaimer && <small className="chat-disclaimer">{t('chat.disclaimer')}</small>}
         {streaming && turn.content !== '' && <small className="chat-writing" aria-hidden="true">{t('pending.writing')}</small>}
       </div>

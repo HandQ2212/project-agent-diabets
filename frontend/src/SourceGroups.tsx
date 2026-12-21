@@ -9,10 +9,13 @@ export const sourceDomId = (turnIndex: number, n: number) => `src-${turnIndex}-$
 
 type Props = { sources: Source[]; turnIndex: number; facts?: number; webOpen: boolean };
 
-function Note({ item, kind, facts }: { item: SourceItem; kind: 'reviewed' | 'graph' | 'web'; facts?: number }) {
+type Kind = 'reviewed' | 'graph' | 'tool' | 'web';
+
+function Note({ item, kind, facts }: { item: SourceItem; kind: Kind; facts?: number }) {
   const s = item.source;
   let note: string;
   if (kind === 'reviewed') note = s.topic ? t('src.note.reviewed', { topic: s.topic }) : t('src.note.reviewed', { topic: '' }).replace(/ · $/, '');
+  else if (kind === 'tool') note = t('src.note.tool');
   else if (kind === 'graph') {
     const n = s.facts?.length || facts;
     note = n ? t('src.note.graph', { facts: n }) : t('src.note.graphNoCount');
@@ -25,8 +28,9 @@ function Note({ item, kind, facts }: { item: SourceItem; kind: 'reviewed' | 'gra
   );
 }
 
-function Item({ item, kind, turnIndex, facts }: { item: SourceItem; kind: 'reviewed' | 'graph' | 'web'; turnIndex: number; facts?: number }) {
-  const badge = kind === 'reviewed' ? item.publisher || t('src.badge.reviewed') : kind === 'graph' ? t('src.badge.graph') : t('src.badge.web');
+function Item({ item, kind, turnIndex, facts }: { item: SourceItem; kind: Kind; turnIndex: number; facts?: number }) {
+  const badge = kind === 'reviewed' ? item.publisher || t('src.badge.reviewed') : kind === 'graph' ? t('src.badge.graph')
+    : kind === 'tool' ? t('src.badge.tool') : t('src.badge.web');
   const badgeCls = kind === 'reviewed' ? 'curated' : kind;
   return (
     <li id={sourceDomId(turnIndex, item.n)} tabIndex={-1} className={`src src-${badgeCls}`}>
@@ -37,6 +41,7 @@ function Item({ item, kind, turnIndex, facts }: { item: SourceItem; kind: 'revie
         </a>
       ) : <span className="src-nolink">[{item.n}] {item.title}</span>}
       <Note item={item} kind={kind} facts={facts} />
+      {kind === 'tool' && !!item.source.text && <p className="src-tool-text">{item.source.text}</p>}
       {kind === 'graph' && !!item.source.facts?.length && (
         <ul className="src-facts">
           {item.source.facts.slice(0, 5).map((f, i) => (
@@ -65,7 +70,7 @@ export function SourceGroups({ sources, turnIndex, facts, webOpen }: Props) {
         }
         return (
           <section key={g.kind} className="src-group">
-            <strong className="src-group-title">{t(g.kind === 'reviewed' ? 'src.group.reviewed' : 'src.group.graph', { n: g.items.length })}</strong>
+            <strong className="src-group-title">{t(g.kind === 'reviewed' ? 'src.group.reviewed' : g.kind === 'tool' ? 'src.group.tool' : 'src.group.graph', { n: g.items.length })}</strong>
             {list}
           </section>
         );

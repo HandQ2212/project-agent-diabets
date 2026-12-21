@@ -12,6 +12,7 @@ import { NdjsonEventReader, type StreamEvent } from './stream.ts';
 import { PendingTurn } from './PendingTurn';
 import { DataModels } from './DataModels';
 import { t } from './copy.ts';
+import { EMPTY_MEMORY, memoryChips, type SessionMemory } from './memory.ts';
 import { nhanes15Groups, nhanesBasicFields, fieldHint, type NumberField } from './formSpec';
 
 const symptoms: [string, string, string][] = [
@@ -120,6 +121,8 @@ function App() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [question, setQuestion] = useState('');
   const [conversation, setConversation] = useState<ChatTurn[]>([]);
+  // Bộ nhớ phiên của Agent: chỉ trong state của tab, mất khi tải lại trang hoặc bấm Cuộc trò chuyện mới.
+  const [memory, setMemory] = useState<SessionMemory>(EMPTY_MEMORY);
   const [chatStatus, setChatStatus] = useState('');
   const [pendingSince, setPendingSince] = useState(0);
   /** Mục cần cuộn tới khi mở SCR-2 (`data-models`, `data-kb`, `model-<kind>`…). */
@@ -250,7 +253,7 @@ function App() {
     try {
       const response = await fetch('/api/chat/stream', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, history }),
+        body: JSON.stringify({ question: text, history, memory }),
         signal: controller.signal
       });
       if (!response.ok || !response.body) throw new HttpError(response.status, await readDetail(response));
@@ -264,7 +267,8 @@ function App() {
           if (!created) setChatStatus(t('status.writing'));
           updateAssistant(event.text, {});
         } else if (event.type === 'done') {
-          updateAssistant(undefined, { sources: event.sources, trace: event.trace, done: true });
+          updateAssistant(undefined, { sources: event.sources, trace: event.trace, suggestion: event.suggestion, done: true });
+          if (event.memory) setMemory(event.memory);
           setChatStatus(doneStatus(event));
           done = true;
         } else {
@@ -407,7 +411,7 @@ function App() {
                 </h2>
               </div>
               <p>
-                Hệ thống gồm các Agent: Prediction, Knowledge, Knowledge Graph, Rule, Learning và Response, do Coordinator điều phối.
+                Hệ thống gồm các Agent: Rule, Planner, Prediction, Knowledge, Knowledge Graph, Learning và Response, do Coordinator (LangGraph) điều phối; Planner chọn tool cho từng câu hỏi.
               </p>
             </section>
 
@@ -598,7 +602,7 @@ function App() {
                   </>
                 ) : view === 'chat' ? (
                   <div className="chat-shell">
-                    <div className="chat-topbar"><div><strong>Trợ lý Đường An</strong><small>Câu trả lời có nguồn tham khảo</small></div><button type="button" className="chat-clear" disabled={busy || !conversation.length} onClick={() => { setConversation([]); setQuestion(''); setError(''); setChatStatus(''); }}>Cuộc trò chuyện mới</button></div>
+                    <div className="chat-topbar"><div><strong>Trợ lý Đường An</strong><small>Câu trả lời có nguồn tham khảo</small></div><button type="button" className="chat-clear" disabled={busy || !conversation.length} onClick={() => { setConversation([]); setMemory(EMPTY_MEMORY); setQuestion(''); setError(''); setChatStatus(''); }}>Cuộc trò chuyện mới</button></div>
                     <div
                       className="chat-messages" role="log" aria-live="polite" aria-busy={busy} aria-label="Nội dung cuộc trò chuyện" tabIndex={0}
                       onScroll={e => { const t = e.currentTarget; nearBottom.current = t.scrollHeight - t.scrollTop - t.clientHeight < 80; }}
@@ -619,6 +623,7 @@ function App() {
                             onAskAgain={() => askAgain(asked)}
                             onGoData={goData}
                             onStatus={setChatStatus}
+                            onSuggest={isLast && !busy ? (q: string) => { setQuestion(q); document.getElementById('chat-question')?.focus(); } : undefined}
                           />
                         );
                       })}
@@ -626,6 +631,13 @@ function App() {
                       <div ref={chatEnd} />
                     </div>
                     <p className="sr-only" id="chat-status" role="status">{chatStatus}</p>
+                    {!!memoryChips(memory).length && (
+                      <div className="chat-memory" aria-label={t('chat.memory')}>
+                        <small>{t('chat.memory')}</small>
+                        {memoryChips(memory).map(c => <span className="memory-chip" key={c}>{c}</span>)}
+                        <button type="button" className="chat-clear" disabled={busy} onClick={() => setMemory({ ...memory, values: {} })}>{t('chat.memoryClear')}</button>
+                      </div>
+                    )}
                     <form className="chat-composer" onSubmit={e => { e.preventDefault(); sendChat(); }}>
                       <label className="sr-only" htmlFor="chat-question">Nhập câu hỏi</label>
                       <textarea id="chat-question" required minLength={2} maxLength={1500} rows={2} value={question} onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); sendChat(); } }} placeholder="Nhập câu hỏi của bạn…" aria-describedby={ollamaDown ? 'chat-hint chat-hint-off' : 'chat-hint'} />

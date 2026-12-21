@@ -138,6 +138,16 @@ const DETAILS: [RegExp, (m: RegExpMatchArray) => Translated][] = [
   [/^Number check: blocked(?:, unsupported: ?(.*))?$/i, m => ({
     text: t('trace.d.num.blocked', { nums: joinNums(splitNums(m[1])) }), status: 'blocked'
   })],
+  // Agent v2
+  [/^(\d+) phép tính$/i, m => ({ text: `${m[1]} phép tính`, status: 'ok' })],
+  [/^không có phép tính$/i, () => ({ text: 'Không cần tính', status: 'skip' })],
+  [/^thiếu: (.*)$/i, m => ({ text: `Thiếu chỉ số: ${m[1]} – đã hỏi lại bạn`, status: 'warn' })],
+  [/^(CNN|MLP), điểm ([\d.]+), ngưỡng ([\d.]+)$/i, m => ({
+    text: `Mô hình ${m[1] === 'CNN' ? 'CNN 1D' : m[1]}: điểm ${m[2].replace('.', ',')} / ngưỡng ${m[3].replace('.', ',')}`, status: 'ok'
+  })],
+  [/^(chưa có mô hình|lỗi mô hình.*|bỏ qua.*)$/i, m => ({ text: m[1], status: 'skip' })],
+  [/^DQN gợi ý: (.*)$/i, m => ({ text: `DQN gợi ý: ${m[1]}`, status: 'ok' })],
+  [/^đã tìm hiểu đủ 4 chủ đề$/i, () => ({ text: 'Đã tìm hiểu đủ 4 chủ đề', status: 'skip' })],
   // SCR-4 (Mô phỏng RL) – giữ bản dịch cũ.
   [/^DQN Policy$/i, () => ({ text: 'Chính sách DQN chọn chủ đề', status: 'none' })],
   [/^All modules completed$/i, () => ({ text: 'Đã học hết các chủ đề', status: 'none' })]
@@ -157,7 +167,12 @@ const AGENTS: Record<string, { key: CopyKey; subtitle: string }> = {
   'Knowledge Agent': { key: 'trace.step.knowledge', subtitle: 'Knowledge Agent · RAG' },
   'Knowledge Graph Agent': { key: 'trace.step.graph', subtitle: 'Knowledge Graph Agent · Neo4j' },
   'Response Agent': { key: 'trace.step.response', subtitle: 'Response Agent · LLM' },
-  'Conversation Agent': { key: 'trace.step.conversation', subtitle: 'Conversation Agent' }
+  'Conversation Agent': { key: 'trace.step.conversation', subtitle: 'Conversation Agent' },
+  // Agent v2: Planner chọn tool; tool chạy theo kế hoạch.
+  'Planner Agent': { key: 'trace.step.planner', subtitle: 'Planner Agent' },
+  'Máy tính y khoa': { key: 'trace.step.calculator', subtitle: 'Tool · Calculator' },
+  'Prediction Agent': { key: 'trace.step.prediction', subtitle: 'Prediction Agent · PyTorch' },
+  'Learning Agent': { key: 'trace.step.learning', subtitle: 'Learning Agent · DQN' }
 };
 
 const SEVERITY: StepStatus[] = ['none', 'ok', 'skip', 'warn', 'blocked'];
