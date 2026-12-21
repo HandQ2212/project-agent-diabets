@@ -13,9 +13,10 @@ from backend.app.rag import driver
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
-LABELS = {'Disease', 'Symptom', 'RiskFactor', 'Test', 'Complication', 'Prevention'}
+LABELS = {'Disease', 'Symptom', 'RiskFactor', 'Test', 'Complication', 'Prevention', 'Medication'}
 RELATION_TYPES = {'IS_A', 'PROGRESSES_TO', 'HAS_SYMPTOM', 'INCREASES_RISK_OF', 'CAUSES', 'DIAGNOSES',
-                  'CAN_CAUSE', 'MONITORED_BY', 'REDUCES_RISK_OF', 'TREATS'}
+                  'CAN_CAUSE', 'MONITORED_BY', 'REDUCES_RISK_OF', 'TREATS', 'HAS_TARGET', 'CRITERION_OF',
+                  'RAISES', 'LOWERS', 'COMPUTED_FROM', 'ASSOCIATED_WITH', 'RECOMMENDED_FOR'}
 SOURCE_FILES = ('knowledge/sources.json', 'knowledge/sources_v2.json')
 
 

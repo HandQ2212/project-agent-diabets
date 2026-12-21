@@ -483,6 +483,448 @@
         "insulin",
         "sulfonylurea"
       ]
+    },
+    {
+      "id": "bmi",
+      "label": "Test",
+      "name": "Chỉ số khối cơ thể (BMI)",
+      "aliases": [
+        "bmi",
+        "chỉ số khối cơ thể",
+        "chỉ số bmi"
+      ]
+    },
+    {
+      "id": "vong-eo",
+      "label": "Test",
+      "name": "Vòng eo",
+      "aliases": [
+        "vòng eo",
+        "vòng bụng",
+        "số đo vòng eo"
+      ]
+    },
+    {
+      "id": "huyet-ap",
+      "label": "Test",
+      "name": "Huyết áp",
+      "aliases": [
+        "huyết áp",
+        "đo huyết áp",
+        "blood pressure"
+      ]
+    },
+    {
+      "id": "ldl",
+      "label": "Test",
+      "name": "LDL cholesterol",
+      "aliases": [
+        "ldl",
+        "ldl-c",
+        "ldl cholesterol",
+        "cholesterol xấu"
+      ]
+    },
+    {
+      "id": "hdl",
+      "label": "Test",
+      "name": "HDL cholesterol",
+      "aliases": [
+        "hdl",
+        "hdl cholesterol",
+        "cholesterol tốt"
+      ]
+    },
+    {
+      "id": "triglyceride",
+      "label": "Test",
+      "name": "Triglyceride",
+      "aliases": [
+        "triglyceride",
+        "triglycerid",
+        "chất béo trung tính"
+      ]
+    },
+    {
+      "id": "cholesterol-toan-phan",
+      "label": "Test",
+      "name": "Cholesterol toàn phần",
+      "aliases": [
+        "cholesterol toàn phần",
+        "cholesterol tổng",
+        "total cholesterol"
+      ]
+    },
+    {
+      "id": "alt",
+      "label": "Test",
+      "name": "ALT (men gan)",
+      "aliases": [
+        "alt",
+        "men gan",
+        "sgpt"
+      ]
+    },
+    {
+      "id": "creatinine",
+      "label": "Test",
+      "name": "Creatinine máu",
+      "aliases": [
+        "creatinine",
+        "creatinin",
+        "creatinine máu"
+      ]
+    },
+    {
+      "id": "fib4",
+      "label": "Test",
+      "name": "Chỉ số FIB-4 (nguy cơ xơ hóa gan)",
+      "aliases": [
+        "fib-4",
+        "fib4",
+        "xơ hóa gan"
+      ]
+    },
+    {
+      "id": "ceton",
+      "label": "Test",
+      "name": "Xét nghiệm ceton (máu hoặc nước tiểu)",
+      "aliases": [
+        "ceton",
+        "xeton",
+        "ketone",
+        "thể ceton",
+        "que thử ceton"
+      ]
+    },
+    {
+      "id": "glucose-mao-mach",
+      "label": "Test",
+      "name": "Glucose mao mạch (tự đo tại nhà)",
+      "aliases": [
+        "glucose mao mạch",
+        "đường huyết mao mạch",
+        "tự đo đường huyết",
+        "đo đường huyết tại nhà",
+        "máy đo đường huyết"
+      ]
+    },
+    {
+      "id": "cgm",
+      "label": "Test",
+      "name": "Máy theo dõi đường huyết liên tục (CGM)",
+      "aliases": [
+        "cgm",
+        "theo dõi đường huyết liên tục",
+        "máy đo đường huyết liên tục",
+        "thời gian trong khoảng"
+      ]
+    },
+    {
+      "id": "sglt2",
+      "label": "Medication",
+      "name": "Thuốc ức chế SGLT2",
+      "aliases": [
+        "sglt2",
+        "sglt-2",
+        "ức chế sglt2",
+        "thuốc ức chế sglt2"
+      ]
+    },
+    {
+      "id": "metformin",
+      "label": "Medication",
+      "name": "Metformin",
+      "aliases": [
+        "metformin"
+      ]
+    },
+    {
+      "id": "glucagon",
+      "label": "Medication",
+      "name": "Glucagon",
+      "aliases": [
+        "glucagon"
+      ]
+    },
+    {
+      "id": "statin",
+      "label": "Medication",
+      "name": "Statin",
+      "aliases": [
+        "statin",
+        "thuốc statin"
+      ]
+    },
+    {
+      "id": "masld",
+      "label": "Disease",
+      "name": "Gan nhiễm mỡ liên quan rối loạn chuyển hóa (MASLD)",
+      "aliases": [
+        "gan nhiễm mỡ",
+        "masld",
+        "nafld"
+      ]
+    },
+    {
+      "id": "hoi-chung-chuyen-hoa",
+      "label": "Disease",
+      "name": "Hội chứng chuyển hóa",
+      "aliases": [
+        "hội chứng chuyển hóa",
+        "hội chứng chuyển hoá",
+        "metabolic syndrome"
+      ]
+    },
+    {
+      "id": "ifg",
+      "label": "Disease",
+      "name": "Rối loạn glucose lúc đói (IFG)",
+      "aliases": [
+        "rối loạn glucose lúc đói",
+        "rối loạn đường huyết lúc đói",
+        "ifg"
+      ]
+    },
+    {
+      "id": "igt",
+      "label": "Disease",
+      "name": "Rối loạn dung nạp glucose (IGT)",
+      "aliases": [
+        "rối loạn dung nạp glucose",
+        "giảm dung nạp glucose",
+        "igt"
+      ]
+    },
+    {
+      "id": "benh-rang-mieng",
+      "label": "Complication",
+      "name": "Bệnh nướu răng và răng miệng",
+      "aliases": [
+        "bệnh nướu răng",
+        "viêm nướu",
+        "nha chu",
+        "răng miệng"
+      ]
+    },
+    {
+      "id": "tram-cam-lo-au",
+      "label": "Complication",
+      "name": "Trầm cảm, lo âu, căng thẳng do đái tháo đường",
+      "aliases": [
+        "trầm cảm",
+        "lo âu",
+        "căng thẳng do đái tháo đường",
+        "diabetes distress"
+      ]
+    },
+    {
+      "id": "giam-thi-luc",
+      "label": "Complication",
+      "name": "Giảm thị lực, mù",
+      "aliases": [
+        "giảm thị lực",
+        "mất thị lực",
+        "mù lòa"
+      ]
+    },
+    {
+      "id": "nhiem-trung-ban-chan",
+      "label": "Complication",
+      "name": "Nhiễm trùng nặng ở bàn chân",
+      "aliases": [
+        "nhiễm trùng bàn chân",
+        "nhiễm trùng chân"
+      ]
+    },
+    {
+      "id": "da-nang-buong-trung",
+      "label": "RiskFactor",
+      "name": "Hội chứng buồng trứng đa nang",
+      "aliases": [
+        "buồng trứng đa nang",
+        "đa nang buồng trứng",
+        "pcos"
+      ]
+    },
+    {
+      "id": "dau-gai-den",
+      "label": "RiskFactor",
+      "name": "Dấu gai đen",
+      "aliases": [
+        "dấu gai đen",
+        "acanthosis nigricans"
+      ]
+    },
+    {
+      "id": "tien-su-tim-mach",
+      "label": "RiskFactor",
+      "name": "Tiền sử bệnh tim mạch do xơ vữa",
+      "aliases": [
+        "tiền sử bệnh tim mạch",
+        "bệnh tim mạch do xơ vữa",
+        "xơ vữa động mạch"
+      ]
+    },
+    {
+      "id": "sinh-con-to",
+      "label": "RiskFactor",
+      "name": "Sinh con nặng trên khoảng 4 kg",
+      "aliases": [
+        "sinh con to",
+        "sinh con nặng",
+        "con to"
+      ]
+    },
+    {
+      "id": "ruou-bia",
+      "label": "RiskFactor",
+      "name": "Uống rượu bia",
+      "aliases": [
+        "rượu bia",
+        "uống rượu",
+        "uống bia",
+        "rượu",
+        "bia"
+      ]
+    },
+    {
+      "id": "ngay-om",
+      "label": "RiskFactor",
+      "name": "Ốm cấp (sốt, nôn, tiêu chảy)",
+      "aliases": [
+        "ngày ốm",
+        "bị ốm",
+        "khi ốm",
+        "bị sốt",
+        "tiêu chảy",
+        "cảm cúm"
+      ]
+    },
+    {
+      "id": "stress",
+      "label": "RiskFactor",
+      "name": "Căng thẳng kéo dài",
+      "aliases": [
+        "căng thẳng kéo dài",
+        "stress kéo dài",
+        "stress"
+      ]
+    },
+    {
+      "id": "tap-khang-luc",
+      "label": "Prevention",
+      "name": "Tập kháng lực 2–3 lần mỗi tuần",
+      "aliases": [
+        "tập kháng lực",
+        "tập tạ",
+        "nâng tạ",
+        "tập sức mạnh"
+      ]
+    },
+    {
+      "id": "tranh-ngoi-lau",
+      "label": "Prevention",
+      "name": "Tránh ngồi lâu (đứng dậy mỗi 20–30 phút)",
+      "aliases": [
+        "ngồi lâu",
+        "ngồi nhiều",
+        "tránh ngồi lâu"
+      ]
+    },
+    {
+      "id": "chat-xo",
+      "label": "Prevention",
+      "name": "Ưu tiên tinh bột giàu chất xơ, ít chế biến",
+      "aliases": [
+        "chất xơ",
+        "ngũ cốc nguyên hạt",
+        "gạo lứt",
+        "chỉ số đường huyết gi",
+        "tinh bột"
+      ]
+    },
+    {
+      "id": "han-che-ruou",
+      "label": "Prevention",
+      "name": "Hạn chế rượu bia, không uống khi đói",
+      "aliases": [
+        "hạn chế rượu bia",
+        "hạn chế uống rượu",
+        "bớt rượu"
+      ]
+    },
+    {
+      "id": "ke-hoach-ngay-om",
+      "label": "Prevention",
+      "name": "Kế hoạch ngày ốm",
+      "aliases": [
+        "kế hoạch ngày ốm",
+        "sick day"
+      ]
+    },
+    {
+      "id": "tho-kussmaul",
+      "label": "Symptom",
+      "name": "Thở nhanh sâu (kiểu Kussmaul)",
+      "aliases": [
+        "thở nhanh sâu",
+        "thở kussmaul",
+        "thở dốc"
+      ]
+    },
+    {
+      "id": "hoi-tho-ceton",
+      "label": "Symptom",
+      "name": "Hơi thở mùi trái cây hoặc axeton",
+      "aliases": [
+        "hơi thở mùi trái cây",
+        "hơi thở mùi táo",
+        "hơi thở có mùi axeton",
+        "hơi thở mùi ceton"
+      ]
+    },
+    {
+      "id": "non-oi",
+      "label": "Symptom",
+      "name": "Nôn ói liên tục",
+      "aliases": [
+        "nôn ói",
+        "buồn nôn",
+        "nôn",
+        "ói"
+      ]
+    },
+    {
+      "id": "lu-lan",
+      "label": "Symptom",
+      "name": "Lú lẫn, li bì, hôn mê",
+      "aliases": [
+        "lú lẫn",
+        "li bì",
+        "lơ mơ",
+        "hôn mê"
+      ]
+    },
+    {
+      "id": "mat-nuoc",
+      "label": "Symptom",
+      "name": "Mất nước nghiêm trọng, da khô nóng",
+      "aliases": [
+        "mất nước",
+        "da khô nóng"
+      ]
+    },
+    {
+      "id": "run-va-mo-hoi",
+      "label": "Symptom",
+      "name": "Hồi hộp, run, vã mồ hôi",
+      "aliases": [
+        "run tay",
+        "vã mồ hôi",
+        "hồi hộp",
+        "run rẩy"
+      ]
     }
   ],
   "relations": [
@@ -744,14 +1186,16 @@
       "type": "MONITORED_BY",
       "to": "uacr",
       "source": "kb2-bien-chung-than",
-      "note": "Ít nhất mỗi năm; bình thường < 30 mg/g; bất thường cần xét nghiệm lại để xác nhận"
+      "note": "Ít nhất mỗi năm; bình thường < 30 mg/g; bất thường cần xét nghiệm lại để xác nhận",
+      "threshold": "bình thường < 30 mg/g"
     },
     {
       "from": "bien-chung-than",
       "type": "MONITORED_BY",
       "to": "egfr",
       "source": "kb2-bien-chung-than",
-      "note": "eGFR < 60 ml/phút/1,73 m² và kéo dài (cần xét nghiệm lặp lại để xác nhận); ít nhất mỗi năm"
+      "note": "eGFR < 60 ml/phút/1,73 m² và kéo dài (cần xét nghiệm lặp lại để xác nhận); ít nhất mỗi năm",
+      "threshold": "< 60 ml/phút/1,73 m² là giảm"
     },
     {
       "from": "bien-chung-mat",
@@ -829,6 +1273,528 @@
       "type": "REDUCES_RISK_OF",
       "to": "loet-ban-chan",
       "source": "kb2-than-kinh-ban-chan"
+    },
+    {
+      "from": "ifg",
+      "type": "IS_A",
+      "to": "tien-dtd",
+      "source": "who-diabetes-types"
+    },
+    {
+      "from": "igt",
+      "type": "IS_A",
+      "to": "tien-dtd",
+      "source": "who-diabetes-types"
+    },
+    {
+      "from": "ifg",
+      "type": "PROGRESSES_TO",
+      "to": "dtd-typ2",
+      "source": "who-diabetes-types",
+      "note": "nguy cơ cao nhưng không chắc chắn"
+    },
+    {
+      "from": "igt",
+      "type": "PROGRESSES_TO",
+      "to": "dtd-typ2",
+      "source": "who-diabetes-types",
+      "note": "nguy cơ cao nhưng không chắc chắn"
+    },
+    {
+      "from": "dka",
+      "type": "HAS_SYMPTOM",
+      "to": "tho-kussmaul",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "dka",
+      "type": "HAS_SYMPTOM",
+      "to": "hoi-tho-ceton",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "dka",
+      "type": "HAS_SYMPTOM",
+      "to": "non-oi",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "dka",
+      "type": "HAS_SYMPTOM",
+      "to": "lu-lan",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "dka",
+      "type": "HAS_SYMPTOM",
+      "to": "mat-nuoc",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "hhs",
+      "type": "HAS_SYMPTOM",
+      "to": "lu-lan",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "hhs",
+      "type": "HAS_SYMPTOM",
+      "to": "mat-nuoc",
+      "source": "bytvn-hyperglycemia-complications"
+    },
+    {
+      "from": "ha-duong-huyet",
+      "type": "HAS_SYMPTOM",
+      "to": "run-va-mo-hoi",
+      "source": "kb2-suc-khoe-tinh-than",
+      "note": "dễ nhầm với lo âu: nên đo đường huyết"
+    },
+    {
+      "from": "tram-cam-lo-au",
+      "type": "HAS_SYMPTOM",
+      "to": "run-va-mo-hoi",
+      "source": "kb2-suc-khoe-tinh-than"
+    },
+    {
+      "from": "dtd-typ1",
+      "type": "CAN_CAUSE",
+      "to": "dka",
+      "source": "bytvn-hyperglycemia-complications",
+      "note": "DKA thường gặp ở típ 1"
+    },
+    {
+      "from": "dtd-typ2",
+      "type": "CAN_CAUSE",
+      "to": "hhs",
+      "source": "bytvn-hyperglycemia-complications",
+      "note": "HHS thường gặp ở típ 2"
+    },
+    {
+      "from": "dka",
+      "type": "MONITORED_BY",
+      "to": "ceton",
+      "source": "kb2-dka-khong-tang-duong-ada",
+      "note": "DKA có thể xảy ra khi đường huyết không quá cao"
+    },
+    {
+      "from": "glucose-mao-mach",
+      "type": "DIAGNOSES",
+      "to": "ha-duong-huyet",
+      "source": "ada-hypoglycemia-emergency",
+      "threshold": "mức 1: < 70 mg/dL (3,9 mmol/L); mức 2: < 54 mg/dL (3,0 mmol/L); mức 3: cần người khác giúp"
+    },
+    {
+      "from": "glucagon",
+      "type": "TREATS",
+      "to": "ha-duong-huyet",
+      "source": "bytvn-hypoglycemia",
+      "note": "hạ đường huyết mức 2 trở lên, theo chỉ định của nhân viên y tế"
+    },
+    {
+      "from": "sglt2",
+      "type": "CAN_CAUSE",
+      "to": "dka",
+      "source": "kb2-dka-khong-tang-duong-ada",
+      "note": "ADA 2026 nêu yếu tố nguy cơ DKA ở người típ 2 dùng SGLT2: ăn rất ít tinh bột, nhịn ăn kéo dài, mất nước, uống nhiều rượu"
+    },
+    {
+      "from": "ngay-om",
+      "type": "RAISES",
+      "to": "glucose-mao-mach",
+      "source": "kb2-ngay-om",
+      "note": "hormone stress làm đường huyết tăng cả khi ăn ít"
+    },
+    {
+      "from": "ngay-om",
+      "type": "MONITORED_BY",
+      "to": "ceton",
+      "source": "kb2-ngay-om",
+      "note": "kiểm tra ceton theo hướng dẫn của bác sĩ"
+    },
+    {
+      "from": "ke-hoach-ngay-om",
+      "type": "REDUCES_RISK_OF",
+      "to": "dka",
+      "source": "kb2-dka-khong-tang-duong-ada"
+    },
+    {
+      "from": "ke-hoach-ngay-om",
+      "type": "RECOMMENDED_FOR",
+      "to": "dtd",
+      "source": "kb2-ngay-om"
+    },
+    {
+      "from": "stress",
+      "type": "RAISES",
+      "to": "glucose-mao-mach",
+      "source": "kb2-suc-khoe-tinh-than"
+    },
+    {
+      "from": "dtd",
+      "type": "INCREASES_RISK_OF",
+      "to": "tram-cam-lo-au",
+      "source": "kb2-suc-khoe-tinh-than"
+    },
+    {
+      "from": "ruou-bia",
+      "type": "CAN_CAUSE",
+      "to": "ha-duong-huyet",
+      "source": "kb2-ruou-bia",
+      "note": "hạ đường huyết muộn, kể cả qua đêm; nhất là khi dùng insulin hoặc sulfonylurea"
+    },
+    {
+      "from": "ruou-bia",
+      "type": "RAISES",
+      "to": "triglyceride",
+      "source": "kb2-ruou-bia"
+    },
+    {
+      "from": "han-che-ruou",
+      "type": "REDUCES_RISK_OF",
+      "to": "ha-duong-huyet",
+      "source": "kb2-ruou-bia",
+      "note": "không uống khi đói"
+    },
+    {
+      "from": "han-che-ruou",
+      "type": "RECOMMENDED_FOR",
+      "to": "dtd",
+      "source": "kb2-ruou-bia-bytvn",
+      "threshold": "không quá 1–2 đơn vị rượu (1 đơn vị = 10 g cồn) theo Bộ Y tế"
+    },
+    {
+      "from": "da-nang-buong-trung",
+      "type": "INCREASES_RISK_OF",
+      "to": "dtd-typ2",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn",
+      "note": "yếu tố nguy cơ để tầm soát khi BMI ≥ 23"
+    },
+    {
+      "from": "dau-gai-den",
+      "type": "INCREASES_RISK_OF",
+      "to": "dtd-typ2",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn",
+      "note": "yếu tố nguy cơ để tầm soát khi BMI ≥ 23"
+    },
+    {
+      "from": "dau-gai-den",
+      "type": "ASSOCIATED_WITH",
+      "to": "khang-insulin",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn"
+    },
+    {
+      "from": "tien-su-tim-mach",
+      "type": "INCREASES_RISK_OF",
+      "to": "dtd-typ2",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn",
+      "note": "yếu tố nguy cơ để tầm soát khi BMI ≥ 23"
+    },
+    {
+      "from": "sinh-con-to",
+      "type": "INCREASES_RISK_OF",
+      "to": "dtd-typ2",
+      "source": "cdc-risk-factors"
+    },
+    {
+      "from": "vong-eo",
+      "type": "CRITERION_OF",
+      "to": "hoi-chung-chuyen-hoa",
+      "source": "kb2-chi-so-mo-mau"
+    },
+    {
+      "from": "huyet-ap",
+      "type": "CRITERION_OF",
+      "to": "hoi-chung-chuyen-hoa",
+      "source": "kb2-chi-so-mo-mau"
+    },
+    {
+      "from": "glucose-doi",
+      "type": "CRITERION_OF",
+      "to": "hoi-chung-chuyen-hoa",
+      "source": "kb2-chi-so-mo-mau"
+    },
+    {
+      "from": "triglyceride",
+      "type": "CRITERION_OF",
+      "to": "hoi-chung-chuyen-hoa",
+      "source": "kb2-chi-so-mo-mau"
+    },
+    {
+      "from": "hdl",
+      "type": "CRITERION_OF",
+      "to": "hoi-chung-chuyen-hoa",
+      "source": "kb2-chi-so-mo-mau"
+    },
+    {
+      "from": "hoi-chung-chuyen-hoa",
+      "type": "INCREASES_RISK_OF",
+      "to": "dtd-typ2",
+      "source": "kb2-chi-so-mo-mau",
+      "note": "có từ 3 trong 5 tiêu chí"
+    },
+    {
+      "from": "hoi-chung-chuyen-hoa",
+      "type": "INCREASES_RISK_OF",
+      "to": "tim-mach",
+      "source": "kb2-chi-so-mo-mau",
+      "note": "có từ 3 trong 5 tiêu chí"
+    },
+    {
+      "from": "dtd-typ2",
+      "type": "ASSOCIATED_WITH",
+      "to": "masld",
+      "source": "kb2-chi-so-gan-than"
+    },
+    {
+      "from": "masld",
+      "type": "MONITORED_BY",
+      "to": "fib4",
+      "source": "kb2-chi-so-gan-than",
+      "note": "ADA 2026 khuyến cáo sàng lọc bằng FIB-4 kể cả khi men gan bình thường"
+    },
+    {
+      "from": "masld",
+      "type": "MONITORED_BY",
+      "to": "alt",
+      "source": "kb2-chi-so-gan-than",
+      "note": "ALT bình thường không loại trừ bệnh gan"
+    },
+    {
+      "from": "fib4",
+      "type": "COMPUTED_FROM",
+      "to": "alt",
+      "source": "kb2-chi-so-gan-than",
+      "note": "cùng tuổi, AST và tiểu cầu"
+    },
+    {
+      "from": "egfr",
+      "type": "COMPUTED_FROM",
+      "to": "creatinine",
+      "source": "kb2-chi-so-gan-than",
+      "note": "cùng tuổi và giới"
+    },
+    {
+      "from": "bmi",
+      "type": "DIAGNOSES",
+      "to": "thua-can",
+      "source": "kb2-beo-bung-chau-a",
+      "threshold": "≥ 23 kg/m² ở người Việt trưởng thành (Bộ Y tế)"
+    },
+    {
+      "from": "beo-bung",
+      "type": "MONITORED_BY",
+      "to": "vong-eo",
+      "source": "kb2-vong-eo-giam-can-bytvn",
+      "threshold": "mục tiêu: < 80 cm (nữ), < 90 cm (nam) theo Bộ Y tế"
+    },
+    {
+      "from": "beo-bung",
+      "type": "ASSOCIATED_WITH",
+      "to": "khang-insulin",
+      "source": "kb2-vong-eo-giam-can-bytvn"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "hba1c",
+      "source": "kb2-muc-tieu-bytvn",
+      "threshold": "< 7% (53 mmol/mol); cá thể hóa: < 6,5% hoặc 7,5–8% tùy người (Bộ Y tế; ADA 2026 tương tự)"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "glucose-mao-mach",
+      "source": "bytvn-glycemic-targets",
+      "threshold": "lúc đói hoặc trước ăn 80–130 mg/dL (4,4–7,2 mmol/L); đỉnh 1–2 giờ sau ăn < 180 mg/dL (10,0 mmol/L)"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "huyet-ap",
+      "source": "kb2-muc-tieu-bytvn",
+      "threshold": "Bộ Y tế: < 140/90 mmHg; < 130/80 mmHg nếu có biến chứng thận hoặc nguy cơ tim mạch cao",
+      "note": "ADA 2026 đặt mục tiêu < 130/80 mmHg nếu đạt được an toàn"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "ldl",
+      "source": "kb2-muc-tieu-bytvn",
+      "threshold": "Bộ Y tế: < 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch; < 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "triglyceride",
+      "source": "kb2-muc-tieu-bytvn",
+      "threshold": "< 150 mg/dL (1,7 mmol/L)"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "hdl",
+      "source": "kb2-muc-tieu-bytvn",
+      "threshold": "> 40 mg/dL (nam), > 50 mg/dL (nữ)"
+    },
+    {
+      "from": "dtd",
+      "type": "HAS_TARGET",
+      "to": "cgm",
+      "source": "kb2-muc-tieu-kiem-soat",
+      "threshold": "thời gian trong khoảng 70–180 mg/dL > 70%; dưới 70 mg/dL < 4%; dưới 54 mg/dL < 1% (ADA 2026)"
+    },
+    {
+      "from": "statin",
+      "type": "LOWERS",
+      "to": "ldl",
+      "source": "kb2-muc-tieu-ha-ldl-ada",
+      "note": "ADA 2026: người 40–75 tuổi nguy cơ tim mạch cao nên đạt LDL < 70 mg/dL bằng statin cường độ mạnh; chỉ định do bác sĩ"
+    },
+    {
+      "from": "metformin",
+      "type": "RECOMMENDED_FOR",
+      "to": "tien-dtd",
+      "source": "kb2-thai-ky-sau-sinh-ada",
+      "note": "người thừa cân/béo phì có tiền đái tháo đường sau đái tháo đường thai kỳ, cùng can thiệp lối sống, theo chỉ định bác sĩ"
+    },
+    {
+      "from": "tien-su-thai-ky",
+      "type": "MONITORED_BY",
+      "to": "ogtt",
+      "source": "kb2-thai-ky-sau-sinh-ada",
+      "threshold": "tuần 4–12 sau sinh, sau đó mỗi 1–3 năm suốt đời (ADA 2026)"
+    },
+    {
+      "from": "dtd",
+      "type": "MONITORED_BY",
+      "to": "glucose-mao-mach",
+      "source": "kb2-theo-doi-tai-nha"
+    },
+    {
+      "from": "dtd",
+      "type": "MONITORED_BY",
+      "to": "cgm",
+      "source": "kb2-theo-doi-tai-nha"
+    },
+    {
+      "from": "ha-duong-huyet",
+      "type": "MONITORED_BY",
+      "to": "cgm",
+      "source": "kb2-theo-doi-tai-nha",
+      "note": "CGM có báo động khi glucose quá thấp"
+    },
+    {
+      "from": "dtd",
+      "type": "MONITORED_BY",
+      "to": "uacr",
+      "source": "kb2-bien-chung-than-bytvn",
+      "threshold": "ít nhất mỗi năm; 2 lần/năm nếu albumin niệu > 30 mg/g hoặc eGFR < 60 (Bộ Y tế)"
+    },
+    {
+      "from": "dtd",
+      "type": "MONITORED_BY",
+      "to": "egfr",
+      "source": "kb2-bien-chung-than-bytvn",
+      "threshold": "ít nhất mỗi năm (Bộ Y tế)"
+    },
+    {
+      "from": "dtd-typ2",
+      "type": "MONITORED_BY",
+      "to": "kham-day-mat",
+      "source": "kb2-bien-chung-mat-bytvn",
+      "threshold": "ngay khi chẩn đoán; sau đó mỗi 1–2 năm nếu bình thường (Bộ Y tế)"
+    },
+    {
+      "from": "dtd-typ1",
+      "type": "MONITORED_BY",
+      "to": "kham-day-mat",
+      "source": "kb2-bien-chung-mat-bytvn",
+      "threshold": "sau 5 năm kể từ khi chẩn đoán (Bộ Y tế)"
+    },
+    {
+      "from": "bien-chung-mat",
+      "type": "CAN_CAUSE",
+      "to": "giam-thi-luc",
+      "source": "niddk-chronic-complications"
+    },
+    {
+      "from": "dtd",
+      "type": "CAN_CAUSE",
+      "to": "benh-rang-mieng",
+      "source": "niddk-chronic-complications"
+    },
+    {
+      "from": "loet-ban-chan",
+      "type": "CAN_CAUSE",
+      "to": "nhiem-trung-ban-chan",
+      "source": "niddk-chronic-complications"
+    },
+    {
+      "from": "kiem-soat-abc",
+      "type": "REDUCES_RISK_OF",
+      "to": "bien-chung-than-kinh",
+      "source": "niddk-chronic-complications"
+    },
+    {
+      "from": "bo-thuoc-la",
+      "type": "REDUCES_RISK_OF",
+      "to": "dtd-typ2",
+      "source": "who-types-prevention-vn"
+    },
+    {
+      "from": "tap-khang-luc",
+      "type": "RECOMMENDED_FOR",
+      "to": "dtd-typ2",
+      "source": "kb2-van-dong-bytvn",
+      "threshold": "2–3 lần mỗi tuần"
+    },
+    {
+      "from": "tranh-ngoi-lau",
+      "type": "RECOMMENDED_FOR",
+      "to": "dtd-typ2",
+      "source": "kb2-van-dong-bytvn",
+      "threshold": "mỗi 20–30 phút đứng dậy đi lại"
+    },
+    {
+      "from": "van-dong-150",
+      "type": "RECOMMENDED_FOR",
+      "to": "dtd-typ2",
+      "source": "kb2-van-dong-bytvn",
+      "threshold": "150 phút mỗi tuần, không nghỉ 2 ngày liên tiếp"
+    },
+    {
+      "from": "chat-xo",
+      "type": "RECOMMENDED_FOR",
+      "to": "dtd",
+      "source": "kb2-chat-xo-chi-so-gi-ada",
+      "threshold": "ít nhất 14 g chất xơ mỗi 1.000 kcal (ADA 2026)"
+    },
+    {
+      "from": "roi-loan-mo-mau",
+      "type": "MONITORED_BY",
+      "to": "hdl",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn",
+      "threshold": "tiêu chí tầm soát: HDL < 35 mg/dL (Bộ Y tế)"
+    },
+    {
+      "from": "roi-loan-mo-mau",
+      "type": "MONITORED_BY",
+      "to": "triglyceride",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn",
+      "threshold": "tiêu chí tầm soát: triglyceride > 250 mg/dL (Bộ Y tế)"
+    },
+    {
+      "from": "roi-loan-mo-mau",
+      "type": "MONITORED_BY",
+      "to": "cholesterol-toan-phan",
+      "source": "kb2-chi-so-mo-mau"
+    },
+    {
+      "from": "tang-huyet-ap",
+      "type": "MONITORED_BY",
+      "to": "huyet-ap",
+      "source": "kb2-sang-loc-yeu-to-nguy-co-bytvn",
+      "threshold": "≥ 140/90 mmHg hoặc đang điều trị (tiêu chí tầm soát, Bộ Y tế)"
     }
   ]
 }

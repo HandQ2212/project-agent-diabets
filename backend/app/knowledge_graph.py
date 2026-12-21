@@ -28,6 +28,13 @@ RELATION_TEXT = {
     'MONITORED_BY': 'được theo dõi bằng',
     'REDUCES_RISK_OF': 'giúp giảm nguy cơ',
     'TREATS': 'dùng để xử trí',
+    'HAS_TARGET': 'có mục tiêu điều trị về',
+    'CRITERION_OF': 'là một tiêu chí của',
+    'RAISES': 'làm tăng',
+    'LOWERS': 'làm giảm',
+    'COMPUTED_FROM': 'được tính từ',
+    'ASSOCIATED_WITH': 'thường đi kèm',
+    'RECOMMENDED_FOR': 'được khuyến nghị cho người',
 }
 # Thực thể quá chung (gần như câu nào cũng nhắc) không tự kích hoạt tra cứu đồ thị.
 GENERIC_ENTITIES = {'dtd'}

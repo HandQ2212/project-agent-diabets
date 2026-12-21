@@ -192,7 +192,14 @@ export const REL_LABELS: Record<string, string> = {
   MONITORED_BY: 'Theo dõi bằng',
   IS_A: 'Là một loại',
   PROGRESSES_TO: 'Có thể tiến triển thành',
-  TREATS: 'Dùng để điều trị'
+  TREATS: 'Dùng để điều trị',
+  HAS_TARGET: 'Mục tiêu điều trị',
+  CRITERION_OF: 'Là tiêu chí của',
+  RAISES: 'Làm tăng',
+  LOWERS: 'Làm giảm',
+  COMPUTED_FROM: 'Được tính từ',
+  ASSOCIATED_WITH: 'Thường đi kèm',
+  RECOMMENDED_FOR: 'Khuyến nghị cho'
 };
 
 /** `rel.<TYPE>`; loại lạ giữ nguyên văn (`rel.other`). */

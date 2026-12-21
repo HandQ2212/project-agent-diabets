@@ -29,3 +29,26 @@ class NotebookCNN(nn.Module):
 
     def forward(self, x):
         return self.net(x).squeeze(-1)
+
+
+class TabularMLP(nn.Module):
+    """MLP cho dữ liệu bảng (ml/train_nhanes_v2.py)."""
+    def __init__(self, n: int):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(n, 64), nn.ReLU(), nn.Dropout(.2),
+            nn.Linear(64, 32), nn.ReLU(), nn.Dropout(.1), nn.Linear(32, 1),
+        )
+
+    def forward(self, x):
+        return self.net(x).squeeze(-1)
+
+
+ARCHITECTURES = {'CNN': NotebookCNN, 'MLP': TabularMLP}
+
+
+def build(architecture: str, n: int) -> nn.Module:
+    """Dựng mạng theo tên kiến trúc ghi trong file trọng số; tên lạ thì báo lỗi thay vì đoán."""
+    if architecture not in ARCHITECTURES:
+        raise ValueError(f'Unknown architecture {architecture!r}')
+    return ARCHITECTURES[architecture](n)
