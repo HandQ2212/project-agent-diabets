@@ -14,10 +14,10 @@ Trang \emph{Đánh giá mô hình} của Đường An phục vụ bốn mô hìn
 \toprule
 \textbf{Mô hình} & \textbf{Dữ liệu} & \textbf{Đầu vào} & \textbf{Kiến trúc} & \textbf{Kết quả test}\\
 \midrule
-\texttt{symptoms} & UCI Early Stage Diabetes, 520 người & 16 triệu chứng có/không, tuổi, giới & MLP 64--32 & ROC-AUC 0,923 (LR 0,913)\\
-\texttt{brfss} & BRFSS (CDC), test 418.492 người, 14,3\% dương & Câu trả lời khảo sát: BMI, huyết áp, vận động\dots & MLP 64--32 & ROC-AUC 0,764 (LR 0,762)\\
-\texttt{nhanes\_\-research} & NHANES (CDC), train 2011--2016, test 2017--2018 & 4 chỉ số & CNN 1D & ROC-AUC 0,949, F1 0,726\\
-\texttt{nhanes15\_\-research} & NHANES, test 2.038 người (334 dương) & 15 chỉ số: tuổi, giới, BMI, vòng eo, huyết áp, glucose, HbA1c, mỡ máu, ALT, creatinine, cân nặng, chiều cao & CNN 1D & ROC-AUC 0,931 (KTC 95\% 0,913--0,949), F1 0,755\\
+\texttt{symptoms} & UCI Early Stage Diabetes: 520 dòng nhưng chỉ 251 hồ sơ khác nhau (train 160, val 40, test 51) & 16 biến: tuổi, giới, 14 triệu chứng có/không & MLP 64--32 & ROC-AUC 0,923 (LR 0,913)\\
+\texttt{brfss} & BRFSS (CDC): train/val 2021--2022 (683.070 / 170.768), test 2023 (418.492, 14,3\% dương) & 5 biến khảo sát: BMI, nhóm tuổi, giới, hút thuốc, vận động & MLP 64--32 & ROC-AUC 0,764 (LR 0,762)\\
+\texttt{nhanes\_\-research} & NHANES (CDC): train/val 2015--2016 (1.988 / 497), test 2017--2018 (2.408, 405 dương) & 4 chỉ số: tuổi, BMI, glucose, HbA1c & CNN 1D & ROC-AUC 0,949, F1 0,726\\
+\texttt{nhanes15\_\-research} & NHANES: train/val 2015--2016 (1.680 / 414), test 2017--2018 (2.038, 334 dương) & 15 chỉ số: tuổi, giới, BMI, vòng eo, huyết áp, glucose, HbA1c, mỡ máu, ALT, creatinine, cân nặng, chiều cao & CNN 1D & ROC-AUC 0,931 (KTC 95\% 0,913--0,949), F1 0,755\\
 \bottomrule
 \end{tabularx}
 \end{center}
