@@ -17,8 +17,9 @@ from starlette.concurrency import iterate_in_threadpool
 from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel, Field, field_validator
 from ml.train import Network, SYMPTOMS, BRFSS
-from ml.train_nhanes import ClinicalCNN, FEATURES as NHANES_FEATURES
-from backend.app import rag, history, nhanes15, knowledge_graph, number_guard
+from ml.train_nhanes import FEATURES as NHANES_FEATURES
+from backend.app import rag, history, nhanes15, knowledge_graph, number_guard, tools, planner, prediction
+from backend.app import learning as learning_agent
 from backend.app.about import AboutService
 from backend.app.publishers import PUBLISHERS
 from backend.app.agents import RuleAgent, CoordinatorState, conversational_reply
@@ -68,9 +69,31 @@ class ChatMessage(BaseModel):
     role: Literal['user', 'assistant']
     content: str = Field(min_length=1, max_length=1500)
 
+class SessionMemory(BaseModel):
+    """Bộ nhớ phiên do trình duyệt giữ và gửi lại mỗi lượt (máy chủ không lưu): chỉ số đã nêu, chủ đề đã tìm hiểu."""
+    values: dict[str, float] = Field(default_factory=dict)
+    topics: list[int] = Field(default_factory=list, max_length=4)
+
+    @field_validator('values')
+    @classmethod
+    def known_values(cls, values: dict[str, float]):
+        for key, value in values.items():
+            if key not in tools.BOUNDS or not math.isfinite(value) or not tools.BOUNDS[key][0] <= value <= tools.BOUNDS[key][1]:
+                raise ValueError(f'Giá trị bộ nhớ không hợp lệ: {key}')
+        return values
+
+    @field_validator('topics')
+    @classmethod
+    def known_topics(cls, topics: list[int]):
+        if any(t not in range(len(learning_agent.TOPICS)) for t in topics):
+            raise ValueError('Chủ đề không hợp lệ.')
+        return sorted(set(topics))
+
+
 class ChatRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1500)
     history: list[ChatMessage] = Field(default_factory=list, max_length=10)
+    memory: SessionMemory = Field(default_factory=SessionMemory)
     
     @field_validator('question')
     @classmethod
@@ -154,8 +177,8 @@ def model_availability() -> dict[str, bool]:
     return {
         'symptoms': (ROOT / 'symptoms' / 'model.pt').exists(),
         'brfss': (ROOT / 'brfss' / 'model.pt').exists(),
-        'nhanes_research': (ROOT / 'nhanes_research' / 'model.pt').exists() and (ROOT / 'nhanes_research' / 'scaler.joblib').exists(),
-        'nhanes15_research': all((ROOT / 'nhanes15_web' / f).exists() for f in ('neural_seed_42.pt', 'preprocessor.joblib', 'report.json')),
+        'nhanes_research': prediction.available('nhanes_research', ROOT),
+        'nhanes15_research': prediction.available('nhanes15_research', ROOT),
     }
 
 @app.get('/api/health')
@@ -197,44 +220,30 @@ def predict(req: PredictionRequest):
     except (ValueError, TypeError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
-    path = ROOT / ('nhanes15_web' if req.kind == 'nhanes15_research' else req.kind)
-    if req.kind == 'nhanes15_research':
+    if req.kind in prediction.MODELS:
         try:
-            report = json.loads((path / 'report.json').read_text(encoding='utf-8'))
-            if report['selected_model'] != 'neural_seed_42' or report['features'] != nhanes15.FEATURES:
-                raise ValueError('Selected model or feature order mismatch')
-            threshold = float(report['selected_threshold'])
-            if not math.isfinite(threshold) or not 0 <= threshold <= 1:
-                raise ValueError('Invalid selected threshold')
-            pre = joblib.load(path / 'preprocessor.joblib')
-            x = pre.transform(pd.DataFrame([features], columns=nhanes15.FEATURES)).astype('float32')
-            weights = torch.load(path / 'neural_seed_42.pt', map_location='cpu', weights_only=True)
-            if weights['architecture'] != 'CNN' or weights['input_size'] != x.shape[1]:
-                raise ValueError('Model architecture or input size mismatch')
-            model = nhanes15.NotebookCNN(x.shape[1])
-            model.load_state_dict(weights['state_dict']); model.eval()
-            with torch.no_grad():
-                score = float(torch.sigmoid(model(torch.from_numpy(x)))[0])
+            result = prediction.score(req.kind, features, ROOT)
         except Exception as exc:
-            log.exception('NHANES 15 inference failed')
-            raise HTTPException(503, 'Chưa thể tải mô hình NHANES 15 chỉ số và bộ tiền xử lý tương ứng.') from exc
-        history.record('prediction_nhanes15_research')
+            log.exception('NHANES inference failed')
+            raise HTTPException(503, 'Chưa thể tải mô hình NHANES và bộ tiền xử lý tương ứng.') from exc
+        history.record('prediction_' + req.kind)
         return {
-            'model': req.kind, 'score': score, 'classification': int(score >= threshold),
-            'threshold': threshold,
-            'trace': ['Coordinator', 'Kiểm tra dữ liệu đầu vào', 'Prediction Agent (NHANES 15 CNN 1D, seed 42)', 'Thông báo giới hạn học thuật'],
-            'disclaimer': DISCLAIMER,
-            'meaning': 'Mô phỏng nhãn khảo sát về chẩn đoán trước đó trong dữ liệu NHANES Hoa Kỳ; không dự báo bệnh mới, không dùng để sàng lọc hay chẩn đoán.',
+            'model': req.kind, 'score': result['score'], 'classification': result['classification'],
+            'threshold': result['threshold'],
+            'trace': ['Coordinator', 'Kiểm tra dữ liệu đầu vào', f"Prediction Agent ({result['model_label']})",
+                      'Thông báo giới hạn học thuật'],
+            'disclaimer': DISCLAIMER, 'meaning': prediction.MEANING,
         }
-    preprocessor = 'scaler.joblib' if req.kind == 'nhanes_research' else 'preprocessor.joblib'
+    path = ROOT / req.kind
+    preprocessor = 'preprocessor.joblib'
     if not (path / 'model.pt').exists() or not (path / preprocessor).exists():
         raise HTTPException(503, 'Chưa có mô hình đã huấn luyện. Vui lòng chạy pipeline huấn luyện.')
 
     try:
         pre = joblib.load(path / preprocessor)
-        x = pre.transform(pd.DataFrame([features], columns=NHANES_FEATURES if req.kind == 'nhanes_research' else None)).astype('float32')
+        x = pre.transform(pd.DataFrame([features])).astype('float32')
         weights = torch.load(path / 'model.pt', map_location='cpu', weights_only=True)
-        model = ClinicalCNN() if req.kind == 'nhanes_research' else Network(weights['input_size'])
+        model = Network(weights['input_size'])
         model.load_state_dict(weights['state_dict'])
         model.eval()
         with torch.no_grad():
@@ -247,7 +256,7 @@ def predict(req: PredictionRequest):
     trace = [
         'Coordinator',
         'Kiểm tra dữ liệu đầu vào',
-        f"Prediction Agent ({req.kind.upper()} PyTorch {'CNN 1D' if req.kind == 'nhanes_research' else 'MLP'})",
+        f"Prediction Agent ({req.kind.upper()} PyTorch MLP)",
         'Thông báo giới hạn học thuật'
     ]
     return {
@@ -257,7 +266,7 @@ def predict(req: PredictionRequest):
         'threshold': 0.5,
         'trace': trace,
         'disclaimer': DISCLAIMER,
-        'meaning': ('Mô phỏng phân loại câu trả lời khảo sát về chẩn đoán trước đó, dựa trên các chỉ số đo cùng thời điểm. Không dự báo bệnh mới, không dùng để sàng lọc hay chẩn đoán.' if req.kind == 'nhanes_research' else 'Điểm phân loại của mô hình trên tập dữ liệu nghiên cứu; không phản ánh xác suất chẩn đoán thực tế.')
+        'meaning': 'Điểm phân loại của mô hình trên tập dữ liệu nghiên cứu; không phản ánh xác suất chẩn đoán thực tế.'
     }
 
 # LangGraph Multi-Agent Nodes
@@ -290,26 +299,109 @@ def conversation_node(state: CoordinatorState) -> CoordinatorState:
     }
 
 RETRIEVE_TOP_K = 3
+TOOL_REVIEW_STATUS = 'tool_result'
+
+def planner_node(state: CoordinatorState) -> CoordinatorState:
+    """Planner Agent: đọc chỉ số trong câu (bộ phân tích tất định), gộp bộ nhớ phiên, chọn tool."""
+    parsed = tools.parse_measurements(state['question'])
+    values = parsed.merged_into(state.get('values') or {})
+    plan = planner.make_plan(state['question'], parsed, values)
+    return {'plan': plan.steps, 'step': 0, 'values': values, 'measure_notes': parsed.notes,
+            'tool_sources': [], 'notices': [], 'sources': [], 'prediction': None,
+            'trace': state.get('trace', []) + [plan.trace()]}
+
+
+def _advance(state: CoordinatorState, **update) -> CoordinatorState:
+    return {'step': state.get('step', 0) + 1, **update}
+
+
+def _tool_source(kind: str, title: str, text: str) -> dict:
+    """Kết quả tool đóng gói như một nguồn: Response Agent trích dẫn được, Number Guard kiểm được số."""
+    return {'id': f'tool:{kind}', 'title': title, 'url': f'tool://{kind}', 'topic': 'Kết quả công cụ',
+            'text': text, 'review_status': TOOL_REVIEW_STATUS}
+
+
+def calculator_node(state: CoordinatorState) -> CoordinatorState:
+    derived, lines = tools.calculator(state['question'], state['values'])
+    lines = [n for n in state.get('measure_notes', []) if '≈' in n] + lines
+    values = {**state['values'], **derived}
+    if not lines:
+        return _advance(state, values=values, trace=state['trace'] + ['Máy tính y khoa (không có phép tính)'])
+    source = _tool_source('calculator', 'Máy tính y khoa của Đường An', ' '.join(f'{l}.' for l in lines))
+    return _advance(state, values=values, tool_sources=state['tool_sources'] + [source],
+                    notices=state['notices'] + ['Kết quả tính: ' + '; '.join(lines) + '.'],
+                    trace=state['trace'] + [f'Máy tính y khoa ({len(lines)} phép tính)'])
+
+
+def prediction_node(state: CoordinatorState) -> CoordinatorState:
+    """Prediction Agent làm tool: chỉ chạy khi đủ 4 chỉ số; thiếu thì hỏi lại đúng chỉ số còn thiếu."""
+    inputs, missing = tools.prediction_inputs(state['values'])
+    if missing:
+        notice = ('Để chạy mô hình dự đoán (Prediction Agent), bạn cho biết thêm: ' + ', '.join(missing) + '. '
+                  'Mô hình chỉ dùng cho học tập, không chẩn đoán.')
+        return _advance(state, notices=state['notices'] + [notice],
+                        trace=state['trace'] + [f"Prediction Agent (thiếu: {', '.join(missing)})"])
+    if not prediction.available('nhanes_research', ROOT):
+        return _advance(state, trace=state['trace'] + ['Prediction Agent (chưa có mô hình)'])
+    try:
+        result = prediction.score('nhanes_research', inputs, ROOT)
+    except Exception:
+        log.exception('Prediction tool failed')
+        return _advance(state, trace=state['trace'] + ['Prediction Agent (lỗi mô hình, bỏ qua)'])
+    v = state['values']
+    shown = (f"tuổi {tools.vn(v['age'], 0)}, BMI {tools.vn(v['bmi'])} kg/m², glucose lúc đói {tools.vn(v['glucose'], 0)} mg/dL, "
+             f"HbA1c {tools.vn(v['hba1c'])}%")
+    group = ('GIỐNG nhóm người đã được chẩn đoán tiểu đường' if result['classification']
+             else 'chưa giống nhóm người đã được chẩn đoán tiểu đường')
+    text = (f"Mô hình {result['model_label']} nhận đầu vào {shown}. Điểm mô hình {tools.vn(result['score'], 2)} "
+            f"so với ngưỡng {tools.vn(result['threshold'], 2)}: hồ sơ {group} trong dữ liệu NHANES Hoa Kỳ. "
+            'Đây là phân loại thống kê cho học tập, không phải chẩn đoán; chẩn đoán dựa vào xét nghiệm lặp lại do bác sĩ chỉ định.')
+    source = _tool_source('prediction', 'Prediction Agent: mô hình học sâu NHANES v2', text)
+    return _advance(state, prediction=result, tool_sources=state['tool_sources'] + [source],
+                    notices=state['notices'] + ['Kết quả Prediction Agent: ' + text],
+                    trace=state['trace'] + [f"Prediction Agent ({result['architecture']}, điểm {result['score']:.2f}, "
+                                            f"ngưỡng {result['threshold']:.2f})"])
+
 
 def knowledge_node(state: CoordinatorState) -> CoordinatorState:
     question = state['question']
     search_question = rag.standalone_question(question, state.get('history', []))
     sources = rag.retrieve(search_question, top_k=RETRIEVE_TOP_K)
-    trace = state.get('trace', []) + [f"Knowledge Agent (Retrieved {len(sources)} sources)"]
+    return _advance(state, sources=sources, search_question=search_question,
+                    trace=state['trace'] + [f"Knowledge Agent (Retrieved {len(sources)} sources)"])
+
+
+def graph_node(state: CoordinatorState) -> CoordinatorState:
     # Knowledge Graph Agent: bổ sung quan hệ có cấu trúc (thực thể -> quan hệ -> thực thể) từ Neo4j.
     # Cổng liên quan: chỉ tra đồ thị khi RAG đã thấy ≥1 nguồn vượt ngưỡng. Khớp tên thực thể không chứng tỏ
     # câu hỏi thuộc miền ("Giá vé xem phim tăng huyết áp không?"), nên đồ thị không được lách ngưỡng RAG.
+    sources = state.get('sources', [])
     if not sources:
-        trace.append('Knowledge Graph Agent (Skipped: no relevant source)')
-        return {'sources': sources, 'trace': trace}
-    graph_source = knowledge_graph.lookup(search_question)
-    if graph_source:
-        before = len(sources)
-        sources = knowledge_graph.merge_sources(sources, graph_source)
-        trace.append(f"Knowledge Graph Agent ({len(graph_source['facts'])} facts, +{len(sources) - before - 1} linked docs)")
-    else:
-        trace.append('Knowledge Graph Agent (No matching entity)')
-    return {'sources': sources, 'trace': trace}
+        return _advance(state, trace=state['trace'] + ['Knowledge Graph Agent (Skipped: no relevant source)'])
+    graph_source = knowledge_graph.lookup(state.get('search_question') or state['question'])
+    if not graph_source:
+        return _advance(state, trace=state['trace'] + ['Knowledge Graph Agent (No matching entity)'])
+    merged = knowledge_graph.merge_sources(sources, graph_source)
+    return _advance(state, sources=merged, trace=state['trace'] + [
+        f"Knowledge Graph Agent ({len(graph_source['facts'])} facts, +{len(merged) - len(sources) - 1} linked docs)"])
+
+
+def learning_node(state: CoordinatorState) -> CoordinatorState:
+    covered = set(state.get('topics') or []) | learning_agent.topics_in(state['question'])
+    suggestion, line = learning_agent.suggest(covered, ROOT / 'rl' / 'education_policy.zip')
+    return _advance(state, topics=sorted(covered), suggestion=suggestion, trace=state['trace'] + [line])
+
+
+def finish_node(state: CoordinatorState) -> CoordinatorState:
+    """Ghép kết quả tool vào cuối danh sách nguồn (sau tài liệu và đồ thị) để Response Agent trích dẫn."""
+    return {'sources': state.get('sources', []) + state.get('tool_sources', [])}
+
+
+def next_step(state: CoordinatorState) -> str:
+    """Router của vòng Planner: bước kế tiếp trong kế hoạch, hết kế hoạch thì sang finish."""
+    plan, step = state.get('plan', []), state.get('step', 0)
+    return plan[step] if step < len(plan) else 'finish'
+
 
 def number_check_trace(answer_text) -> list[str]:
     """Dòng trace cho hậu kiểm số (câu trả lời đi qua rag.guard_answer hoặc stream theo câu).
@@ -332,38 +424,52 @@ def number_check_trace(answer_text) -> list[str]:
     return [f'Response Agent (Number check: {detail})']
 
 
+def response_kind(sources: list[dict]) -> str:
+    links_only = bool(sources) and all(s.get('review_status') == 'unreviewed_web' for s in sources)
+    return ('Response Agent (No source)' if not sources else
+            'Response Agent (Links to unreviewed sources)' if links_only else 'Response Agent (Cited Generation)')
+
+
 def response_node(state: CoordinatorState) -> CoordinatorState:
-    question = state['question']
+    """Response Agent: câu tất định của tool (notices) đứng trước, sau đó là câu trả lời LLM có trích dẫn."""
     sources = state.get('sources', [])
-    answer_text = rag.answer(question, sources, state.get('history', []))
-    links_only = bool(sources) and all(source.get('review_status') == 'unreviewed_web' for source in sources)
-    response_step = 'Response Agent (No source)' if not sources else ('Response Agent (Links to unreviewed sources)' if links_only else 'Response Agent (Cited Generation)')
-    trace = state.get('trace', []) + [response_step]
-    trace.extend(number_check_trace(answer_text))
-    return {
-        'answer': answer_text,
-        'trace': trace
-    }
+    answer_text = rag.answer(state['question'], sources, state.get('history', []))
+    trace = state.get('trace', []) + [response_kind(sources)] + number_check_trace(answer_text)
+    return {'answer': '\n\n'.join([*state.get('notices', []), answer_text]), 'trace': trace}
 
-# Build LangGraph Coordinator
-graph = StateGraph(CoordinatorState)
-graph.add_node('rules', rules_node)
-graph.add_node('blocked', blocked_node)
-graph.add_node('conversation', conversation_node)
-graph.add_node('knowledge', knowledge_node)
-graph.add_node('response', response_node)
 
-graph.add_edge(START, 'rules')
-graph.add_conditional_edges(
-    'rules',
-    lambda s: 'blocked' if not s.get('safety_passed', True) else ('conversation' if conversational_reply(s['question']) else 'knowledge')
-)
-graph.add_edge('conversation', END)
-graph.add_edge('knowledge', 'response')
-graph.add_edge('response', END)
-graph.add_edge('blocked', END)
+def route_after_rules(state: CoordinatorState) -> str:
+    if not state.get('safety_passed', True):
+        return 'blocked'
+    return 'conversation' if conversational_reply(state['question']) else 'planner'
 
-coordinator = graph.compile()
+
+def build_graph(include_response: bool):
+    """Đồ thị LangGraph của Coordinator. Không có nút response: dùng cho stream (Response Agent phát theo câu)."""
+    g = StateGraph(CoordinatorState)
+    nodes = {'rules': rules_node, 'blocked': blocked_node, 'conversation': conversation_node, 'planner': planner_node,
+             'calculator': calculator_node, 'prediction': prediction_node, 'knowledge': knowledge_node,
+             'graph': graph_node, 'learning': learning_node, 'finish': finish_node}
+    for name, node in nodes.items():
+        g.add_node(name, node)
+    g.add_edge(START, 'rules')
+    g.add_conditional_edges('rules', route_after_rules, ['blocked', 'conversation', 'planner'])
+    routes = [*planner.TOOLS, 'finish']
+    for name in ('planner', *planner.TOOLS):
+        g.add_conditional_edges(name, next_step, routes)
+    if include_response:
+        g.add_node('response', response_node)
+        g.add_edge('finish', 'response')
+        g.add_edge('response', END)
+    else:
+        g.add_edge('finish', END)
+    g.add_edge('blocked', END)
+    g.add_edge('conversation', END)
+    return g.compile()
+
+
+coordinator = build_graph(include_response=True)   # /api/chat
+agent_graph = build_graph(include_response=False)  # /api/chat/stream: Response Agent chạy theo câu sau đồ thị
 
 CURATED = 'curated'
 
@@ -379,6 +485,8 @@ def source_summary(source: dict) -> dict:
     summary = {'title': source.get('title'), 'url': source.get('url'), 'topic': source.get('topic', 'Y tế'),
                'review_status': status, 'fetched_at': source.get('fetched_at'),
                'publisher': PUBLISHERS.get(source.get('id')) if status == CURATED else None}
+    if status == TOOL_REVIEW_STATUS:
+        summary['text'] = source.get('text')
     if status == knowledge_graph.GRAPH_REVIEW_STATUS:
         # Bộ ba thiếu đầu/cuối/loại thì bỏ, không làm hỏng cả câu trả lời.
         summary['facts'] = [{'from': f['from_name'], 'type': f['type'], 'to': f['to_name'],
@@ -392,7 +500,7 @@ def source_summary(source: dict) -> dict:
 def chat(req: ChatRequest):
     """Multi-Agent Chat endpoint with LangGraph coordination."""
     try:
-        result = coordinator.invoke({'question': req.question, 'history': [message.model_dump() for message in req.history]})
+        result = coordinator.invoke(initial_state(req))
     except Exception as exc:
         log.exception(f"Chat pipeline error: {exc}")
         raise HTTPException(
@@ -407,8 +515,22 @@ def chat(req: ChatRequest):
         'answer': result['answer'],
         'sources': sources_summary,
         'trace': result.get('trace', ['Coordinator']),
-        'disclaimer': DISCLAIMER
+        'disclaimer': DISCLAIMER,
+        'memory': memory_out(result),
+        'suggestion': result.get('suggestion'),
     }
+
+
+def initial_state(req: ChatRequest) -> dict:
+    return {'question': req.question, 'history': [m.model_dump() for m in req.history],
+            'values': dict(req.memory.values), 'topics': list(req.memory.topics)}
+
+
+def memory_out(state: dict) -> dict:
+    """Bộ nhớ trả lại trình duyệt: chỉ các chỉ số trong miền hợp lệ (cả giá trị calculator tính, vd BMI)."""
+    values = {k: round(v, 2) for k, v in (state.get('values') or {}).items()
+              if k in tools.BOUNDS and tools.BOUNDS[k][0] <= v <= tools.BOUNDS[k][1]}
+    return {'values': values, 'topics': list(state.get('topics') or [])}
 
 @dataclass(frozen=True)
 class StreamDeps:
@@ -447,7 +569,7 @@ STREAM_ERROR_MESSAGE = 'Không thể hoàn tất câu trả lời. Vui lòng ki�
 @app.post('/api/chat/stream')
 def chat_stream(req: ChatRequest, make_deps: Callable[[], StreamDeps] = Depends(stream_deps_provider)):
     """Stream câu trả lời theo câu: mỗi câu qua hậu kiểm số trước khi phát (REQ-DA-03 §5)."""
-    state = {'question': req.question, 'history': [m.model_dump() for m in req.history]}
+    state = initial_state(req)
     return StreamingResponse(_closing(stream_events(state, make_deps)), media_type='application/x-ndjson',
                              headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
 
@@ -462,24 +584,19 @@ def stream_events(state: dict, make_deps: Callable[[], StreamDeps]) -> Iterator[
     Client ngắt kết nối → GeneratorExit (không phải Exception) đi qua, không record history, không yield thêm.
     """
     try:
-        state.update(rules_node(state))
-        if not state['safety_passed']:
-            state.update(blocked_node(state))
-            yield _event('delta', text=state['answer'])
-        elif conversational_reply(state['question']):
-            state.update(conversation_node(state))
+        # Coordinator: cùng đồ thị LangGraph với /api/chat, trừ nút response (phát theo câu ở dưới).
+        state = agent_graph.invoke(state)
+        if 'plan' not in state:          # nhánh chặn hoặc hội thoại: câu trả lời đã có sẵn
             yield _event('delta', text=state['answer'])
         else:
-            state.update(knowledge_node(state))
-            sources = state['sources']
+            for notice in state.get('notices', []):
+                yield _event('delta', text=notice + '\n\n')
             checked = yield from _sentence_events(state, make_deps())
-            links_only = bool(sources) and all(s.get('review_status') == 'unreviewed_web' for s in sources)
-            step = 'Response Agent (No source)' if not sources else ('Response Agent (Links to unreviewed sources)' if links_only else 'Response Agent (Cited Generation)')
-            state['trace'].append(step)
-            state['trace'].extend(number_check_trace(checked))
+            state['trace'] = state['trace'] + [response_kind(state['sources'])] + number_check_trace(checked)
         history.record('chat')
         summary = [source_summary(s) for s in state.get('sources', [])]
-        yield _event('done', sources=summary, trace=state['trace'], disclaimer=DISCLAIMER)
+        yield _event('done', sources=summary, trace=state['trace'], disclaimer=DISCLAIMER,
+                     memory=memory_out(state), suggestion=state.get('suggestion'))
     except Exception:
         log.exception('Streaming chat pipeline error')
         yield _event('error', message=STREAM_ERROR_MESSAGE)

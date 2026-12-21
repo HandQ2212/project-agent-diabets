@@ -117,26 +117,42 @@ def _read_nhanes15_report(report: dict) -> dict:
     }
 
 
+def _read_v2_report(report: dict) -> dict:
+    """nhanes_research / nhanes15_research (ml/train_nhanes_v2.py): test_selected tại selected_threshold."""
+    test, sizes = report['test_selected'], report.get('sizes') or {}
+    lr = (report.get('test_baselines') or {}).get('logistic_regression') or {}
+    matrix = _matrix(test.get('confusion_matrix'))
+    return {
+        'threshold': _num(report.get('selected_threshold')),
+        'metrics_test': _metrics(test.get('roc_auc'), test.get('precision'), test.get('recall'), test.get('f1'),
+                                 test.get('accuracy'), test.get('brier'), matrix, test.get('roc_auc_bootstrap_95')),
+        'counts': {'n_train': (sizes.get('train') or {}).get('n'), 'n_validation': (sizes.get('validation') or {}).get('n'),
+                   'n_test': (sizes.get('test') or {}).get('n'), 'positive_rate_test': _positive_rate(matrix)},
+        'baseline': {'name': 'Hồi quy logistic', 'split': 'test', 'roc_auc': _num(lr.get('roc_auc')),
+                     'f1_pos': _num(lr.get('f1'))} if lr else None,
+        'architecture': {'CNN': 'CNN 1D', 'MLP': 'MLP'}.get(report.get('architecture'), report.get('architecture')),
+        'selection_rule': 'Mô hình học sâu (MLP/CNN 1D, 5 seed mỗi loại) có ROC-AUC validation cao nhất; ngưỡng theo F1 lớn nhất trên validation',
+    }
+
+
 # Thứ tự = thứ tự hiển thị (design 2d). `kind` khớp Kind của SCR-4 và của /api/predict.
 MODEL_SPECS = [
-    {'kind': 'nhanes15_research', 'dir': 'nhanes15_web', 'reader': _read_nhanes15_report,
-     'name': 'NHANES đầy đủ (15 chỉ số)', 'architecture': 'CNN 1D',
-     'dataset': {'name': 'NHANES Hoa Kỳ', 'cycles': ['2015–2016', '2017–2018'],
+    {'kind': 'nhanes15_research', 'dir': 'nhanes15_v2', 'reader': _read_v2_report,
+     'name': 'NHANES đầy đủ (15 chỉ số)', 'architecture': 'Học sâu (MLP/CNN 1D)',
+     'dataset': {'name': 'NHANES Hoa Kỳ', 'cycles': ['2005–2018 (huấn luyện, 7 chu kỳ)', '2021–2023 (kiểm tra)'],
                  'label': 'Tự khai đã từng được chẩn đoán (DIQ010)'},
      'limitations': ['Nhãn là tự khai đã từng được chẩn đoán (DIQ010), không phải xét nghiệm xác nhận.',
-                     'BMI, cân nặng và chiều cao có tính dư thừa.',
-                     'Thí nghiệm hồi cứu; tập kiểm tra đã được xem trước khi chọn mô hình; '
-                     'chưa kiểm định lâm sàng hay trên người Việt Nam.', NOT_FOR_DIAGNOSIS]},
-    {'kind': 'nhanes_research', 'dir': 'nhanes_research', 'reader': _read_nhanes4_report,
-     'name': 'NHANES rút gọn (4 chỉ số)', 'architecture': 'CNN 1D',
-     'dataset': {'name': 'NHANES Hoa Kỳ', 'cycles': ['2015–2016 (huấn luyện)', '2017–2018 (kiểm tra)'],
+                     'HbA1c và glucose là chính các xét nghiệm chẩn đoán nên mô hình dựa nhiều vào hai biến này.',
+                     'Chu kỳ kiểm tra 2021–2023 đã được xem một lần ở notebook 09 (với HistGradientBoosting); '
+                     'không dùng trọng số khảo sát; chưa kiểm định lâm sàng hay trên người Việt Nam.', NOT_FOR_DIAGNOSIS]},
+    {'kind': 'nhanes_research', 'dir': 'nhanes4_v2', 'reader': _read_v2_report,
+     'name': 'NHANES rút gọn (4 chỉ số, tool của chat)', 'architecture': 'Học sâu (MLP/CNN 1D)',
+     'dataset': {'name': 'NHANES Hoa Kỳ', 'cycles': ['2005–2018 (huấn luyện, 7 chu kỳ)', '2021–2023 (kiểm tra)'],
                  'label': 'Tự khai đã từng được chẩn đoán (DIQ010)'},
-     'limitations': ['Nhãn tự khai hồi cứu; việc điều trị có thể làm thay đổi các chỉ số đo.',
-                     'Chỉ gồm ca đủ dữ liệu trong nhóm xét nghiệm lúc đói; không dùng trọng số khảo sát, '
-                     'không đại diện dân số.',
-                     'HbA1c và glucose là chính các xét nghiệm chẩn đoán nên có thể trùng với chẩn đoán trước đó.',
-                     'Thứ tự đặc trưng đưa vào CNN là tuỳ ý; chưa kiểm định lâm sàng hay ngoài dữ liệu cho Việt Nam.',
-                     NOT_FOR_DIAGNOSIS]},
+     'limitations': ['Nhãn là tự khai đã từng được chẩn đoán (DIQ010), không phải xét nghiệm xác nhận.',
+                     'HbA1c và glucose là chính các xét nghiệm chẩn đoán nên mô hình dựa nhiều vào hai biến này.',
+                     'Chu kỳ kiểm tra 2021–2023 đã được xem một lần ở notebook 09 (với HistGradientBoosting); '
+                     'không dùng trọng số khảo sát; chưa kiểm định lâm sàng hay trên người Việt Nam.', NOT_FOR_DIAGNOSIS]},
     {'kind': 'brfss', 'dir': 'brfss', 'reader': _read_mlp_report,
      'name': 'BRFSS (khảo sát lối sống)', 'architecture': 'MLP',
      'dataset': {'name': 'BRFSS (CDC)', 'cycles': ['2021', '2022', '2023'],
@@ -183,6 +199,8 @@ def model_info(spec: dict, root: Path, available: bool) -> dict:
     info['dataset'].update({k: (int(v) if isinstance(v, (int, float)) and k.startswith('n_') else v)
                             for k, v in read['counts'].items()})
     info.update({k: read[k] for k in ('threshold', 'metrics_test', 'baseline', 'selection_rule')})
+    if read.get('architecture'):
+        info['architecture'] = read['architecture']
     return info
 
 

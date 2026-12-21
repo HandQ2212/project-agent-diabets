@@ -13,9 +13,12 @@ import logging
 from dataclasses import dataclass, replace
 
 import pytest
+
 from fastapi.testclient import TestClient
 
 from backend.app import main
+
+LEARNING_TRACE = 'Learning Agent (test: tắt DQN)'  # = conftest.no_live_dqn
 
 # --- Fake theo design-data.md §3.4 ---------------------------------------------------------------
 
@@ -281,7 +284,8 @@ def test_ut12_ac9_events_keep_the_v1_schema_and_end_with_exactly_one_done(pipeli
     assert all(e['type'] in {'delta', 'done', 'error'} for e in events)
     assert all(set(e) == {'type', 'text'} for e in events if e['type'] == 'delta')
     assert [e['type'] for e in events].count('done') == 1 and events[-1]['type'] == 'done'
-    assert set(events[-1]) == {'type', 'sources', 'trace', 'disclaimer'}
+    # Agent v2 thêm memory (bộ nhớ phiên trả về trình duyệt) và suggestion (Learning Agent).
+    assert set(events[-1]) == {'type', 'sources', 'trace', 'disclaimer', 'memory', 'suggestion'}
     # Trường v1 luôn có; REQ-DA-04 chỉ thêm publisher (B-2) và facts cho nguồn đồ thị (B-3).
     v1 = {'title', 'url', 'topic', 'review_status', 'fetched_at'}
     assert v1 <= set(events[-1]['sources'][0]) <= v1 | {'publisher', 'facts'}
@@ -290,8 +294,10 @@ def test_ut12_ac9_events_keep_the_v1_schema_and_end_with_exactly_one_done(pipeli
 def test_ut13_ac9_trace_matches_v1_steps_with_one_number_check_line(pipeline):
     events = post_stream(make_deps(FakeLLM(['A [1]. ', 'Có 77 [1]. ', 'C [1].'])))
     trace = events[-1]['trace']
-    assert trace == ['Coordinator', 'Rule Agent', 'Rule Agent (Approved)', 'Knowledge Agent (Retrieved 1 sources)',
-                     'Knowledge Graph Agent (No matching entity)', 'Response Agent (Cited Generation)',
+    assert trace == ['Coordinator', 'Rule Agent', 'Rule Agent (Approved)',
+                     'Planner Agent: Knowledge Agent → Knowledge Graph Agent → Learning Agent',
+                     'Knowledge Agent (Retrieved 1 sources)', 'Knowledge Graph Agent (No matching entity)',
+                     LEARNING_TRACE, 'Response Agent (Cited Generation)',
                      'Response Agent (Number check: filtered 1/3 sentences, unsupported: 77)']
 
 
@@ -445,8 +451,9 @@ def test_ut28_ac11_no_source_streams_the_refusal_unchecked_like_v1(pipeline):
     events = post_stream(make_deps(llm, guard), question='Cách làm món phở bò ngon tại nhà?')
     assert ''.join(deltas(events)) == REFUSAL
     assert guard.checked == []
-    assert events[-1]['trace'][-3:] == ['Knowledge Agent (Retrieved 0 sources)',
-                                        'Knowledge Graph Agent (Skipped: no relevant source)', 'Response Agent (No source)']
+    assert events[-1]['trace'][-4:] == ['Knowledge Agent (Retrieved 0 sources)',
+                                        'Knowledge Graph Agent (Skipped: no relevant source)', LEARNING_TRACE,
+                                        'Response Agent (No source)']
     assert llm.calls[0]['include_tail'] is True
 
 

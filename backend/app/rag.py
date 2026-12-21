@@ -248,8 +248,11 @@ def standalone_question(question: str, history: list[dict]) -> str:
         log.warning('Could not rewrite follow-up; using current question')
         return question
 
+# Kết quả tool (máy tính y khoa, Prediction Agent) đi vào ngữ cảnh như một nguồn có url tool://...
+TOOL_ISSUER = 'Công cụ của Đường An'
 ISSUERS = (('pmc.ncbi.nlm.nih.gov', 'ADA (Hiệp hội Đái tháo đường Hoa Kỳ)'), ('benhviendakhoabaria.vn', 'Bộ Y tế Việt Nam (QĐ 5481)'),
-           ('niddk.nih.gov', 'NIDDK'), ('cdc.gov', 'CDC'), ('who.int', 'WHO'), ('pubmed.ncbi', 'nghiên cứu DPP'))
+           ('niddk.nih.gov', 'NIDDK'), ('cdc.gov', 'CDC'), ('who.int', 'WHO'), ('pubmed.ncbi', 'nghiên cứu DPP'),
+           ('tool://', TOOL_ISSUER))
 
 
 def issuer_of(url: str) -> str:
@@ -310,9 +313,20 @@ Quy tắc bắt buộc:
 9. Khi nguồn ghi "X mg/dL hoặc thấp hơn" thì giữ đúng cách nói đó, kể cả ở câu đầu tiên; không đổi thành "dưới X", "≤ Y" hay "dưới Y".
 10. Phân biệt bốn nhóm giá trị: bình thường, tiền đái tháo đường, ngưỡng chẩn đoán đái tháo đường, và mục tiêu điều trị. "Tiểu đường" nghĩa là "đái tháo đường". Câu hỏi "bao nhiêu là/thì bị tiểu đường (đái tháo đường)" hỏi NGƯỠNG CHẨN ĐOÁN: nêu ngưỡng chẩn đoán trước (nếu nguồn có), sau đó mới có thể nêu thêm mức bình thường hoặc tiền đái tháo đường để đối chiếu.
 11. Câu hỏi dạng "có phải ... không?": mở đầu bằng "Có" hoặc "Không" hoặc "Chưa đủ căn cứ", rồi nêu nguồn ghi gì [n] và con số người dùng nêu có trong nguồn hay không. Đã trả lời được từ nguồn thì KHÔNG thêm câu "tài liệu hiện có chưa đề cập"; chỉ dùng câu đó khi hoàn toàn không có nguồn nào liên quan."""
+    rule = 12
+    if any(str(s.get('url', '')).startswith('tool://') for _, s in manually_entered):
+        prompt += (
+            f"\n{rule}. Nguồn có Cơ quan \"{TOOL_ISSUER}\" là kết quả tính toán hoặc mô hình học máy trên chính số đo người dùng nêu. "
+            "Nhắc lại đúng con số của nguồn đó (không làm tròn khác đi), nói rõ đây là kết quả mô hình phục vụ học tập, KHÔNG phải chẩn đoán, "
+            "và dùng các nguồn tài liệu còn lại để giải thích ý nghĩa của từng chỉ số. Được so từng chỉ số với ngưỡng trong nguồn "
+            "(\"cao hơn ngưỡng ... trong tài liệu\"), nhưng KHÔNG kết luận người dùng mắc hay không mắc bệnh, không viết "
+            "\"đáp ứng tiêu chí chẩn đoán\"; nói rằng chẩn đoán cần bác sĩ chỉ định xét nghiệm và đánh giá. "
+            "Không trích dẫn nguồn công cụ cho thông tin không nằm trong nó."
+        )
+        rule += 1
     if forbidden_numbers:
         prompt += (
-            "\n12. Bản trả lời trước chứa các con số KHÔNG có trong nguồn: " + ', '.join(forbidden_numbers)
+            f"\n{rule}. Bản trả lời trước chứa các con số KHÔNG có trong nguồn: " + ', '.join(forbidden_numbers)
             + ". Viết lại và tuyệt đối không dùng các số đó; nếu nguồn không có số cần thiết thì nói rõ tài liệu chưa đề cập."
         )
 

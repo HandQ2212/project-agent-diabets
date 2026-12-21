@@ -14,6 +14,17 @@ class CoordinatorState(TypedDict, total=False):
     sources: list[dict]
     answer: str
     trace: list[str]
+    # Vòng Planner → tool (REQ agent v2)
+    plan: list[str]
+    step: int
+    values: dict[str, float]          # chỉ số đã biết: bộ nhớ phiên + câu hiện tại (+ giá trị calculator tính)
+    measure_notes: list[str]          # ghi chú quy đổi đơn vị / giá trị bị loại của bộ phân tích
+    tool_sources: list[dict]          # kết quả tool đóng gói thành nguồn cho Response Agent
+    notices: list[str]                # câu tất định do tool sinh, phát trước câu trả lời của LLM
+    prediction: Optional[dict]
+    topics: list[int]                 # chủ đề đã tìm hiểu trong phiên (Learning Agent)
+    suggestion: Optional[dict]
+    search_question: str
 
 
 def conversational_reply(question: str) -> Optional[str]:
@@ -69,6 +80,8 @@ class RuleAgent:
         r'\bđơn\s*vị\s*(insulin|thuốc|metformin)\b',
         r'\b\d+([.,]\d+)?\s*đơn\s*vị\b(?!\s*(rượu|bia|cồn|đồ\s*uống|mmol|mg|đường\s*huyết|glucose))',
         r'\b(tăng\s*liều|giảm\s*liều|chỉnh\s*liều|đổi\s*liều)\b',
+        # Hỏi lượng thuốc không dùng chữ "liều" (lỗi tìm ra khi đo chọn tool, knowledge/tool_selection_eval.json)
+        r'\b(uống|dùng|tiêm|chích)\b[^.?!\n]{0,40}\b(bao\s*nhiêu|mấy)\s*(mg|miligam|viên|ui|iu|đơn\s*vị|ống|cữ)\b',
         r'\b(kê\s*đơn|kê\s*thuốc|bốc\s*thuốc|chỉ\s*định\s*thuốc)\b',
         r'\b(tự\s*ý\s*)?(bỏ\s*thuốc|ngừng\s*thuốc|ngưng\s*thuốc|thôi\s*uống)\b',
         r'\b(uống|dùng)\s*thuốc\s*gì\s*để\s*(hạ|khỏi|chữa)\b',

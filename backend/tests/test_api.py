@@ -5,54 +5,74 @@ from backend.app.main import app
 
 client = TestClient(app)
 
-def test_nhanes15_uses_selected_model_and_threshold(monkeypatch, tmp_path):
+def write_v2_model(folder, features, architecture='CNN', threshold=0.8):
+    """Artifacts theo ml/train_nhanes_v2.py: model.pt {architecture, input_size, state_dict} + preprocessor + report."""
     import json
     import joblib
     import pandas as pd
     import torch
     from sklearn.preprocessing import StandardScaler
+    from backend.app import nhanes15
+    folder.mkdir(parents=True, exist_ok=True)
+    joblib.dump(StandardScaler().fit(pd.DataFrame([features])), folder / 'preprocessor.joblib')
+    torch.save({'architecture': architecture, 'input_size': len(features),
+                'state_dict': nhanes15.build(architecture, len(features)).state_dict()}, folder / 'model.pt')
+    (folder / 'report.json').write_text(json.dumps({
+        'selected_model': f'{architecture.lower()}_seed_42', 'architecture': architecture, 'features': list(features),
+        'selected_threshold': threshold, 'train_validation_cycles': ['D', 'J'],
+        'cycles': {'D': '2005–2006', 'J': '2017–2018'}}))
+
+
+def test_nhanes15_uses_selected_model_and_threshold(monkeypatch, tmp_path):
+    import json
     from backend.app import main, nhanes15
     monkeypatch.setattr(main, 'ROOT', tmp_path)
-    folder = tmp_path / 'nhanes15_web'
-    folder.mkdir()
     values = [45, 1, 25, 85, 120, 75, 100, 5.5, 180, 50, 120, 22, 0.9, 70, 170]
     features = dict(zip(nhanes15.FEATURES, values))
-    joblib.dump(StandardScaler().fit(pd.DataFrame([features], columns=nhanes15.FEATURES)), folder / 'preprocessor.joblib')
-    torch.save({'state_dict': nhanes15.NotebookCNN(15).state_dict(), 'architecture': 'CNN', 'input_size': 15}, folder / 'neural_seed_42.pt')
-    (folder / 'report.json').write_text(json.dumps({'selected_model': 'neural_seed_42', 'features': nhanes15.FEATURES, 'selected_threshold': 0.8}))
+    write_v2_model(tmp_path / 'nhanes15_v2', features)
     response = client.post('/api/predict', json={'kind': 'nhanes15_research', 'features': features})
     assert response.status_code == 200
     assert response.json()['threshold'] == 0.8
     assert response.json()['classification'] == int(response.json()['score'] >= 0.8)
     assert 'không dùng để sàng lọc' in response.json()['meaning']
+    assert 'NHANES 15 chỉ số, CNN (cnn_seed_42, dữ liệu 2005–2018)' in ' '.join(response.json()['trace'])
     features['RIAGENDR'] = 1.5
     assert client.post('/api/predict', json={'kind': 'nhanes15_research', 'features': features}).status_code == 422
     features['RIAGENDR'] = 1
+    folder = tmp_path / 'nhanes15_v2'
     report = json.loads((folder / 'report.json').read_text())
     report['features'].reverse()
     (folder / 'report.json').write_text(json.dumps(report))
     assert client.post('/api/predict', json={'kind': 'nhanes15_research', 'features': features}).status_code == 503
 
-def test_nhanes_research_prediction_and_validation(monkeypatch, tmp_path):
-    import joblib
-    import pandas as pd
-    import torch
-    from sklearn.preprocessing import StandardScaler
+
+@pytest.mark.parametrize('architecture', ['CNN', 'MLP'])
+def test_nhanes_research_prediction_and_validation(monkeypatch, tmp_path, architecture):
     from backend.app import main
-    from ml.train_nhanes import ClinicalCNN, FEATURES
     monkeypatch.setattr(main, 'ROOT', tmp_path)
-    folder = tmp_path / 'nhanes_research'
-    folder.mkdir()
     features = {'RIDAGEYR': 45, 'BMXBMI': 25, 'LBXGLU': 100, 'LBXGH': 5.5}
-    joblib.dump(StandardScaler().fit(pd.DataFrame([features], columns=FEATURES)), folder / 'scaler.joblib')
-    torch.save({'state_dict': ClinicalCNN().state_dict()}, folder / 'model.pt')
+    write_v2_model(tmp_path / 'nhanes4_v2', features, architecture, threshold=0.47)
+    assert main.model_availability()['nhanes_research'] is True
     response = client.post('/api/predict', json={'kind': 'nhanes_research', 'features': features})
     assert response.status_code == 200
-    assert 0 <= response.json()['score'] <= 1
+    assert 0 <= response.json()['score'] <= 1 and response.json()['threshold'] == 0.47
     assert 'không dùng để sàng lọc' in response.json()['meaning']
-    assert 'CNN 1D' in ' '.join(response.json()['trace'])
+    assert f'NHANES 4 chỉ số, {architecture}' in ' '.join(response.json()['trace'])
     features['LBXGLU'] = 9999
     assert client.post('/api/predict', json={'kind': 'nhanes_research', 'features': features}).status_code == 422
+
+
+def test_v2_model_with_mismatched_architecture_is_refused(monkeypatch, tmp_path):
+    import torch
+    from backend.app import main
+    monkeypatch.setattr(main, 'ROOT', tmp_path)
+    features = {'RIDAGEYR': 45, 'BMXBMI': 25, 'LBXGLU': 100, 'LBXGH': 5.5}
+    folder = tmp_path / 'nhanes4_v2'
+    write_v2_model(folder, features, 'CNN')
+    weights = torch.load(folder / 'model.pt', weights_only=True)
+    torch.save({**weights, 'architecture': 'MLP'}, folder / 'model.pt')
+    assert client.post('/api/predict', json={'kind': 'nhanes_research', 'features': features}).status_code == 503
+
 
 @pytest.mark.parametrize('question,expected', [
     ('hello', 'Xin chào'), ('Hi!', 'Xin chào'), ('Cảm ơn bạn', 'Không có gì'),
