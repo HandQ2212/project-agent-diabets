@@ -11,6 +11,16 @@
 \graphicspath{{hinh_anh/}}
 % Cho phép ngắt dòng sau dấu gạch dưới trong tên file/hàm dài (\texttt) và giãn chữ khi cần, tránh tràn lề.
 \renewcommand{\_}{\textunderscore\allowbreak}\setlength{\emergencystretch}{3em}
+% Câu hỏi vấn đáp (đề examination_50_questions_v2): câu hỏi bôi XANH, câu trả lời bôi ĐỎ (giống tiểu luận).
+\usepackage[breakable]{tcolorbox}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{vdXanh}{RGB}{0,51,153}
+\definecolor{vdDo}{RGB}{165,0,0}
+\newtcolorbox{vdcauhoi}{colback=blue!13!white, colframe=blue!65!black, coltext=vdXanh,
+    boxrule=0.6pt, arc=1mm, left=2mm, right=2mm, top=1mm, bottom=1mm, breakable, before skip=10pt, after skip=4pt}
+\newtcolorbox{vdtraloi}{colback=red!6!white, colframe=red!60!black, coltext=vdDo,
+    boxrule=0.6pt, arc=1mm, left=2mm, right=2mm, top=1mm, bottom=1mm, breakable, before skip=2pt, after skip=10pt}
+\newcommand{\vdhoi}[2]{\begin{vdcauhoi}\textbf{Câu hỏi #1.} \textbf{#2}\end{vdcauhoi}}
 \newcommand{\fig}[3]{\begin{figure}[H]\centering\includegraphics[width=#2\linewidth]{#1}\caption{#3}\end{figure}}
 \begin{document}
 \begin{titlepage}
@@ -189,6 +199,8 @@ Khởi động Ollama với hai mô hình \texttt{qwen3:4b-instruct}, \texttt{bg
 \input{noi_dung/06_gioi_han.tex}
 \section{Kết luận}
 Đồ án đã tích hợp các nhánh hỏi đáp RAG, mô hình phân loại và mô phỏng DQN trong một giao diện. Đợt nâng cấp 12/11/2026 bổ sung Knowledge Graph Agent, chuyển embedding sang \texttt{bge-m3} (hit@3 0,59 $\rightarrow$ 0,95), hậu kiểm số trong câu trả lời, khôi phục dấu, KB đối chiếu ADA 2026 và QĐ 5481, cùng dữ liệu huấn luyện lớn hơn (BRFSS ROC-AUC 0,7648 $\rightarrow$ 0,8217 trên cùng tập test; NHANES 0,9314 $\rightarrow$ 0,9468). Thí nghiệm với 3,8 triệu dòng BRFSS 2015--2023 cho thấy thêm năm không làm tăng ROC-AUC (0,8214 so với 0,8217), còn thêm biến thì có (0,8349); hướng cải thiện là thêm thông tin, không phải thêm dòng. Các minh chứng gồm ảnh chụp giao diện, trace node, báo cáo định lượng và notebook có mã nguồn. Giới hạn chính (mục \ref{sec:gioihan}) gồm chất lượng nguồn chưa được chuyên gia thẩm định, quy tắc an toàn chỉ theo mẫu, mô hình không được hiệu chỉnh/kiểm chứng ở Việt Nam, cùng sự phụ thuộc máy chủ cá nhân. Cần đánh giá RAG bằng bộ câu hỏi có đáp án, thẩm định y khoa, kiểm thử bảo mật, kiểm định ngoài và xác định rõ mục tiêu dữ liệu trước khi mở rộng.
+\section{Hỏi đáp bảo vệ đồ án (Câu 39--51)}\label{sec:vandap}
+\input{noi_dung/07_van_dap.tex}
 \section*{Tài liệu tham khảo}\addcontentsline{toc}{section}{Tài liệu tham khảo}
 \begin{enumerate}
 \item CDC BRFSS, dữ liệu và codebook 2021--2023: \url{https://www.cdc.gov/brfss/annual_data/annual_data.htm}.
