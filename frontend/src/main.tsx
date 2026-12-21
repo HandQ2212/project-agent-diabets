@@ -399,7 +399,7 @@ function App() {
 
             <section className="intro">
               <div>
-                <div className="eyebrow">KHÁM PHÁ CÁC TÁC TỬ (AGENTS)</div>
+                <div className="eyebrow">KHÁM PHÁ CÁC AGENT</div>
                 <h2>
                   Hành trình tìm hiểu
                   <br />
@@ -407,7 +407,7 @@ function App() {
                 </h2>
               </div>
               <p>
-                Hệ thống gồm các tác tử: Prediction, Knowledge, Knowledge Graph, Rule, Learning và Response, do Coordinator điều phối.
+                Hệ thống gồm các Agent: Prediction, Knowledge, Knowledge Graph, Rule, Learning và Response, do Coordinator điều phối.
               </p>
             </section>
 
@@ -415,8 +415,8 @@ function App() {
               {[
                 ['01', 'Đánh giá mô hình', 'Thử nghiệm phân loại trên dữ liệu UCI, BRFSS và NHANES.', 'risk'],
                 ['02', 'Hỏi đáp có nguồn', 'Đặt câu hỏi, xem nguồn đi kèm và các bước hệ thống đã xử lý.', 'chat'],
-                ['03', 'Mô phỏng RL', 'Tác tử học tăng cường DQN tự động đề xuất lộ trình chủ đề giáo dục phù hợp.', 'rl'],
-                ['04', 'Kiến trúc hệ thống', 'Xem các tác tử và dữ liệu nối với nhau như thế nào.', 'arch']
+                ['03', 'Mô phỏng RL', 'Agent học tăng cường DQN tự động đề xuất lộ trình chủ đề giáo dục phù hợp.', 'rl'],
+                ['04', 'Kiến trúc hệ thống', 'Xem các Agent và dữ liệu nối với nhau như thế nào.', 'arch']
               ].map(([n, t, d, v]) => (
                 <button className="feature" key={n} onClick={() => reset(v as View)}>
                   <span className="feature-no">
@@ -440,7 +440,7 @@ function App() {
                   : view === 'chat'
                   ? 'Hỏi đáp thông tin y tế có nguồn'
                   : view === 'arch'
-                  ? 'Kiến trúc hệ đa tác tử'
+                  ? 'Kiến trúc hệ đa Agent'
                   : view === 'data'
                   ? t('data.title')
                   : 'Học tăng cường điều phối lộ trình học tập'}

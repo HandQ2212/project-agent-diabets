@@ -49,7 +49,7 @@ export function Architecture({ onGoData }: { onGoData?: (anchor?: string) => voi
       </section>
       <div className="arch-down" aria-hidden="true">↓</div>
       <section aria-labelledby="arch-l2" className="arch-layer">
-        <h2 id="arch-l2">Các tác tử</h2>
+        <h2 id="arch-l2">Các Agent</h2>
         <div className="arch-grid">
           <Box title="Prediction Agent" desc="Học sâu (CNN 1D, MLP) dự đoán / phân loại từ chỉ số" cls="pred" reads="Dữ liệu có sẵn" />
           <Box title="Knowledge Agent" desc="Tìm đoạn tài liệu gần nghĩa (RAG)" cls="know" reads="Neo4j KB" />
@@ -73,7 +73,7 @@ export function Architecture({ onGoData }: { onGoData?: (anchor?: string) => voi
         <ol className="arch-steps">{flow.map(t => <li key={t}>{t}</li>)}</ol>
       </section>
       <div className="arch-legend">
-        <p className="chat-note">Màu viền trái của từng tác tử giống màu thẻ trong "Luồng xử lý" ở tab Hỏi đáp.</p>
+        <p className="chat-note">Màu viền trái của từng Agent giống màu thẻ trong "Luồng xử lý" ở tab Hỏi đáp.</p>
         <ul>{legend.map(([c, n]) => <li key={c}><span className={`arch-swatch arch-box ${c}`} aria-hidden="true" />{n}</li>)}</ul>
       </div>
       {onGoData && <p className="arch-todata"><button type="button" className="linkbutton" onClick={() => onGoData()}>{t('arch.toData')}</button></p>}

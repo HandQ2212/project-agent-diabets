@@ -1,5 +1,5 @@
 /**
- * Phân tích trace của hệ đa tác tử (REQ-DA-04 design-ui.md mục 2c). Hàm thuần, không phụ thuộc React.
+ * Phân tích trace của hệ đa Agent (REQ-DA-04 design-ui.md mục 2c). Hàm thuần, không phụ thuộc React.
  * Dùng chung cho NDJSON v1 và stream theo câu v2 (REQ-DA-03): chỉ đọc `done.trace`, không cần cờ phiên bản.
  */
 import { t, joinNums, type CopyKey } from './copy.ts';
