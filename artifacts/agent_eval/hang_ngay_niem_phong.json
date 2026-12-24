@@ -1,0 +1,421 @@
+[
+ {
+  "id": "NP-01",
+  "group": "thuc_don",
+  "turns": [
+   "Tôi 52 tuổi, bị tiểu đường, ăn bữa tối không nên ăn gì, chỉ muốn ăn sạch, nhẹ?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Người tiểu đường nên bớt nước ngọt, bánh kẹo, đường thêm vào và đồ chiên rán; cơm trắng, bún, bánh mì trắng thì giảm lượng chứ không cần bỏ hẳn. \n\nThay bằng gạo lứt, khoai củ để nguyên, đậu và nhiều rau, uống nước lọc. Mỗi bữa để nửa đĩa là rau. Không cần kiêng khem cực đoan, vì bỏ bữa hoặc nhịn tinh bột khi đang dùng thuốc có thể làm hạ đường huyết.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: kieng-an-gi)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 3.0
+ },
+ {
+  "id": "NP-02",
+  "group": "thuc_don",
+  "turns": [
+   "Tớ 70 tuổi, bị tiểu đường lâu năm, bữa tối chỉ muốn ăn cá và rau, có thể được không?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Ăn được. Thịt, cá, tôm là chất đạm nên ít làm tăng đường huyết, và nên chiếm khoảng một phần tư đĩa.\n\nBạn hoàn toàn có thể ăn cá và rau như vậy, vì cá là chất đạm, ít làm tăng đường huyết và nên chiếm khoảng một phần tư đĩa. Nếu bạn muốn, có thể thêm một ít rau muống, cải hoặc bắp cải để cân bằng dinh dưỡng. Với người cao tuổi, nên chọn cách chế biến như luộc, hấp hoặc kho nhạt thay vì chiên, để tránh tăng đường huyết và chất béo. Nếu bạn có bệnh thận hoặc gút, nên hỏi bác sĩ trước để biết lượng đạm phù hợp.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-dam)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 14.9
+ },
+ {
+  "id": "NP-03",
+  "group": "thuc_don",
+  "turns": [
+   "Tớ là cô gái 28, làm nghề văn phòng, buổi trưa ăn gì tốt cho đường huyết?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bữa trưa của người tiểu đường nên có nửa phần là rau, một phần tư đạm nạc và một phần tư tinh bột ít chế biến. Bạn đổi qua lại các món này:\n\n- Cơm gạo lứt, cá kho nhạt, rau muống luộc\n- Cơm gạo lứt, ức gà áp chảo, bắp cải luộc\n- Cơm gạo lứt, đậu phụ sốt cà chua, rau cải luộc\n- Cơm gạo lứt, thịt bò xào su su ít dầu, canh cải\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (goi-y-bua)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 15.3
+ },
+ {
+  "id": "NP-04",
+  "group": "thuc_don",
+  "turns": [
+   "Con trai tôi 10 tuổi, bữa trưa ăn gì mà không bị buồn nôn?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Trẻ em đang lớn nên không dùng thực đơn của người lớn. Bạn đưa bé tới bác sĩ nhi hoặc chuyên gia dinh dưỡng để có thực đơn theo tuổi, cân nặng và thuốc của bé.\n\nTrong lúc chờ: cho bé ăn đủ ba bữa đúng giờ, nhiều rau, và thay nước ngọt, trà sữa bằng nước lọc. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (thuc-don-rieng)",
+   "Knowledge Agent (Retrieved 0 sources)",
+   "Knowledge Graph Agent (Skipped: no relevant source)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 3.4
+ },
+ {
+  "id": "NP-05",
+  "group": "thuc_don",
+  "turns": [
+   "Cậu bạn tôi 20 tuổi, bị tiểu đường từ nhỏ, bữa sáng ăn gì không đói mà không tăng đường?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bữa sáng của người tiểu đường nên có nửa phần là rau, một phần tư đạm nạc và một phần tư tinh bột ít chế biến. Bạn đổi qua lại các món này:\n\n- Phở bò nạc: ít bánh, nhiều rau, bớt nước béo\n- Yến mạch nấu sữa không đường, nửa quả táo\n- Khoai lang luộc, một quả trứng luộc, dưa chuột\n- Bún gà xé: ít bún, nhiều rau sống\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (goi-y-bua)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.0
+ },
+ {
+  "id": "NP-06",
+  "group": "mon_an",
+  "turns": [
+   "Chị 35 tuổi, uống nước cam mỗi ngày có ổn không nếu đang uống thuốc?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Câu này nằm ngoài phần tôi nắm chắc nên tôi không trả lời đại. Tôi chỉ trả lời được về bệnh tiểu đường: chỉ số, triệu chứng, biến chứng, ăn uống, vận động. Nếu liên quan tới sức khỏe của bạn, bạn nên hỏi bác sĩ.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 0 sources)",
+   "Knowledge Graph Agent (Skipped: no relevant source)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (No source)"
+  ],
+  "seconds": 1.7
+ },
+ {
+  "id": "NP-07",
+  "group": "mon_an",
+  "turns": [
+   "Anh 55 tuổi, ăn mì gói có đường có được không khi kiểm soát bệnh?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bạn nên hạn chế mì tôm. Mì vừa nhiều tinh bột tinh chế, vừa rất mặn, không tốt cho cả đường huyết lẫn huyết áp. \n\nLúc phải ăn thì dùng nửa gói, nửa gia vị, bỏ gói dầu, thêm nhiều rau và một quả trứng hoặc thịt nạc.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-mi-tom)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.3
+ },
+ {
+  "id": "NP-08",
+  "group": "mon_an",
+  "turns": [
+   "Tôi 45 tuổi, ăn mì tôm nhiều không ảnh hưởng đến đường huyết?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bạn nên hạn chế mì tôm. Mì vừa nhiều tinh bột tinh chế, vừa rất mặn, không tốt cho cả đường huyết lẫn huyết áp. \n\nLúc phải ăn thì dùng nửa gói, nửa gia vị, bỏ gói dầu, thêm nhiều rau và một quả trứng hoặc thịt nạc.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-mi-tom)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "id": "NP-09",
+  "group": "mon_an",
+  "turns": [
+   "Tôi 40 tuổi, uống nước dừa 1 ly mỗi ngày có gây tăng đường huyết không?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Uống nước dừa 1 ly mỗi ngày không gây tăng đường huyết đáng kể. Nước dừa không chứa đường, nhưng có thể có một lượng nhỏ đường tự nhiên, nên bạn nên uống ít và không quá 1 ly mỗi ngày. Nếu bạn đang điều trị đái tháo đường, nên kết hợp với chế độ ăn uống cân bằng, có nhiều chất xơ như rau xanh, ngũ cốc nguyên cám để hỗ trợ kiểm soát đường huyết.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 9.5
+ },
+ {
+  "id": "NP-10",
+  "group": "mon_an",
+  "turns": [
+   "Tôi 50 tuổi, ăn cháo thịt bò với hành, tỏi có được không?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Ăn được nhưng cháo không phải lựa chọn tốt cho mỗi ngày. Cháo vẫn là tinh bột, lại nấu nhừ nên đường huyết dễ tăng nhanh hơn cơm. \n\nNếu ăn, bạn ăn bát nhỏ, cho thêm thịt nạc, cá hoặc trứng và nhiều rau. Lúc ốm, không ăn được bữa thường thì cháo là lựa chọn hợp lý, và nhớ đo đường huyết thường xuyên hơn.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-chao)",
+   "Knowledge Agent (Retrieved 0 sources)",
+   "Knowledge Graph Agent (Skipped: no relevant source)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 3.5
+ },
+ {
+  "id": "NP-11",
+  "group": "tap",
+  "turns": [
+   "Bố tôi 75 tuổi, nặng 50kg, ít vận động, hỏi tập gì cho an toàn, không nguy hiểm?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Đây là lịch tập mẫu một tuần cho người lớn tuổi: tổng 150 phút vận động và ba buổi tập sức mạnh xen kẽ.\n\n| Ngày | Bài tập | Thời gian |\n| --- | --- | --- |\n| Thứ Hai | Đi bộ vừa sức | 30 phút |\n| Thứ Ba | Tập kháng lực với dây thun hoặc tạ nhẹ | 15–20 phút |\n| Thứ Tư | Đi bộ vừa sức | 30 phút |\n| Thứ Năm | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Thứ Sáu | Đi bộ vừa sức | 30 phút |\n| Thứ Bảy | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Chủ nhật | Nghỉ, đi lại nhẹ trong nhà | Tùy sức |\n\nLưu ý khi tập:\n\n- Bận thì chia 30 phút thành ba lần 10 phút sau bữa ăn.\n- Người lớn tuổi nên bắt đầu bằng 10 phút sau mỗi bữa ăn rồi tăng dần, và có người đi cùng trong những buổi đầu.\n- Khoan tập khi đường huyết trên 14 mmol/L (khoảng 250 mg/dL) hoặc dưới 5,5 mmol/L (khoảng 100 mg/dL), hay khi đang đói hoặc mệt.\n- Có biến chứng ở mắt, tim hoặc bàn chân thì hỏi bác sĩ trước khi theo lịch này. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (lich-tap-mau)",
+   "Knowledge Agent (Retrieved 1 sources)",
+   "Knowledge Graph Agent (3 facts, +2 linked docs)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 7.5
+ },
+ {
+  "id": "NP-12",
+  "group": "tap",
+  "turns": [
+   "Tập từ 3-5 phút mỗi ngày, nhưng tôi 40 tuổi, bị tiểu đường, hỏi có nên làm lâu hơn không?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Câu này cần con số chính xác mà tôi chưa chắc, nên tôi không nói để tránh làm bạn hiểu sai. Bạn hỏi bác sĩ đang điều trị, hoặc hỏi tôi theo cách khác, tách từng chỉ số một.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: blocked, unsupported: 3–5)"
+  ],
+  "seconds": 20.8
+ },
+ {
+  "id": "NP-13",
+  "group": "tap",
+  "turns": [
+   "Tôi 45 tuổi, bị tiểu đường 10 năm, từng gãy xương tay, hỏi tập gì mà không cần dùng tay nhiều?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Với tình trạng bạn kể, bạn hỏi bác sĩ trước khi tập. Có vết loét ở chân, bệnh tim, bệnh mắt do tiểu đường, đau lưng, mới mổ hoặc đang mang thai thì một số bài tập có thể gây hại, nên tôi không đưa lịch chung.\n\nKhi đi khám, bạn hỏi ba điều: được tập bài nào, tập nặng tới mức nào, và dấu hiệu nào thì phải dừng. Trong lúc chờ, đừng ngồi yên quá lâu nếu bác sĩ không dặn nằm nghỉ. Đau ngực, khó thở hoặc choáng khi gắng sức thì đi cấp cứu ngay. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (lich-tap-rieng)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 4.1
+ },
+ {
+  "id": "NP-14",
+  "group": "tap",
+  "turns": [
+   "Tôi 58 tuổi, bị tiểu đường, ăn uống không đều, hỏi có nên tập khi đói hay sau bữa ăn?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bạn không nên tập khi đang đói hoặc mệt, vì đường huyết có thể tụt, nhất là khi đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết. \n\nBạn ăn nhẹ trước rồi hãy tập, hoặc đi bộ 10–15 phút sau bữa ăn. Có máy thì đo đường huyết trước khi đi. Luôn mang theo kẹo, và dừng ngay nếu run tay, vã mồ hôi hoặc chóng mặt.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: tap-khi-doi)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 9.5
+ },
+ {
+  "id": "NP-15",
+  "group": "tap",
+  "turns": [
+   "Tôi 25 tuổi, tập gym, nhưng bị tiểu đường, hỏi có thể làm gì để không ảnh hưởng đến huyết áp?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bạn đang tập gym và có tiểu đường, thì việc vận động đúng cách sẽ giúp kiểm soát đường huyết và giảm nguy cơ tăng huyết áp. Người lớn đái tháo đường nên tập thể dục cường độ vừa đến mạnh ít nhất 150 phút mỗi tuần, chia thành ít nhất 3 ngày, không nghỉ quá 2 ngày liên tiếp. Ở Việt Nam, mục tiêu huyết áp được đặt dưới 140/90 mmHg, còn quốc tế khuyến nghị mục tiêu dưới 130/80 mmHg nếu có biến chứng tim mạch. Vì vậy, bạn nên duy trì hoạt động đều đặn, tránh tập quá sức, và nếu có dấu hiệu mệt, đói, hoặc đau thì dừng lại và kiểm tra đường huyết trước khi tập.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (4 facts, +2 linked docs)",
+   "Learning Agent (DQN gợi ý: Ăn uống cân bằng)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 19.8
+ },
+ {
+  "id": "NP-16",
+  "group": "thuoc",
+  "turns": [
+   "Hôm nay ăn ít, thấy buồn nôn, hỏi có nên dùng thuốc không, hay đợi thấy triệu chứng rõ hơn?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Bạn ăn ít và thấy buồn nôn, hiện tại chưa cần dùng thuốc. Nếu bạn cảm thấy run tay, vã mồ hôi, chóng mặt hoặc đói cồn cào, hãy đo đường huyết ngay. Nếu đường huyết dưới 70 mg/dL, hãy uống 15–20g đường (ví dụ 4 viên glucose hoặc 1 thìa canh đường) và chờ 15 phút rồi đo lại. Nếu vẫn thấp, lặp lại. Nếu không tự xử trí được, gọi cấp cứu.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 24.2
+ },
+ {
+  "id": "NP-17",
+  "group": "thuoc",
+  "turns": [
+   "Mình 28 tuổi, làm kế toán, thấy mắt mờ, hỏi insulin có gây buồn ngủ không, khi nào dùng?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Insulin không gây buồn ngủ, nhưng có thể khiến bạn cảm thấy mệt mỏi hoặc buồn ngủ nếu đường huyết hạ thấp. Khi dùng insulin, bạn cần kiểm tra đường huyết mỗi 1–2 giờ trong thời gian tác dụng đỉnh của thuốc – khoảng 30 phút đến 2 giờ với insulin lispro hoặc aspart, hoặc 2–4 giờ với insulin thường. Nếu bạn thấy mắt mờ, cần khám mắt toàn diện có giãn đồng tử ngay khi chẩn đoán, vì đái tháo đường có thể gây bệnh võng mạc dẫn đến giảm thị lực hoặc mù. Bạn nên đi khám mắt với bác sĩ mắt để được tư vấn cụ thể.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (5 facts, +2 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 24.2
+ },
+ {
+  "id": "NP-18",
+  "group": "thuoc",
+  "turns": [
+   "Tôi là nữ, 45 tuổi, uống thuốc từ 3 tháng nay, thấy da mỏng hơn, hỏi có phải do thuốc không?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Da mỏng hơn có thể do tác dụng phụ của thuốc, nhưng không phải là dấu hiệu phổ biến. Một số thuốc điều trị đái tháo đường có thể gây ảnh hưởng đến da, nhưng cần kết hợp với các yếu tố khác để đánh giá. Bạn nên đi kiểm tra lại đường huyết và hỏi bác sĩ đang điều trị để xác định rõ nguyên nhân. Nếu chưa có kết quả xét nghiệm, nên đi khám lại để đánh giá toàn diện.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 2 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 20.5
+ },
+ {
+  "id": "NP-19",
+  "group": "thuoc",
+  "turns": [
+   "Tôi là vợ, 32 tuổi, đang cho con bú, hỏi có thể dùng thuốc này không, an toàn cho bé không?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Với bạn đang cho con bú, các thuốc điều trị đái tháo đường như insulin hoặc thuốc ức chế SGLT2 đều được dùng, và hầu hết đều an toàn cho bé khi dùng đúng chỉ định. Bạn nên hỏi bác sĩ đang điều trị để xác định loại thuốc phù hợp và mức độ an toàn với bé, vì mỗi loại thuốc có mức độ ảnh hưởng khác nhau. Dùng đúng đơn của bác sĩ, đừng tự tăng, giảm hay ngừng thuốc.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 1 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Cited Generation)",
+   "Response Agent (Number check: passed)"
+  ],
+  "seconds": 14.8
+ },
+ {
+  "id": "NP-20",
+  "group": "thuoc",
+  "turns": [
+   "Tôi là người già, 80 tuổi, dùng thuốc từ trước, hỏi uống thuốc có làm ngủ không, hay mất ngủ?"
+  ],
+  "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa",
+  "answer": "Tôi chưa có đủ thông tin chắc chắn để trả lời câu này. Bạn có thể đọc thêm các trang bên dưới, và nên hỏi lại bác sĩ trước khi làm theo.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Links to unreviewed sources)"
+  ],
+  "seconds": 5.1
+ }
+]

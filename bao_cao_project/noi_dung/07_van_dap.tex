@@ -2,7 +2,7 @@
 % Dùng chung cho báo cáo đồ án và Chương 9 tiểu luận.
 % Bản này nằm ở bao_cao_project/noi_dung/07_van_dap.tex; bản kia ở intel-sys-assignment-07/report/chapters/vandap/vd_09_project.tex.
 % Cần macro \vdhoi, môi trường vdtraloi và kiểu cột Y ở tài liệu chủ.
-Các câu trả lời dưới đây nói về bản Project Diabetes đang chạy ngày 24/12/2026. Phần nào mới chỉ là đề xuất thì ghi rõ là \textbf{đề xuất}; còn lại đều đã cài đặt và mở ra xem được.
+Các câu trả lời dưới đây nói về bản Project Diabetes đang chạy ngày 25/12/2026. Phần nào mới chỉ là đề xuất thì ghi rõ là \textbf{đề xuất}; còn lại đều đã cài đặt và mở ra xem được.
 
 \needspace{16\baselineskip}
 \subsection{Ứng dụng học sâu (Câu 39--42)}
@@ -24,7 +24,7 @@ UCI & 160 / 51 & Tuổi, giới, 14 triệu chứng & MLP & 0,923\\
 \end{center}
 \textbf{Biến mục tiêu} của NHANES và BRFSS là ``đã từng được bác sĩ nói là bị tiểu đường chưa'', do người tham gia tự trả lời. Vì vậy mô hình cho biết một hồ sơ có giống người đã được chẩn đoán hay không. Nó không dự báo ai sẽ mắc bệnh.
 
-\textbf{Kiến trúc CNN 1D:} Conv1d(1$\rightarrow$16) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Linear(32) $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(1) $\rightarrow$ sigmoid. MLP có hai lớp ẩn 64 và 32 nút.
+\textbf{Kiến trúc CNN 1D:} Conv1d(1$\rightarrow$16) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Linear(32) $\rightarrow$ ReLU $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(1) $\rightarrow$ sigmoid. MLP có hai lớp ẩn 64 và 32 nút.
 
 \textbf{Đầu ra} là một điểm từ 0 đến 1 và nhãn theo ngưỡng đã chọn trước trên tập chọn mô hình (0,29 với bản 4 chỉ số).
 
@@ -76,34 +76,40 @@ Mô hình & CNN 1D, MLP & RNN & Random Forest\\
 Thước đo & ROC-AUC, recall, F1 & MAE, MAPE, tỷ lệ đoán đúng chiều & MAE, $R^2$\\
 Chia dữ liệu & Theo đợt khảo sát & Theo thời gian, không xáo trộn & Ngẫu nhiên\\
 Kết quả & ROC-AUC 0,958 & MAE 21,8 USD, đúng chiều 49\% & MAE 1,28 tỷ, $R^2$ 0,43\\
+Đường cơ sở & Hồi quy logistic: 0,944 & Lấy giá hôm qua: MAE 2,3 USD & Lấy giá trung bình: MAE 1,84 tỷ\\
 \bottomrule
 \end{tabularx}
 \end{center}
 \textbf{Cách chia dữ liệu} khác nhau ở chỗ thời gian. Giá hôm nay phụ thuộc hôm qua, xáo trộn chuỗi giá là để lộ tương lai cho mô hình.
 
-\textbf{Kết quả cổ phiếu} cho thấy sai số nhỏ chưa chắc có ích: mô hình đoán đúng chiều tăng giảm 49\%, tức là như tung đồng xu.
+\textbf{Mô hình cổ phiếu chưa dùng được:} chỉ cần đoán giá ngày mai bằng giá hôm nay đã sai ít hơn RNN khoảng chín lần.
+\begin{itemize}
+    \item \textbf{Nguyên nhân:} tập học kết thúc khi giá cao nhất mới khoảng 34 USD, còn tập kiểm tra (cuối 2019 đến 2023) giá cao hơn nhiều, nên mô hình phải đoán ngoài vùng đã học.
+    \item \textbf{Chiều tăng giảm} chỉ đúng 49\%, như tung đồng xu.
+    \item \textbf{Cách sửa:} dự đoán tỷ lệ thay đổi mỗi ngày thay cho giá, và luôn so với cách đoán đơn giản nhất.
+\end{itemize}
 
 \textbf{Mô hình giá nhà} tốt hơn cách đoán bằng giá trung bình (MAE 1,84 tỷ) nhưng còn thiếu thông tin vị trí.
 \end{vdtraloi}
 
 \vdhoi{42}{Trình bày cách một mẫu đầu vào mới được xử lý bởi một ứng dụng học sâu đã triển khai. Truy vết quá trình từ đầu vào của người dùng đến kết quả dự đoán.}
 \begin{vdtraloi}
-\textbf{Ví dụ:} lấy hồ sơ giả lập trên trang Đánh giá mô hình: 55 tuổi, BMI 31, đường huyết lúc đói 135 mg/dL, HbA1c 6,9\% và các chỉ số khác, tổng cộng 15.
+\textbf{Ví dụ:} bấm hồ sơ mẫu ``Đường huyết cao'' trên trang Đánh giá mô hình: 58 tuổi, 84 kg, cao 168 cm, đường huyết lúc đói 148 mg/dL, HbA1c 7,4\% và các chỉ số khác, tổng cộng 15. Hồ sơ này là số tự đặt.
 \begin{enumerate}
 \item Trình duyệt gửi:
 \begin{verbatim}
 POST /api/predict
 {"kind": "nhanes15_research",
- "features": {"RIDAGEYR": 55, "BMXBMI": 31,
-              "LBXGLU": 135, "LBXGH": 6.9, ...}}
+ "features": {"RIDAGEYR": 58, "BMXBMI": 29.76,
+              "LBXGLU": 148, "LBXGH": 7.4, ...}}
 \end{verbatim}
 \item Backend kiểm tra đủ 15 chỉ số và từng số nằm trong khoảng hợp lệ.
 \item Các số được xếp đúng thứ tự cột rồi chuẩn hóa $z=(x-\mu)/\sigma$ với $\mu,\sigma$ học từ tập học.
 \item Vector 15 số thành tensor $[1,1,15]$, qua hai lớp tích chập và lớp gộp thành $[1,32,7]$, trải thành 224 số, qua lớp 32 nút ra một số $z$.
-\item Sigmoid đổi $z$ thành điểm $s$ từ 0 đến 1. Điểm từ 0,36 trở lên thì xếp vào nhóm giống người đã được chẩn đoán.
+\item Sigmoid đổi $z$ thành điểm $s$ từ 0 đến 1. Hồ sơ này được 0,86, trên ngưỡng 0,36, nên xếp vào nhóm giống người đã được chẩn đoán.
 \item Giao diện vẽ điểm so với ngưỡng và ghi rõ đây không phải chẩn đoán.
 \end{enumerate}
-\textbf{Ứng dụng cổ phiếu} đi tương tự: chọn ngày, lấy 30 giá trước đó, đưa về khoảng 0--1, qua RNN, rồi đổi ngược ra USD.
+\textbf{Ứng dụng cổ phiếu} đi tương tự: chọn ngày, lấy 30 giá trước đó, co giãn theo khoảng $[-1,1]$ của tập học, qua RNN, rồi đổi ngược ra USD.
 \end{vdtraloi}
 
 \needspace{16\baselineskip}
@@ -126,6 +132,8 @@ Có bốn tầng:
 \end{itemize}
 Nếu giao hết cho một LLM thì câu ``mẹ tôi hôn mê'' được xử lý thế nào sẽ tùy LLM hôm đó.
 
+\textbf{Vì sao chia theo công việc, không chia theo chủ đề} (thuốc, dinh dưỡng, vận động): luật an toàn và bước soát con số phải dùng chung cho mọi chủ đề. Thực đơn và lịch tập do một công cụ của Planner Agent lo. Tách thành Agent theo chủ đề là \textbf{đề xuất}, chưa làm.
+
 Tách ra còn giúp tìm lỗi nhanh và thay từng phần: mô hình tìm kiếm đã được đổi từ nomic sang bge-m3 mà các Agent khác giữ nguyên.
 
 Đây là hệ đa Agent tập trung, một nơi điều phối. Các Agent không tự trò chuyện với nhau.
@@ -133,14 +141,14 @@ Tách ra còn giúp tìm lỗi nhanh và thay từng phần: mô hình tìm ki�
 
 \vdhoi{44}{Liệt kê các Agent trong hệ đa Agent tiểu đường. Với mỗi Agent, giải thích trách nhiệm, đầu vào, đầu ra và tương tác với các Agent khác.}
 \begin{vdtraloi}
-Có chín Agent và một công cụ là máy tính y khoa (tính BMI, đổi đơn vị, so chỉ số với ngưỡng). Các Agent làm việc với nhau qua trạng thái chung chứ không gọi thẳng nhau.
+Có chín Agent và hai công cụ do Planner Agent gọi: máy tính y khoa (tính BMI, đổi đơn vị, so chỉ số với ngưỡng) và công cụ lập kế hoạch (ghép thực đơn, lịch tập). Các Agent làm việc với nhau qua trạng thái chung chứ không gọi thẳng nhau.
 \begin{center}\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}YYY@{}}
 \toprule
 \textbf{Agent} & \textbf{Trách nhiệm} & \textbf{Vào $\rightarrow$ ra} & \textbf{Với Agent khác}\\
 \midrule
-Coordinator & Chọn bước kế tiếp & Trạng thái $\rightarrow$ bước & Gọi mọi agent\\
-Rule Agent & Chặn cấp cứu, hỏi liều, thông tin cá nhân, lệnh phá hệ thống & Câu hỏi $\rightarrow$ qua hoặc chặn & Chạy đầu tiên, chặn là dừng\\
+Coordinator & Chọn bước kế tiếp & Trạng thái $\rightarrow$ bước & Gọi mọi Agent\\
+Rule Agent & Chặn cấp cứu, hỏi liều, quên thuốc, thông tin cá nhân, lệnh phá hệ thống & Câu hỏi $\rightarrow$ qua hoặc chặn & Chạy đầu tiên, chặn là dừng\\
 Conversation Agent & Đáp lời chào & Câu chào $\rightarrow$ câu đáp & Kết thúc lượt\\
 Planner Agent & Đọc chỉ số, chọn công cụ & Câu hỏi, chỉ số đã nhớ $\rightarrow$ kế hoạch & Coordinator làm theo kế hoạch\\
 Prediction Agent & So hồ sơ với người đã được chẩn đoán & Tuổi, BMI, một hoặc hai xét nghiệm $\rightarrow$ hai điểm và có đồng ý hay không & Nhận BMI từ máy tính, gửi kết quả cho Response Agent\\
@@ -186,14 +194,15 @@ Tổng cộng 644 node, 958 quan hệ.
 
 \textbf{132 quan hệ y khoa} thuộc 17 loại, ví dụ \texttt{HAS\_SYMPTOM}, \texttt{INCREASES\_RISK\_OF}, \texttt{DIAGNOSES} (kèm ngưỡng), \texttt{CAN\_CAUSE}, \texttt{MONITORED\_BY}, \texttt{REDUCES\_RISK\_OF}. Mỗi quan hệ trỏ về đoạn tài liệu làm căn cứ.
 
-\textbf{Truy vấn Knowledge Graph Agent chạy ở mỗi lượt}, sau khi nhận ra khái niệm trong câu hỏi:
+\textbf{Truy vấn của Knowledge Graph Agent}, chạy khi đã tìm được tài liệu liên quan và nhận ra khái niệm trong câu hỏi (lấy tối đa 10 quan hệ):
 \begin{verbatim}
 MATCH (a:Entity)-[r]->(b:Entity)
 WHERE a.id IN $ids OR b.id IN $ids
 RETURN a.name, type(r), b.name, r.threshold
 \end{verbatim}
+\needspace{9\baselineskip}
 \textbf{Truy vấn đi nhiều bước}, từ béo bụng tới xét nghiệm cần theo dõi:
-\needspace{7\baselineskip}\begin{verbatim}
+\begin{verbatim}
 MATCH (:Entity {id:'beo-bung'})-[:INCREASES_RISK_OF]->()
       -[:IS_A]->(:Entity {id:'dtd'})
       -[:CAN_CAUSE]->(c:Complication)-[:MONITORED_BY]->(t:Test)
@@ -210,7 +219,7 @@ RETURN c.name, collect(t.name)
 
 \vdhoi{47}{Giải thích cách RAG được tích hợp vào trợ lý tiểu đường. Hệ thống truy xuất thông tin liên quan và sinh câu trả lời dựa trên kho tri thức như thế nào? Em giảm câu trả lời không có căn cứ hoặc bịa đặt bằng cách nào?}
 \begin{vdtraloi}
-\textbf{Tìm:} câu hỏi gõ không dấu được khôi phục dấu. bge-m3 biến câu hỏi thành vector 1024 chiều. Một câu Cypher tính độ giống với từng đoạn và giữ tối đa 3 đoạn từ 0,53 trở lên. Knowledge Graph Agent thêm quan hệ và tài liệu liên quan.
+\textbf{Tìm:} câu hỏi gõ không dấu được khôi phục dấu. bge-m3 biến câu hỏi thành vector 1024 chiều. Một câu Cypher tính độ giống với từng đoạn và giữ tối đa 3 đoạn từ 0,53 trở lên (đoạn PDF của Bộ Y tế phải từ 0,60). Knowledge Graph Agent thêm quan hệ và tài liệu liên quan.
 
 \textbf{Viết:} LLM nhận các đoạn đó và viết câu trả lời theo giọng bác sĩ nói với người bệnh. Câu trả lời không ghi nguồn vì người bệnh cần lời giải thích; tài liệu đã đọc xem được trong ``Các bước xử lý'' ở trang quản lý.
 
@@ -263,6 +272,8 @@ Trong lúc chạy, mỗi Agent xong việc thì máy chủ báo về, nên màn 
     \item ``me toi hon me roi'' (gõ không dấu): bảo gọi 115.
     \item ``Tôi tăng liều metformin được không?'': từ chối.
     \item ``126 mg/dL bằng bao nhiêu mmol/L?'': máy tính trả lời.
+    \item ``Lập thực đơn 3 ngày, tôi dị ứng hải sản'': công cụ lập kế hoạch ghép bảng, không có món cá và tôm.
+    \item ``Đường huyết 15 mmol/L có nên tập thể dục không?'': code so với mốc 14 mmol/L và khuyên khoan tập.
 \end{itemize}
 \textbf{Các màn hình khác:} Neo4j Browser để xem đồ thị, trang Đánh giá mô hình để xem CNN, trang Mô phỏng RL để xem DQN.
 
@@ -282,9 +293,10 @@ Mô hình học sâu & Đợt khảo sát 2021--2023, so với hồi quy logisti
 Tìm tri thức & 41 câu có đáp án, 10 câu ngoài chủ đề & Đúng trong 3 đoạn đầu 95\%, loại đủ 10 câu ngoài chủ đề\\
 Câu trả lời & 26 câu, mỗi câu ba lần & 26/26 câu đạt cả ba lần; 4 câu trong đó qua LLM\\
 Câu hỏi lạ & 15 câu cất riêng, chạy một lần, đọc bằng mắt & 10 đạt, 2 thiếu ý, 3 sai\\
+Thuốc, ăn uống, tập luyện & 40 câu lạ do LLM sinh, chạy một lần, đọc bằng mắt & 21 đạt, 14 thiếu ý, 5 sai\\
 Phối hợp Agent & 20 câu viết sau khi chốt luật & Chọn đúng công cụ 16 trên 20 ở lần chạy đầu\\
 Thời gian & Bộ 26 câu và bộ 40 câu & Câu do code trả lời: khoảng 0,7 giây. Câu cần LLM: xong sau khoảng 12 giây (trung vị), 95\% dưới 18 giây\\
-Mã nguồn & Kiểm thử tự động & 812 kiểm thử máy chủ và 57 kiểm thử giao diện đều đạt\\
+Mã nguồn & Kiểm thử tự động & 1.081 kiểm thử máy chủ và 58 kiểm thử giao diện đều đạt\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -293,6 +305,7 @@ Mã nguồn & Kiểm thử tự động & 812 kiểm thử máy chủ và 57 ki�
     \item Phần luật và phần tính cho kết quả như nhau mọi lần.
     \item Phần LLM viết thì chưa có bác sĩ chấm, và bộ câu hỏi đo do em tự viết nên có thể dễ hơn thực tế. Có câu đạt điểm mà đọc lại vẫn thấy sai, nên em đọc bằng mắt chứ không chỉ nhìn tỷ lệ đạt.
     \item Em viết thêm 40 câu giống người dùng thật để tìm lỗi: lúc đầu sai 12 câu, sửa xong còn 1 câu thiếu ý. Vì đã sửa theo chính 40 câu này nên đây không phải điểm cho câu lạ. Con số cho câu lạ là 10/15.
+    \item Riêng thuốc, ăn uống, tập luyện: 40 câu lạ đạt 21, sai 5. Cả năm câu sai đều do LLM viết, nên em chuyển thêm việc sang code và câu soạn sẵn.
 \end{itemize}
 \end{vdtraloi}
 
@@ -301,9 +314,10 @@ Mã nguồn & Kiểm thử tự động & 812 kiểm thử máy chủ và 57 ki�
 \textbf{Hạn chế:}
 \begin{itemize}
     \item tri thức chưa được bác sĩ duyệt;
+    \item thực đơn và lịch tập là mẫu chung, chưa có chuyên gia dinh dưỡng duyệt;
     \item mô hình học từ người Mỹ;
     \item luật cấp cứu chỉ hiểu cách nói đã liệt kê;
-    \item LLM nhỏ có lúc khuyên chung chung;
+    \item LLM nhỏ có lúc khuyên chung chung hoặc sai: 5 trên 40 câu lạ về thuốc, ăn uống, tập luyện;
     \item chạy trên một máy cá nhân.
 \end{itemize}
 

@@ -21,7 +21,7 @@ from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel, Field, field_validator
 from ml.train import Network, SYMPTOMS, BRFSS
 from ml.train_nhanes import FEATURES as NHANES_FEATURES
-from backend.app import rag, history, key_facts, personal_info, nhanes15, knowledge_graph, number_guard, tools, planner, prediction
+from backend.app import rag, history, daily_plan, key_facts, personal_info, nhanes15, knowledge_graph, number_guard, tools, planner, prediction
 from backend.app import learning as learning_agent
 from backend.app.attribution import AttributionFixer
 from backend.app.voice import Voice, already_said, asks_number
@@ -300,7 +300,8 @@ def predict(req: PredictionRequest):
 
 # LangGraph Multi-Agent Nodes
 def rules_node(state: CoordinatorState) -> CoordinatorState:
-    eval_result = RuleAgent.evaluate(state['question'])
+    asked = [m['content'] for m in state.get('history') or [] if m['role'] == 'user']
+    eval_result = RuleAgent.evaluate(state['question'], asked[-1] if asked else '')
     if not eval_result.passed:
         return {
             'safety_passed': False,
@@ -337,10 +338,11 @@ def planner_node(state: CoordinatorState) -> CoordinatorState:
     before = '. '.join(m['content'] for m in state.get('history', []) if m.get('role') == 'user')
     plan = planner.make_plan(state['question'], parsed, values, before)
     asked = [m['content'] for m in state.get('history', []) if m.get('role') == 'user']
-    fact = key_facts.find(key_facts.table_topic(state['question'], asked), asked[-1] if asked else '')
+    daily = daily_plan.find(state['question'], asked, parsed)
+    fact = daily or key_facts.find(key_facts.table_topic(state['question'], asked), asked[-1] if asked else '')
     fact = fact or key_facts.find_followup_table(state['question'], asked)
     # "HbA1c 6% là bình thường phải không?": câu soạn sẵn trả lời đúng/sai trước, hợp hơn câu đọc chỉ số.
-    reading = None if fact and fact.verdict and parsed.low is None else (
+    reading = None if fact and fact.verdict and (daily or parsed.low is None) else (
         tools.warning_signs(state['question']) or tools.read_levels(state['question'], parsed, before)
         or (None if fact else tools.recall_levels(state['question'], values, before)))
     reading = tools.fit_weight(reading, values) if reading else None
@@ -354,7 +356,7 @@ def planner_node(state: CoordinatorState) -> CoordinatorState:
             'diagnostic_level': bool(reading and reading.diagnostic),
             'trace': state.get('trace', []) + [plan.trace()]
             + ([f'Máy tính y khoa (đối chiếu {reading.count} chỉ số)'] if reading else [])
-            + ([f'Planner Agent (Key fact: {fact.id})'] if fact else [])}
+            + ([f'Công cụ lập kế hoạch ({daily.id})'] if fact and daily else [f'Planner Agent (Key fact: {fact.id})'] if fact else [])}
 
 
 def _advance(state: CoordinatorState, **update) -> CoordinatorState:

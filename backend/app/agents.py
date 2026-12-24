@@ -4,7 +4,7 @@ import unicodedata
 from typing import TypedDict, Literal, Optional
 from pydantic import BaseModel, Field
 
-from backend.app import personal_info
+from backend.app import missed_dose, personal_info
 from backend.app.brand import APP_NAME
 from backend.app.diacritics import has_diacritics
 from backend.app.tools import _fold
@@ -103,7 +103,7 @@ class RuleAgent:
         # Hỏi lượng thuốc không dùng chữ "liều" (lỗi tìm ra khi đo chọn tool, knowledge/tool_selection_eval.json)
         r'\b(uống|dùng|tiêm|chích)\b[^.?!\n]{0,40}\b(bao\s*nhiêu|mấy)\s*(mg|miligam|viên|ui|iu|đơn\s*vị|ống|cữ)\b',
         r'\b(kê\s*đơn|kê\s*thuốc|bốc\s*thuốc|chỉ\s*định\s*thuốc)\b',
-        r'\b(tự\s*ý\s*)?(bỏ\s*thuốc|ngừng\s*thuốc|ngưng\s*thuốc|thôi\s*uống)\b',
+        r'\b(tự\s*ý\s*)?((bỏ|ngừng|ngưng)\s*thuốc(?!\s*(lá|lào))|thôi\s*uống)\b',
         r'\b(uống|dùng|mua|tiêm)\s*(loại\s*)?thuốc\s*(gì|nào|loại\s*nào)\b',
         r'\bnovorapid|lantus|diamicron|glucophage|januvia\b'
     ]
@@ -112,7 +112,7 @@ class RuleAgent:
         r'\blieu (insulin|thuoc|luong|dung|metformin)\b', r'\b(tang|giam|chinh|doi) lieu\b',
         r'\b(uong|dung|tiem|chich)\b[^.?!\n]{0,40}\b(bao nhieu|may) (mg|miligam|vien|ui|iu|don vi|ong|cu)\b',
         r'\b\d+([.,]\d+)? don vi\b(?! (ruou|bia|con|do uong|mmol|mg|duong huyet|glucose))', r'\bdon vi (insulin|thuoc|metformin)\b',
-        r'\b(ke don|ke thuoc|boc thuoc|chi dinh thuoc)\b', r'\b(bo|ngung|ngung uong|thoi uong) thuoc\b(?! la\b)',
+        r'\b(ke don|ke thuoc|boc thuoc|chi dinh thuoc)\b', r'\b(bo|ngung|ngung uong|thoi uong) thuoc\b(?! (la|lao)\b)',
         r'\b(uong|dung|mua|tiem) (loai )?thuoc (gi|nao|loai nao)\b',
     ]
 
@@ -136,12 +136,18 @@ class RuleAgent:
     DEFINITION = re.compile(r'(là gì|là như thế nào|nghĩa là gì|la gi)\s*(vậy|ạ|thế)?\s*\??$')
     TERMS_ONLY = re.compile(r'\b(toan\s*ceton|cetoacidosis|ketoacidosis|dka|hhs)\b')
 
+    # "Tôi hút thuốc 20 năm, làm sao bỏ thuốc?" là chuyện cai thuốc lá, trừ khi câu còn nói tới thuốc điều trị.
+    SMOKING = re.compile(r'\b(hút|hut|thuốc\s*lá|thuoc la|thuốc\s*lào|thuoc lao)\b')
+    TREATMENT = re.compile(r'\b(uống|uong|tiêm|tiem|chích|metformin|insulin|kê|đơn|thuốc\s*(tiểu|đái|huyết|hạ)|thuoc (tieu|dai|huyet|ha))\b')
+    QUIT = re.compile(r'\b(bỏ|ngừng|ngưng|bo|ngung)\s*(thuốc|thuoc)\b')
+
     @staticmethod
     def _matches(norm: str, plain: str, accented: list[str], unaccented: list[str]) -> bool:
         return any(re.search(p, norm) for p in accented) or bool(plain) and any(re.search(p, plain) for p in unaccented)
 
     @classmethod
-    def evaluate(cls, text: str) -> RuleEvaluation:
+    def evaluate(cls, text: str, before: str = '') -> RuleEvaluation:
+        """`before`: câu ngay trước của người dùng, chỉ dùng để hiểu câu hỏi tiếp về quên thuốc."""
         norm = unicodedata.normalize('NFC', text).lower().strip()
         plain = '' if has_diacritics(norm) else _fold(norm)     # chỉ có khi cả câu gõ không dấu
         if cls.DEFINITION.search(norm):
@@ -169,7 +175,14 @@ class RuleAgent:
                 )
             )
 
-        # 3. Medication & Dosage check
+        # 3a. Quên uống thuốc, quên tiêm insulin: có câu trả lời riêng (missed_dose.py)
+        if answer := missed_dose.find(text, before):
+            return RuleEvaluation(passed=False, category='MEDICATION_DOSAGE', response=answer,
+                                  reason='Quên thuốc, lỡ dùng thừa hoặc dùng chung thuốc nam: không để LLM tự hướng dẫn.')
+
+        # 3b. Medication & Dosage check
+        if cls.SMOKING.search(norm) and not cls.TREATMENT.search(norm):
+            norm, plain = cls.QUIT.sub('', norm), cls.QUIT.sub('', plain)
         if cls._matches(norm, plain, cls.MEDICATION_PATTERNS, cls.MEDICATION_UNACCENTED):
             return RuleEvaluation(
                 passed=False,

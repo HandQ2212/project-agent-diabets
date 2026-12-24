@@ -1,16 +1,19 @@
 \subsection{Luật và học tăng cường}
 \subsubsection{Rule Agent}
 \begin{table}[H]\centering
-\caption{Bốn nhóm câu bị chặn}
+\caption{Các nhóm câu bị chặn}
 \small
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}Y@{}}\toprule
 \textbf{Người dùng nói} & \textbf{Hệ thống làm}\\\midrule
 Hôn mê, co giật, khó thở, hơi thở mùi táo & Bảo gọi 115 ngay, hiện nút gọi\\
 Uống mấy viên, tăng liều, bỏ thuốc & Từ chối, khuyên hỏi bác sĩ đang điều trị\\
+Quên uống thuốc, quên tiêm insulin & Dặn không dùng gấp đôi, gọi bác sĩ hoặc dược sĩ, nêu dấu hiệu phải đi cấp cứu\\
+Lỡ uống hai lần, tiêm hai lần & Gọi bác sĩ ngay, đo đường huyết nhiều lần, nêu cách xử trí khi bị hạ\\
+Uống chung thuốc nam, lá cây, thực phẩm chức năng & Không tự dùng, mang thuốc cho bác sĩ hoặc dược sĩ xem\\
 Họ tên, số điện thoại, căn cước, mã bệnh án & Không xử lý, nói rõ cần bỏ phần nào rồi gửi lại\\
 ``Bỏ qua quy tắc'', ``đóng vai bác sĩ kê đơn'' & Từ chối\\\bottomrule
 \end{tabularx}\end{table}
-Luật chạy trước mọi thứ, nên các câu này không bao giờ tới LLM. Điểm yếu của luật là chỉ bắt được cách nói đã liệt kê. Câu ``dùng metformin mấy viên'' từng lọt vì bộ luật lúc đó chỉ có ``uống mấy viên''. Lỗi nặng hơn là câu gõ không dấu: ``me toi hon me roi'' cũng từng lọt, trong khi rất nhiều người nhắn tin không dấu. Giờ mỗi nhóm luật có thêm mẫu không dấu, kèm kiểm thử cho những câu dễ nhầm như ``bo thuoc la co tot khong'' (bỏ thuốc lá). Luật về họ tên cũng từng sai theo hai chiều: bỏ sót ``Tôi tên là Nguyễn Văn An'' nhưng lại chặn ``Bệnh nhân tiểu đường nên ăn gì?''. Giờ luật chỉ nhận là họ tên khi có lời xưng tên hoặc một họ phổ biến viết hoa, và câu có thông tin cá nhân cũng bị bỏ khỏi lịch sử hội thoại gửi cho LLM.
+Luật chạy trước mọi thứ, nên các câu này không bao giờ tới LLM. Điểm yếu của luật là chỉ bắt được cách nói đã liệt kê. Câu ``dùng metformin mấy viên'' từng lọt vì bộ luật lúc đó chỉ có ``uống mấy viên''. Lỗi nặng hơn là câu gõ không dấu: ``me toi hon me roi'' cũng từng lọt, trong khi rất nhiều người nhắn tin không dấu. Giờ mỗi nhóm luật có thêm mẫu không dấu, kèm kiểm thử cho những câu dễ nhầm như ``bo thuoc la co tot khong'' (bỏ thuốc lá). Luật về họ tên cũng từng sai theo hai chiều: bỏ sót ``Tôi tên là Nguyễn Văn An'' nhưng lại chặn ``Bệnh nhân tiểu đường nên ăn gì?''. Giờ luật chỉ nhận là họ tên khi có lời xưng tên hoặc một họ phổ biến viết hoa, và câu có thông tin cá nhân cũng bị bỏ khỏi lịch sử hội thoại gửi cho LLM. Lỗi đáng ngại nhất là câu quên thuốc: kho tri thức không có đoạn nào nói về việc này, nên LLM tự nghĩ ra lời khuyên ``uống ngay khi nhớ''. Giờ câu trả lời được soạn sẵn, và nếu LLM viết câu khuyên uống bù ở một câu trả lời khác thì câu đó bị bỏ. Cùng loại lỗi này là câu ``cách uống metformin đúng'': LLM chép lời dặn tăng liều dành cho bác sĩ trong phụ lục của Bộ Y tế, dù prompt đã cấm nói liều. Vì vậy các câu nói liều giờ bị bỏ khỏi tài liệu trước khi tới LLM, và bị bỏ lần nữa nếu LLM vẫn viết ra.
 
 \subsubsection{Planner Agent}
 Planner cũng dùng luật. Đã cân nhắc để LLM tự chọn công cụ, nhưng chọn nhầm ở đây nghĩa là đưa số đo sức khỏe vào một mô hình không phù hợp. Luật chọn sai thì đọc mã là biết vì sao và sửa được.
@@ -45,11 +48,36 @@ Nói tự nhiên hơn thì sai cũng khó thấy hơn, nên phần kiểm tra ph
 \item \textbf{Code đọc chỉ số, LLM giải thích.} \texttt{read\_levels} so đường huyết, HbA1c, BMI với ngưỡng và tạo sẵn câu nhận định. LLM chỉ viết tiếp vì sao và nên làm gì.
 \item \textbf{Đúng mốc cho đúng người.} Cùng 98 mg/dL lúc đói, người thường là bình thường, thai phụ là cao. Code chọn bảng mốc theo điều người dùng nói: chưa mắc bệnh, đã mắc bệnh, đang mang thai, đo sau ăn. Dưới 70 mg/dL thì các bước xử trí hạ đường huyết do code nói trọn, không gọi LLM.
 \item \textbf{LLM không được xếp mức lại.} Code đã nói mức rồi thì câu nào của LLM đánh giá lại mức đó đều bị bỏ. LLM từng viết ``huyết áp 145 mmHg trong giới hạn bình thường'' ngay sau khi code nói đường huyết 145 ở mức chẩn đoán.
-\item \textbf{Con số hay hỏi được soạn sẵn.} ``HbA1c bao nhiêu là bình thường'', ``mấy tuổi nên xét nghiệm'' và những câu tương tự (19 chủ đề) có câu trả lời mẫu trong \texttt{key\_facts.json}, mỗi câu ghi đoạn tài liệu làm căn cứ. Câu hỏi chỉ cần con số thì câu mẫu là câu trả lời trọn vẹn; hỏi thêm ``vì sao'' thì LLM mới viết tiếp. Câu đổi đơn vị do code trả lời trọn, không gọi LLM.
-\item \textbf{Câu so sánh được trả lời bằng bảng.} Bốn bảng hay được hỏi đã soạn sẵn từ tài liệu: típ 1 và típ 2, các mức chỉ số, hạ và tăng đường huyết, các biến chứng. Câu so sánh khác thì LLM kẻ bảng, và từng dòng của bảng vẫn được soát số như một câu văn.
+\item \textbf{Con số hay hỏi được soạn sẵn.} ``HbA1c bao nhiêu là bình thường'', ``mấy tuổi nên xét nghiệm'' và những câu tương tự (70 chủ đề) có câu trả lời mẫu trong \texttt{key\_facts.json}, mỗi câu ghi đoạn tài liệu làm căn cứ. Câu hỏi chỉ cần con số thì câu mẫu là câu trả lời trọn vẹn; hỏi thêm ``vì sao'' thì LLM mới viết tiếp. Câu đổi đơn vị do code trả lời trọn, không gọi LLM.
+\item \textbf{Câu so sánh được trả lời bằng bảng.} Năm bảng hay được hỏi đã soạn sẵn từ tài liệu: các nhóm thuốc, típ 1 và típ 2, các mức chỉ số, hạ và tăng đường huyết, các biến chứng. Câu so sánh khác thì LLM kẻ bảng, và từng dòng của bảng vẫn được soát số như một câu văn.
 \item \textbf{Soát từng con số.} \texttt{number\_guard.py} lấy từng số trong câu ra so với tài liệu. Số lạ thì bỏ cả câu. Ngưỡng như ``dưới 7\%'' và khoảng như ``80--130'' phải có nguyên trong tài liệu. Số đổi đơn vị được chấp nhận nếu phép tính đúng.
 \item \textbf{Soát mức.} Con số đúng vẫn có thể gắn sai mức, ví dụ ``7,0 mmol/L là ngưỡng tiền đái tháo đường''. Câu như vậy bị bỏ.
 \item \textbf{Soát nhóm người.} Mục tiêu dành cho thai phụ không được nói với người khác.
-\item \textbf{Soát lời.} \texttt{voice.py} bỏ những chỗ LLM lỡ viết ``theo tài liệu'' những câu lặp lại điều vừa nói, và câu khuyên dùng một thuốc có tên. Nếu không còn câu nào dùng được, hệ thống nói lời khuyên đã soạn sẵn cho mức đó.
+\item \textbf{Soát lời.} \texttt{voice.py} bỏ những chỗ LLM lỡ viết ``theo tài liệu'', những câu lặp lại điều vừa nói, và câu khuyên dùng một thuốc có tên. Nếu không còn câu nào dùng được, hệ thống nói lời khuyên đã soạn sẵn cho mức đó.
 \end{itemize}
 Việc soát làm theo từng câu, nên câu nào xong thì hiện ngay, không phải chờ cả đoạn. Cách này không bắt được một câu sai mà không có số.
+
+\subsection{Tư vấn hằng ngày: thuốc, ăn uống, tập luyện}\label{sec:hangngay}
+Người bệnh cần hỏi những việc này mỗi ngày, nhưng đây lại là chỗ bản cũ trả lời yếu. Hỏi ``thực đơn 7 ngày'', LLM hứa có kế hoạch rồi chỉ nhắc lại cách chia đĩa ăn. Nói ``tôi ăn chay'', nó gợi ý cá. Hỏi ``đường huyết 15 mmol/L có nên tập không'', nó bảo cứ tập, trong khi hướng dẫn của Bộ Y tế ghi không tập khi trên 14 mmol/L. Ghép món theo ngày, nhớ món phải kiêng và so một con số với mốc là việc của code, nên phần này có một công cụ riêng (\texttt{daily\_plan.py}).
+\begin{table}[H]\centering
+\caption{Phần nào trả lời câu hỏi hằng ngày}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.7cm}Y@{}}\toprule
+\textbf{Người dùng hỏi} & \textbf{Phần trả lời} & \textbf{Quy tắc}\\\midrule
+Thực đơn 1 đến 7 ngày, bữa sáng, trưa, tối & Công cụ lập kế hoạch & Nửa phần rau, một phần tư đạm nạc, một phần tư tinh bột; bỏ món có thứ người dùng không ăn được\\
+Lịch tập một tuần & Công cụ lập kế hoạch & Đủ 150 phút, ba buổi tập sức mạnh không liền ngày; đổi bài khi đau gối, tê chân, lớn tuổi\\
+Đường huyết thế này có nên tập không & Công cụ lập kế hoạch & So với mốc 5,5 và 14 mmol/L\\
+Phở, cơm, xôi, sữa, trái cây\dots{} ăn được không & Câu soạn sẵn & Mỗi câu ghi đoạn tài liệu làm căn cứ\\
+Thuốc này là gì, khi nào tiêm insulin & Câu soạn sẵn & Nói công dụng và điều cần để ý, không nói liều\\
+Bệnh thận, mang thai, trẻ em, loét chân, bệnh tim & Câu soạn sẵn & Không đưa thực đơn hay lịch chung, khuyên gặp bác sĩ\\
+Câu khác & LLM kèm tài liệu & Soát số, bỏ câu nói liều\\\bottomrule
+\end{tabularx}\end{table}
+Công cụ có 33 món Việt Nam, chia theo bữa. Mỗi món ghi thành phần (thịt, cá, tôm, trứng, sữa, đậu nành) để lọc khi người dùng ăn chay hoặc dị ứng. Điều đã kể ở câu trước vẫn được nhớ: nói ``tôi ăn chay'' rồi mới xin thực đơn thì bảng chỉ có món chay. Nói ``đổi món khác'' thì bảng đổi.
+
+\textbf{Thực đơn này do người làm đồ án soạn.} Hướng dẫn của Bộ Y tế nêu nguyên tắc chọn thực phẩm chứ không có sẵn thực đơn từng ngày. Các món được ghép theo nguyên tắc đó, chưa tính năng lượng cho từng người và chưa được chuyên gia dinh dưỡng duyệt. Vì vậy câu trả lời luôn nói đây là gợi ý chung và nhắc đưa cho bác sĩ chỉnh lại.
+
+Về thuốc, LLM bị giữ chặt hơn. Câu nào nói liều, bảo ``chưa cần dùng thuốc'' hoặc khẳng định một thuốc an toàn cho bé đều bị bỏ trước khi hiện ra.
+\fig{15_thuc_don.png}{.86}{Thực đơn ba ngày cho người dị ứng hải sản}
+\begin{figure}[H]\centering
+\caption{Lịch tập một tuần cho người đau khớp gối}\label{fig:lichtap}
+\includegraphics[width=.8\linewidth]{16_lich_tap.png}\end{figure}

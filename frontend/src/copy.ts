@@ -30,6 +30,7 @@ export const COPY = {
   'trace.step.conversation': 'Trò chuyện',
   'trace.step.planner': 'Lập kế hoạch',
   'trace.step.calculator': 'Máy tính y khoa',
+  'trace.step.daily': 'Lập kế hoạch hằng ngày',
   'trace.step.prediction': 'Mô hình dự đoán',
   'trace.step.learning': 'Gợi ý chủ đề',
   'chat.memory': 'Đang nhớ:',

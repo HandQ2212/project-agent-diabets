@@ -147,6 +147,8 @@ Chọn một trong bốn, kể bằng lỗi thật đã gặp:
 
 **Vì sao mô hình vẫn sai?** Phần lớn do nhãn. Trong 87 người bị bỏ sót, 83 người có xét nghiệm dưới ngưỡng, có thể vì đang điều trị tốt. Trong 123 người bị báo nhầm, 97 người có xét nghiệm đạt ngưỡng, có thể là bệnh chưa ai phát hiện. "Có thể" vì khảo sát không ghi rõ.
 
+**Tư vấn thuốc, ăn uống, tập luyện tới đâu?** Có thực đơn mẫu 1 đến 7 ngày, lịch tập một tuần, câu soạn sẵn cho món ăn và nhóm thuốc hay hỏi; không bao giờ nói liều. Món ăn do em soạn theo nguyên tắc của Bộ Y tế, chưa có chuyên gia dinh dưỡng duyệt. 40 câu lạ về chủ đề này: 21 đạt, 14 thiếu ý, 5 sai ([bảng chấm](../artifacts/agent_eval/hang_ngay_cham_diem.md)).
+
 **Gặp câu lạ thì trả lời đúng bao nhiêu?** 15 câu cất riêng, chạy một lần: 10 đạt, 2 thiếu ý, 3 sai ([bảng chấm](../artifacts/agent_eval/cau_hoi_moi_cham_diem.md)). Bộ 40 câu dùng để sửa lỗi đạt 39, nhưng đừng đưa số đó ra làm bằng chứng cho câu lạ.
 
 **Sao dùng CNN cho dữ liệu bảng?** Đây là phép thử trong khuôn khổ môn học. Thứ tự các cột không có ý nghĩa như điểm ảnh, nên luôn đặt cạnh hai mô hình đơn giản hơn để so.

@@ -2,6 +2,78 @@
  "description": "Những con số người bệnh hỏi nhiều nhất, soạn sẵn từ các đoạn trong sources*.json. Agent nói nguyên văn câu này, LLM chỉ giải thích tiếp. Con số nào ở đây cũng phải có trong đoạn nguồn (backend/tests/test_key_facts.py). all/any/none: từ khoá không dấu; next: lời khuyên để LLM diễn đạt lại; limit: mức cao nhất còn đúng, để trả lời câu 'có phải ... không'. table: bảng so sánh, dòng đầu là tiêu đề; chỉ dùng khi người hỏi muốn so sánh hoặc muốn xem bảng (all_table: từ khoá thêm khi họ nói rõ chữ bảng).",
  "facts": [
   {
+   "id": "bang-nhom-thuoc",
+   "all": [
+    [
+     "thuoc"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong",
+     "cac nhom",
+     "cac loai",
+     "ha duong"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "huyet ap"
+   ],
+   "text": "Các nhóm thuốc tiểu đường khác nhau ở cách hạ đường huyết và điều cần để ý:",
+   "table": [
+    [
+     "Nhóm",
+     "Giúp gì",
+     "Cần để ý"
+    ],
+    [
+     "Metformin (uống)",
+     "Giảm lượng đường gan làm ra",
+     "Buồn nôn, tiêu chảy; thận trọng khi có bệnh thận"
+    ],
+    [
+     "Sulfonylurea (uống)",
+     "Kích thích tụy tiết insulin",
+     "Dễ hạ đường huyết, tăng cân"
+    ],
+    [
+     "Ức chế SGLT2 (uống)",
+     "Thải đường qua nước tiểu; có lợi cho tim, thận",
+     "Uống đủ nước; cần xem chức năng thận"
+    ],
+    [
+     "Ức chế DPP-4 (uống)",
+     "Giúp tiết insulin sau khi ăn",
+     "Ít hạ đường huyết; có thể ngứa, nổi mẩn"
+    ],
+    [
+     "Đồng vận GLP-1 (tiêm)",
+     "Tiết insulin khi đường cao, giảm cân",
+     "Buồn nôn, tiêu chảy"
+    ],
+    [
+     "Insulin (tiêm)",
+     "Bổ sung insulin cơ thể thiếu, hạ đường mạnh nhất",
+     "Hạ đường huyết, tăng cân"
+    ]
+   ],
+   "next": "Không có loại nào tốt nhất cho mọi người. Bác sĩ chọn theo bệnh tim, bệnh thận, cân nặng và nguy cơ hạ đường huyết của bạn, nên đừng tự đổi hay dùng chung đơn thuốc với người khác.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p061:3",
+    "pdf:bytvn-qd5481-2020:p060:3",
+    "pdf:bytvn-qd5481-2020:p065:1",
+    "pdf:bytvn-qd5481-2020:p065:4",
+    "pdf:bytvn-qd5481-2020:p063:1",
+    "pdf:bytvn-qd5481-2020:p063:2",
+    "pdf:bytvn-qd5481-2020:p064:3",
+    "pdf:bytvn-qd5481-2020:p063:3",
+    "pdf:bytvn-qd5481-2020:p073:2",
+    "pdf:bytvn-qd5481-2020:p024:1"
+   ]
+  },
+  {
    "id": "bang-tip1-tip2",
    "all": [
     [
@@ -602,6 +674,217 @@
    ]
   },
   {
+   "id": "trai-cay-han-che",
+   "all": [
+    [
+     "xoai",
+     "dua hau",
+     " mit ",
+     "sau rieng",
+     "qua vai",
+     "trai vai",
+     "an vai",
+     "qua nhan",
+     "trai nhan",
+     "an nhan",
+     "chuoi chin",
+     "mia ",
+     "hoa qua say",
+     "trai cay say",
+     "mut "
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "it thoi"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "nuoc ep",
+    "sinh to",
+    "ep nuoc",
+    "ha duong huyet",
+    "tut duong",
+    "nuoc mia"
+   ],
+   "text": "Loại này ngọt và làm đường huyết tăng nhanh nên bạn hạn chế: thỉnh thoảng ăn một miếng nhỏ thì được, đừng ăn nhiều hay ăn hằng ngày.",
+   "next": "Khi ăn thì ăn ngay sau bữa chính và bớt cơm đi. Muốn ăn trái cây mỗi ngày, bạn chọn ổi, táo, lê hoặc cam sẽ hợp hơn. Đo đường huyết sau khi ăn để biết cơ thể mình phản ứng thế nào.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "trai-cay-vua",
+   "all": [
+    [
+     "an chuoi",
+     "qua chuoi",
+     "trai chuoi",
+     "du du"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "nuoc ep",
+    "sinh to",
+    "ep nuoc",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Ăn được với lượng vừa phải. Chuối và đu đủ làm đường huyết tăng ở mức trung bình, không nên ăn nhiều một lúc.",
+   "next": "Bạn ăn nửa quả chuối hoặc vài miếng đu đủ sau bữa chính, và bữa đó bớt cơm đi. Ổi, táo, lê, cam thì làm đường huyết tăng chậm hơn.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "trai-cay-nen-an",
+   "all": [
+    [
+     "an oi",
+     "qua oi",
+     "trai oi",
+     "an tao",
+     "qua tao",
+     "trai tao",
+     "an cam ",
+     "qua cam",
+     "trai cam",
+     "an buoi ",
+     "qua buoi",
+     "trai buoi",
+     "an le ",
+     "qua le ",
+     "trai le "
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "nuoc ep",
+    "sinh to",
+    "ep nuoc",
+    "ha duong huyet",
+    "tut duong",
+    "buoi sang",
+    "buoi trua",
+    "buoi toi"
+   ],
+   "text": "Ăn được, và đây là nhóm trái cây hợp với người tiểu đường hơn vì có chất xơ, làm đường huyết tăng chậm.",
+   "next": "Bạn ăn nguyên miếng, đừng ép lấy nước, mỗi lần ăn lượng vừa phải. Trái cây vẫn tính vào phần tinh bột của bữa ăn.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "trai-cay-nao",
+   "all": [
+    [
+     "trai cay nao",
+     "hoa qua nao",
+     "trai cay gi",
+     "hoa qua gi",
+     "loai qua nao",
+     "loai trai cay",
+     "loai hoa qua",
+     "qua gi"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn nên chọn ổi, lê, táo, cam. Chuối và đu đủ thì ăn vừa phải. Dưa hấu, vải, nhãn, xoài, mít thì hạn chế vì ngọt và làm đường huyết tăng nhanh.",
+   "next": "Ăn nguyên miếng, đừng ép lấy nước. Trái cây tính vào phần tinh bột, nên ăn trái cây thì bớt cơm hoặc bún trong bữa đó.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "kb2-dia-an"
+   ]
+  },
+  {
    "id": "trai-cay",
    "all": [
     [
@@ -855,6 +1138,2056 @@
    "sources": [
     "bytvn-glycemic-targets",
     "kb2-ai-nen-sang-loc-bytvn"
+   ]
+  },
+  {
+   "id": "an-pho-bun",
+   "all": [
+    [
+     " pho ",
+     " bun ",
+     "hu tieu",
+     "banh cuon",
+     "banh uot",
+     "banh beo",
+     "banh canh",
+     "an mien",
+     "mien ga",
+     "mien dong",
+     " mi quang"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "thanh pho",
+    "pho mai",
+    "pho bien"
+   ],
+   "text": "Ăn được, miễn là đừng nhiều. Bánh phở, bún, miến, bánh cuốn đều là tinh bột, ăn nhiều thì đường huyết tăng nhanh.",
+   "next": "Bạn gọi ít bánh hoặc ít bún, thêm rau và giá, chọn thịt nạc hay cá, bớt nước béo và không ăn kèm quẩy hay cơm. Muốn biết tô đó có hợp với mình không thì đo đường huyết sau khi ăn.",
+   "sources": [
+    "kb2-dia-an",
+    "kb2-tinh-bot-chi-so-duong-huyet",
+    "pdf:bytvn-qd5481-2020:p031:1"
+   ]
+  },
+  {
+   "id": "an-com",
+   "all": [
+    [
+     "an com",
+     "com tam",
+     "com trang",
+     "com gao",
+     "gao lut"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "bao nhieu",
+     "bo com"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Người tiểu đường vẫn ăn cơm được. Phần cơm nên chiếm khoảng một phần tư đĩa, nửa đĩa còn lại là rau và một phần tư là đạm nạc.",
+   "next": "Thay dần cơm trắng bằng gạo lứt thì tốt hơn vì nhiều chất xơ. Đừng bỏ hẳn cơm, nhất là khi đang dùng thuốc, vì có thể bị hạ đường huyết. Bữa nào ăn khoai, bún hay trái cây thì bớt cơm đi. Cơm chiên nhiều dầu nên chỉ thỉnh thoảng ăn.",
+   "sources": [
+    "kb2-dia-an",
+    "kb2-tinh-bot-chi-so-duong-huyet",
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "pdf:bytvn-qd5481-2020:p032:1"
+   ]
+  },
+  {
+   "id": "an-xoi",
+   "all": [
+    [
+     " xoi ",
+     "gao nep",
+     "com nep",
+     "banh chung",
+     "banh tet"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "buoi sang"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn ăn được chút ít nhưng không nên ăn thường xuyên. Xôi, bánh chưng là tinh bột nén chặt, một phần nhỏ đã nhiều tinh bột nên đường huyết dễ tăng nhanh.",
+   "next": "Khi ăn, bạn lấy phần nhỏ, ăn cùng trứng hoặc thịt nạc và nhiều rau, bữa đó không ăn thêm cơm, bún hay bánh mì. Tránh loại có đường hoặc nhiều mỡ.",
+   "sources": [
+    "kb2-dia-an",
+    "kb2-tinh-bot-chi-so-duong-huyet"
+   ]
+  },
+  {
+   "id": "an-chao",
+   "all": [
+    [
+     "an chao",
+     "chao trang",
+     "chao thit",
+     "chao dinh duong",
+     "chao ga"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Ăn được nhưng cháo không phải lựa chọn tốt cho mỗi ngày. Cháo vẫn là tinh bột, lại nấu nhừ nên đường huyết dễ tăng nhanh hơn cơm.",
+   "next": "Nếu ăn, bạn ăn bát nhỏ, cho thêm thịt nạc, cá hoặc trứng và nhiều rau. Lúc ốm, không ăn được bữa thường thì cháo là lựa chọn hợp lý, và nhớ đo đường huyết thường xuyên hơn.",
+   "sources": [
+    "kb2-tinh-bot-chi-so-duong-huyet",
+    "kb2-ngay-om"
+   ]
+  },
+  {
+   "id": "an-banh-mi",
+   "all": [
+    [
+     "banh mi"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bánh mì trắng làm đường huyết tăng nhanh nên bạn hạn chế, thỉnh thoảng ăn phần nhỏ. Bánh mì đen hoặc nguyên hạt hợp hơn.",
+   "next": "Kẹp thêm trứng hoặc thịt nạc và nhiều rau, bớt nước sốt, bơ và pate. Đừng dùng bánh mì làm bữa phụ.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "pdf:bytvn-qd5481-2020:p031:2",
+    "pdf:bytvn-qd5481-2020:p034:1"
+   ]
+  },
+  {
+   "id": "an-khoai",
+   "all": [
+    [
+     "khoai lang",
+     "khoai tay",
+     "an khoai",
+     "an ngo ",
+     "ngo luoc",
+     "bap luoc",
+     "an bap "
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "bap cai"
+   ],
+   "text": "Ăn được, và nên luộc hoặc hấp, để nguyên củ. Khoai và ngô là tinh bột, nên ăn khoai thì bớt cơm hoặc bún trong bữa đó.",
+   "next": "Tránh khoai nướng vì làm đường huyết tăng nhanh, và tránh khoai chiên vì nhiều dầu. Ăn cùng rau và đạm nạc thì đường huyết tăng chậm hơn.",
+   "sources": [
+    "kb2-dia-an",
+    "kb2-tinh-bot-chi-so-duong-huyet",
+    "pdf:bytvn-qd5481-2020:p031:2",
+    "pdf:bytvn-qd5481-2020:p034:1"
+   ]
+  },
+  {
+   "id": "uong-do-ngot",
+   "all": [
+    [
+     "nuoc ngot",
+     "nuoc mia",
+     "nuoc ep",
+     "nuoc cam",
+     "tra sua",
+     "nuoc trai cay",
+     "sinh to",
+     "nuoc tang luc"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "ha duong",
+    "tut duong"
+   ],
+   "text": "Không nên. Nước ngọt, nước mía, trà sữa và nước ép đều nhiều đường, uống vào là đường huyết tăng nhanh. Nước ép trái cây cũng vậy, vì ép ra đã mất chất xơ.",
+   "next": "Bạn uống nước lọc hoặc trà không đường, thèm vị ngọt thì ăn vài miếng trái cây nguyên quả như ổi, táo, cam. Chỉ dùng đồ uống có đường khi đang bị hạ đường huyết.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "pdf:bytvn-qd5481-2020:p033:2",
+    "kb2-ha-duong-huyet-15-15"
+   ]
+  },
+  {
+   "id": "uong-sua",
+   "all": [
+    [
+     "uong sua",
+     "sua tuoi",
+     "sua khong duong",
+     "sua bot",
+     "sua dac",
+     "sua chua",
+     "uong duoc sua"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "uong duoc"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "tra sua",
+    "sua me",
+    "cho con bu"
+   ],
+   "text": "Uống được. Bạn chọn sữa không đường, và tính sữa vào phần tinh bột của bữa ăn vì trong sữa cũng có đường tự nhiên.",
+   "next": "Uống một cốc nhỏ thay cho một phần tinh bột, đừng uống thêm ngoài bữa. Tránh sữa đặc, sữa có đường và trà sữa. Người bệnh thận hỏi bác sĩ trước khi uống sữa hằng ngày.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p034:1"
+   ]
+  },
+  {
+   "id": "an-trung",
+   "all": [
+    [
+     "an trung",
+     "trung ga",
+     "trung vit",
+     "qua trung"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "may qua",
+     "bao nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Ăn được, khoảng 2–4 quả mỗi tuần, ăn cả lòng đỏ và lòng trắng.",
+   "next": "Trứng là nguồn đạm tốt và gần như không làm tăng đường huyết. Bạn luộc hoặc hấp thay vì chiên. Người có mỡ máu cao thì hỏi bác sĩ xem nên ăn bao nhiêu.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p032:2",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "an-mi-tom",
+   "all": [
+    [
+     "mi tom",
+     "mi goi",
+     "mi an lien"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn nên hạn chế mì tôm. Mì vừa nhiều tinh bột tinh chế, vừa rất mặn, không tốt cho cả đường huyết lẫn huyết áp.",
+   "next": "Lúc phải ăn thì dùng nửa gói, nửa gia vị, bỏ gói dầu, thêm nhiều rau và một quả trứng hoặc thịt nạc.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "kb2-tinh-bot-chi-so-duong-huyet"
+   ]
+  },
+  {
+   "id": "them-ngot",
+   "all": [
+    [
+     "them ngot",
+     "them do ngot",
+     "them keo"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Bạn ăn vài miếng trái cây nguyên quả như ổi, táo, lê hoặc cam. Trái cây có chất xơ nên đường vào máu chậm hơn bánh kẹo.",
+   "next": "Ăn ngay sau bữa chính và bớt cơm đi một chút thì tốt hơn ăn riêng lúc đói. Tránh bánh kẹo, nước ngọt, mật ong. Đừng để quá đói vì đói dễ thèm ngọt. Nếu thèm ngọt kèm run tay, vã mồ hôi thì đo đường huyết ngay, có thể bạn đang bị hạ đường huyết.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "pdf:bytvn-qd5481-2020:p031:2",
+    "kb2-ha-duong-huyet-15-15"
+   ]
+  },
+  {
+   "id": "tap-khi-dung-insulin",
+   "all": [
+    [
+     "insulin"
+    ],
+    [
+     " tap ",
+     "the duc",
+     "van dong",
+     "di bo",
+     "the thao"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "co nen tiem"
+   ],
+   "text": "Bạn vẫn nên tập đều, nhưng đo đường huyết trước và sau khi tập, và luôn mang theo kẹo hoặc nước ngọt loại thường.",
+   "next": "Khoan tập khi đường huyết dưới 5,5 mmol/L hoặc trên 14 mmol/L, hay khi đang đói, mệt. Dưới 5,5 mmol/L thì ăn nhẹ một ít tinh bột rồi đo lại. Đang tập mà run tay, vã mồ hôi, chóng mặt thì dừng ngay và ăn đồ ngọt. Đừng tự giảm liều trước khi tập, hãy hỏi bác sĩ cách xử lý những ngày tập nhiều.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p029:2",
+    "pdf:bytvn-qd5481-2020:p029:3",
+    "kb2-van-dong"
+   ]
+  },
+  {
+   "id": "tap-khi-doi",
+   "all": [
+    [
+     "chua an",
+     "bung doi",
+     "luc doi",
+     "khi doi",
+     "nhin an",
+     "truoc an sang",
+     "truoc bua sang"
+    ],
+    [
+     " tap ",
+     "the duc",
+     "di bo",
+     "chay bo",
+     "the thao"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "duong huyet",
+    "glucose",
+    "hba1c"
+   ],
+   "text": "Bạn không nên tập khi đang đói hoặc mệt, vì đường huyết có thể tụt, nhất là khi đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết.",
+   "next": "Bạn ăn nhẹ trước rồi hãy tập, hoặc đi bộ 10–15 phút sau bữa ăn. Có máy thì đo đường huyết trước khi đi. Luôn mang theo kẹo, và dừng ngay nếu run tay, vã mồ hôi hoặc chóng mặt.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p029:2",
+    "pdf:bytvn-qd5481-2020:p029:3",
+    "pdf:bytvn-qd5481-2020:p030:1"
+   ]
+  },
+  {
+   "id": "tap-khi-ban",
+   "all": [
+    [
+     "khong co thoi gian",
+     "khong co gio",
+     "ban qua",
+     "ban ron",
+     "khong ranh",
+     "ban viec",
+     "it thoi gian"
+    ],
+    [
+     " tap ",
+     "the duc",
+     "van dong",
+     "the thao"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn chia nhỏ ra cũng được: đi bộ 10–15 phút sau mỗi bữa ăn là đủ cho một ngày, không cần tập một lần 30 phút.",
+   "next": "Ngồi làm việc thì cứ 20–30 phút đứng dậy đi lại một chút. Leo cầu thang, lau nhà, làm vườn cũng tính là vận động. Cố đừng nghỉ hai ngày liên tiếp.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p030:1",
+    "kb2-van-dong-bytvn"
+   ]
+  },
+  {
+   "id": "khi-nao-dung-insulin",
+   "all": [
+    [
+     "insulin"
+    ],
+    [
+     "khi nao phai",
+     "khi nao can",
+     "khi nao moi",
+     "khi nao thi",
+     "chuyen sang",
+     "co phai tiem",
+     "bao gio phai",
+     "bao gio can",
+     "luc nao phai",
+     "luc nao can",
+     "co can tiem"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen"
+   ],
+   "text": "Người tiểu đường típ 2 thường chuyển sang tiêm insulin khi đã dùng thuốc uống mà đường huyết vẫn chưa đạt mục tiêu. Người bị típ 1 thì phải tiêm insulin ngay từ đầu.",
+   "next": "Phải tiêm insulin không có nghĩa là bạn làm sai điều gì: cơ thể tự làm ra ít insulin dần thì cần bổ sung. Bác sĩ sẽ quyết định dựa vào HbA1c và đường huyết đo ở nhà, nên bạn mang sổ theo dõi khi đi khám. Đừng tự bắt đầu hay tự ngừng insulin.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p027:1",
+    "pdf:bytvn-qd5481-2020:p025:2",
+    "pdf:bytvn-qd5481-2020:p014:2",
+    "kb2-typ1-typ2-khac-nhau"
+   ]
+  },
+  {
+   "id": "bao-quan-insulin",
+   "all": [
+    [
+     "insulin"
+    ],
+    [
+     "bao quan",
+     "de o dau",
+     "cat o dau",
+     "de tu lanh",
+     "ngan da",
+     "de ngoai",
+     "giu insulin",
+     "cat giu"
+    ]
+   ],
+   "none": [],
+   "text": "Insulin chưa dùng thì để ở ngăn mát tủ lạnh, không để trong ngăn đá vì đông lạnh sẽ hỏng thuốc.",
+   "next": "Không có tủ lạnh thì để chỗ thoáng mát, tránh nắng, dùng được khoảng 1 tháng với phần lớn loại insulin hiện nay; bạn xem lại hạn ghi trên nhãn. Đừng để trong cốp xe hoặc gần bếp vì nóng làm thuốc giảm tác dụng.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p072:2"
+   ]
+  },
+  {
+   "id": "thuoc-gay-ha-duong",
+   "all": [
+    [
+     "thuoc nao",
+     "loai nao",
+     "nhom nao",
+     "nhung thuoc",
+     "thuoc gi"
+    ],
+    [
+     "ha duong huyet",
+     "tut duong",
+     "ha duong qua",
+     "gay ha duong"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "uong thuoc gi",
+    "de ha",
+    "giup ha",
+    "tot nhat",
+    "tot hon"
+   ],
+   "text": "Dễ gây hạ đường huyết nhất là insulin và nhóm sulfonylurea như gliclazide, glimepiride. Metformin nếu dùng một mình thì không gây hạ đường huyết.",
+   "next": "Đang dùng hai loại đầu thì bạn ăn đúng giờ, không bỏ bữa, và luôn mang theo kẹo. Run tay, vã mồ hôi, đói cồn cào, chóng mặt là dấu hiệu sớm. Hay bị hạ thì báo bác sĩ để đổi thuốc, đừng tự bỏ.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p024:1",
+    "pdf:bytvn-qd5481-2020:p060:3",
+    "pdf:bytvn-qd5481-2020:p061:3",
+    "kb2-ha-duong-huyet-15-15"
+   ],
+   "whole": true
+  },
+  {
+   "id": "dieu-tri-tip2",
+   "all": [
+    [
+     "dieu tri",
+     "chua tri",
+     "chua bang"
+    ],
+    [
+     "thuoc gi",
+     "thuoc nao",
+     "bang cach nao",
+     "the nao",
+     "ra sao",
+     "bang gi",
+     "nhung gi",
+     "cach nao"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "tip 1",
+    "tuyp 1",
+    "type 1",
+    "loai 1",
+    "quen",
+    "hon me",
+    "bien chung",
+    "loet",
+    "ban chan",
+    "vong mac",
+    " than ",
+    "huyet ap",
+    "mo mau",
+    "tram cam",
+    "tre em",
+    "tien tieu",
+    "tien dai",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Điều trị tiểu đường típ 2 gồm ăn uống hợp lý, vận động đều và dùng thuốc. Thuốc thường được chọn đầu tiên là metformin.",
+   "next": "Nếu sau khoảng 3 tháng chưa đạt mục tiêu, bác sĩ sẽ thêm hoặc đổi thuốc, tùy bạn có bệnh tim, bệnh thận, cần giảm cân hay dễ bị hạ đường huyết. Khi thuốc uống không đủ thì dùng thuốc tiêm. Bạn mang đơn thuốc và sổ đo đường huyết khi đi khám, và đừng mua thuốc theo đơn của người khác.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p029:1",
+    "pdf:bytvn-qd5481-2020:p061:3",
+    "pdf:bytvn-qd5481-2020:p025:2",
+    "pdf:bytvn-qd5481-2020:p025:3",
+    "pdf:bytvn-qd5481-2020:p024:1"
+   ]
+  },
+  {
+   "id": "thuoc-suot-doi",
+   "all": [
+    [
+     "suot doi",
+     "ca doi",
+     "mai mai",
+     "dung han",
+     "bao lau thi ngung"
+    ],
+    [
+     "thuoc",
+     "insulin"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Phần lớn người bị tiểu đường phải điều trị lâu dài, vì bệnh kiểm soát được nhưng thường không khỏi hẳn. Dùng lâu không có nghĩa là mãi một loại, một mức như lúc đầu.",
+   "next": "Bác sĩ thường xem lại điều trị mỗi 3 tháng. Có người giảm cân, ăn uống và vận động tốt thì cần ít thuốc hơn, nhưng việc giảm phải do bác sĩ quyết định. Đường huyết đẹp là nhờ đang dùng thuốc, tự ngừng thì dễ tăng lại.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p025:3",
+    "pdf:bytvn-qd5481-2020:p030:1",
+    "who-diabetes-overview"
+   ],
+   "whole": true
+  },
+  {
+   "id": "an-mat-ong",
+   "all": [
+    [
+     "mat ong",
+     "duong phen",
+     "duong nau",
+     "duong tho not"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn nên hạn chế. Mật ong, đường nâu, đường phèn vẫn là đường và làm đường huyết tăng nhanh, không lành hơn đường trắng.",
+   "next": "Tập ăn nhạt dần và uống trà, sữa loại không đường. Mật ong chỉ có ích khi đang bị hạ đường huyết, lúc cần đường vào máu thật nhanh.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "pdf:bytvn-qd5481-2020:p031:2",
+    "kb2-ha-duong-huyet-15-15"
+   ]
+  },
+  {
+   "id": "an-chien-ran",
+   "all": [
+    [
+     "do chien",
+     "do ran",
+     "chien ran",
+     "ga ran",
+     "noi tang",
+     "long lon",
+     "thit mo",
+     "do nuong",
+     "lau long",
+     "pha lau"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn nên tránh ăn thường xuyên. Thịt mỡ, nội tạng và đồ chiên rán kỹ có nhiều chất béo xấu, dễ làm tăng cân và mỡ máu, mà người tiểu đường vốn dễ bị bệnh tim mạch.",
+   "next": "Bạn đổi sang luộc, hấp, kho nhạt, chọn cá, thịt nạc, gà bỏ da hoặc đậu phụ. Đừng dùng lại dầu đã chiên.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p032:1",
+    "pdf:bytvn-qd5481-2020:p032:2",
+    "pdf:bytvn-qd5481-2020:p035:4"
+   ]
+  },
+  {
+   "id": "an-banh-keo",
+   "all": [
+    [
+     " che ",
+     "an kem",
+     "cay kem",
+     "trung thu",
+     "banh ngot",
+     "banh keo",
+     "keo ngot",
+     "an keo",
+     "so co la",
+     "socola",
+     "chocolate",
+     " mut ",
+     "banh kem",
+     "banh quy"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "che do",
+    "che bien"
+   ],
+   "text": "Bạn nên hạn chế. Bánh kẹo, chè, kem nhiều đường nên đường huyết tăng nhanh. Dịp lễ thì ăn một miếng nhỏ cho vui là được.",
+   "next": "Khi ăn thì ăn ngay sau bữa chính, bữa đó bớt cơm đi và đo đường huyết sau khi ăn. Loại ghi \"dành cho người tiểu đường\" vẫn có tinh bột, nên vẫn phải ăn ít. Hằng ngày thèm ngọt thì chọn ổi, táo, lê hoặc cam.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p031:1",
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "an-dam",
+   "all": [
+    [
+     "hai san",
+     "thit bo",
+     "thit ga",
+     "thit lon",
+     "thit heo",
+     "an ca ",
+     "an tom",
+     "an cua",
+     "an thit",
+     "an muc"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "di ung",
+    "an ca ngay"
+   ],
+   "text": "Ăn được. Thịt, cá, tôm là chất đạm nên ít làm tăng đường huyết, và nên chiếm khoảng một phần tư đĩa.",
+   "next": "Bạn ưu tiên cá và hải sản, thịt bò hoặc thịt lợn thì chọn phần nạc, thịt gà bỏ da. Luộc, hấp hoặc kho nhạt thay vì chiên. Bị bệnh thận hoặc gút thì hỏi bác sĩ nên ăn bao nhiêu đạm.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p032:2",
+    "pdf:bytvn-qd5481-2020:p032:1",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "an-rau",
+   "all": [
+    [
+     "rau gi",
+     "rau nao",
+     "loai rau",
+     "nhung rau",
+     "an rau"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "nen",
+     "tot",
+     "gi",
+     "nao"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Rau xanh nào cũng tốt: rau muống, cải, bắp cải, su su, bí xanh, cà chua, dưa chuột. Mỗi bữa rau nên chiếm nửa đĩa.",
+   "next": "Ăn rau trước rồi mới tới thịt cá và cơm cũng dễ giúp bạn ăn ít cơm lại. Luộc hoặc xào ít dầu, nêm nhạt, và hạn chế dưa muối, cà muối vì mặn. Khoai, ngô, sắn là tinh bột, không tính là rau.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "pdf:bytvn-qd5481-2020:p031:1"
+   ]
+  },
+  {
+   "id": "uong-nuoc-dua",
+   "all": [
+    [
+     "nuoc dua"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Bạn hạn chế nước dừa. Nước dừa có đường tự nhiên, uống nhiều hay uống hằng ngày thì đường huyết dễ tăng, nên không thay nước lọc được.",
+   "next": "Thỉnh thoảng uống thì uống ly nhỏ, không cho thêm đường, và đo đường huyết sau đó để biết cơ thể mình phản ứng thế nào. Bị bệnh thận thì hỏi bác sĩ trước khi uống.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p033:2"
+   ]
+  },
+  {
+   "id": "tap-bao-nhieu",
+   "all": [
+    [
+     " tap ",
+     "di bo",
+     "the duc",
+     "van dong"
+    ],
+    [
+     "bao lau",
+     "bao nhieu phut",
+     "may phut",
+     "lau hon",
+     "bao nhieu la du",
+     "moi ngay bao nhieu",
+     "may lan"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "lich ",
+    "nghi bao lau"
+   ],
+   "text": "Mỗi tuần nên vận động ít nhất 150 phút, tức khoảng 30 phút mỗi ngày trong 5 ngày. Đang tập ít hơn thì bạn nên tăng dần lên.",
+   "next": "Bạn cộng thêm vài phút sau mỗi tuần, hoặc chia thành nhiều lần đi bộ 10–15 phút sau bữa ăn. Đừng nghỉ quá 2 ngày liên tiếp. Đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết thì đo trước và sau khi tập. Thấy đau ngực, khó thở hoặc choáng thì dừng và đi khám.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p030:1",
+    "kb2-van-dong"
+   ]
+  },
+  {
+   "id": "tap-bi-met",
+   "all": [
+    [
+     " tap ",
+     "the duc",
+     "di bo",
+     "chay bo"
+    ],
+    [
+     "thay met",
+     "bi met",
+     "met qua",
+     "met la",
+     "nhanh met",
+     "kiet suc",
+     "chong mat",
+     "hoa mat"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "lich "
+   ],
+   "text": "Đang tập mà thấy mệt thì bạn dừng, ngồi nghỉ và đo đường huyết. Mệt kèm run tay, vã mồ hôi hoặc chóng mặt có thể là đang bị hạ đường huyết.",
+   "next": "Dưới 70 mg/dL thì ăn hoặc uống 15 g đường hấp thu nhanh, 15 phút sau đo lại. Những buổi sau bạn tập nhẹ hơn và chia nhỏ thành 10–15 phút sau mỗi bữa ăn, quen rồi mới tăng dần lại. Đừng tập lúc đói. Vẫn mệt sau khi đã tập nhẹ, hoặc đau ngực, khó thở thì đi khám.",
+   "sources": [
+    "kb2-ha-duong-huyet-15-15",
+    "pdf:bytvn-qd5481-2020:p030:1",
+    "pdf:bytvn-qd5481-2020:p029:2"
+   ]
+  },
+  {
+   "id": "thuoc-cho-con-bu",
+   "all": [
+    [
+     "cho con bu",
+     "cho bu",
+     "dang bu",
+     "bu me"
+    ],
+    [
+     "thuoc",
+     "insulin",
+     "metformin"
+    ]
+   ],
+   "none": [],
+   "text": "Bạn hỏi bác sĩ trước khi dùng. Có thuốc tiểu đường không hợp khi đang cho con bú, và tôi không đủ tài liệu để nói loại nào an toàn cho bé.",
+   "next": "Khi hỏi, bạn đọc rõ tên thuốc và tuổi của bé. Trong lúc chờ thì đừng tự ngừng thuốc đang dùng và cũng đừng vội cai sữa. Đang tiêm insulin thì đo đường huyết đều và để sẵn kẹo bên cạnh khi cho bú.",
+   "sources": [
+    "web:niddk-pregnancy:16",
+    "kb2-ha-duong-huyet-15-15"
+   ],
+   "whole": true
+  },
+  {
+   "id": "thuoc-khi-mang-thai",
+   "all": [
+    [
+     "mang thai",
+     "co thai",
+     "co bau",
+     "mang bau",
+     "bau bi",
+     "thai ky"
+    ],
+    [
+     "thuoc",
+     "metformin"
+    ],
+    [
+     "an toan",
+     "uong duoc",
+     "dung duoc",
+     "co nen",
+     "co hai",
+     "anh huong",
+     "duoc khong",
+     "co sao"
+    ]
+   ],
+   "none": [
+    "thuoc la",
+    "mang thai ho"
+   ],
+   "text": "Bạn đừng tự uống tiếp hay tự ngừng, hãy gặp bác sĩ sớm nhất có thể. Khi mang thai, thuốc thường được chọn để kiểm soát đường huyết là insulin.",
+   "next": "Bạn mang theo tất cả thuốc đang dùng, kể cả thuốc huyết áp và mỡ máu, vì có loại phải đổi khi mang thai. Trong lúc chờ khám, bạn đo đường huyết đều và ghi lại.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p054:4",
+    "pdf:bytvn-qd5481-2020:p055:1",
+    "pdf:bytvn-qd5481-2020:p035:1"
+   ],
+   "whole": true,
+   "pregnancy": true
+  },
+  {
+   "id": "thuoc-ngay-om",
+   "all": [
+    [
+     "thuoc",
+     "insulin",
+     "metformin"
+    ],
+    [
+     "an it",
+     "khong an duoc",
+     "buon non",
+     "bi non",
+     "non oi",
+     "bi om",
+     "bi sot",
+     "dang sot",
+     "tieu chay",
+     "chan an",
+     "bo bua"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "tac dung phu",
+    "gay ",
+    "co phai do",
+    "uong vao",
+    "sau khi uong",
+    "la do",
+    "khong bo bua"
+   ],
+   "text": "Bạn gọi cho bác sĩ hoặc dược sĩ để hỏi ngay, đừng tự quyết. Ăn ít mà vẫn dùng insulin hoặc thuốc như gliclazide thì đường huyết có thể tụt, còn tự ngừng insulin thì đường huyết có thể tăng cao.",
+   "next": "Trong lúc chờ, bạn đo đường huyết ngay, rồi đo lại khoảng mỗi 4 giờ, và uống nhiều nước không đường. Dưới 70 mg/dL thì ăn hoặc uống 15 g đường hấp thu nhanh, 15 phút sau đo lại. Đi cấp cứu khi nôn không giữ được nước, thở khó, hơi thở mùi trái cây hoặc lơ mơ.",
+   "sources": [
+    "kb2-ngay-om",
+    "kb2-ha-duong-huyet-15-15"
+   ],
+   "whole": true
+  },
+  {
+   "id": "thuoc-buon-ngu",
+   "all": [
+    [
+     "thuoc",
+     "insulin"
+    ],
+    [
+     "buon ngu",
+     "mat ngu",
+     "ngu ga",
+     "kho ngu",
+     "ngu khong",
+     "ngu duoc"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuoc ngu"
+   ],
+   "text": "Buồn ngủ hay mất ngủ không phải tác dụng phụ thường gặp của thuốc tiểu đường. Nhưng mệt lả, lừ đừ sau khi tiêm insulin hoặc uống thuốc có thể là đang bị hạ đường huyết, nên bạn đo đường huyết ngay lúc đó.",
+   "next": "Dưới 70 mg/dL thì ăn hoặc uống 15 g đường hấp thu nhanh, 15 phút sau đo lại. Đêm hay thức giấc vì tiểu nhiều, vã mồ hôi hoặc đói thì báo bác sĩ, vì có thể đường huyết đang quá cao hoặc quá thấp. Đừng tự mua thuốc ngủ uống thêm. Lơ mơ, gọi khó tỉnh thì gọi 115.",
+   "sources": [
+    "kb2-ha-duong-huyet-15-15",
+    "pdf:bytvn-qd5481-2020:p073:2",
+    "pdf:bytvn-qd5481-2020:p061:3"
+   ],
+   "whole": true
+  },
+  {
+   "id": "an-lau",
+   "all": [
+    [
+     "an lau ",
+     "mon lau",
+     "an buffet",
+     "an tiec",
+     "an nha hang",
+     "an ngoai hang"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu",
+     "the nao",
+     "sao"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong"
+   ],
+   "text": "Ăn được, nhưng cần chọn món. Nước lẩu và đồ ăn tiệm thường mặn, nhiều mỡ, và dễ ăn nhiều hơn ở nhà.",
+   "next": "Bạn ăn nhiều rau, chọn cá, tôm, thịt nạc, tránh nội tạng, xúc xích và đồ chiên, chỉ ăn một phần nhỏ mì hoặc bún, bớt nước dùng và nước chấm. Uống nước lọc hoặc trà không đường.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p032:1",
+    "pdf:bytvn-qd5481-2020:p033:1"
+   ]
+  },
+  {
+   "id": "thuoc-hai-than-gan",
+   "all": [
+    [
+     "thuoc"
+    ],
+    [
+     "hai than",
+     "hai gan",
+     "hu than",
+     "suy than khong",
+     "anh huong than",
+     "anh huong den than",
+     "anh huong gan",
+     "anh huong den gan",
+     "nong gan",
+     "hai da day"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuoc nam",
+    "thuoc bac",
+    "thuoc la"
+   ],
+   "text": "Dùng đúng đơn và tái khám đều thì lợi ích của thuốc lớn hơn nhiều so với nguy cơ. Thứ làm hại thận nhiều nhất ở người tiểu đường là đường huyết cao kéo dài.",
+   "next": "Khi thận hoặc gan đã yếu, một số thuốc phải đổi, nên bạn báo bác sĩ các bệnh đang có và làm xét nghiệm chức năng thận, men gan khi bác sĩ hẹn. Đừng tự ngừng thuốc vì sợ, và đừng tự mua thêm thuốc giảm đau uống dài ngày.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p061:3",
+    "kb2-chi-so-gan-than"
+   ],
+   "whole": true
+  },
+  {
+   "id": "uong-ca-phe",
+   "all": [
+    [
+     "ca phe",
+     "cafe",
+     " tra da ",
+     "tra xanh",
+     "uong tra "
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "tra sua"
+   ],
+   "text": "Uống được nếu không pha đường hay sữa đặc. Chính đường và sữa đặc trong ly mới làm đường huyết tăng nhanh.",
+   "next": "Bạn uống cà phê đen hoặc trà không đường, đừng uống lúc đói hay sát giờ ngủ. Nếu thấy hồi hộp, mất ngủ hoặc huyết áp cao thì bớt lại và hỏi bác sĩ.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p033:2"
+   ]
+  },
+  {
+   "id": "an-hat-dau",
+   "all": [
+    [
+     "an lac ",
+     "hat dieu",
+     "hanh nhan",
+     "oc cho",
+     "dau phong",
+     "cac loai hat",
+     "hat dieu",
+     "an dau phu",
+     "dau phu",
+     "an dau ",
+     "sua dau nanh"
+    ],
+    [
+     "thi sao",
+     "co on",
+     "gay tang",
+     "bi tang",
+     "co tang",
+     "tang duong",
+     "duoc khong",
+     "an duoc",
+     "uong duoc",
+     "co nen",
+     "nen an",
+     "nen uong",
+     "co sao",
+     "tot khong",
+     "co tot",
+     "co hai",
+     "hai khong",
+     "anh huong",
+     "lam tang",
+     " thay ",
+     "it hay nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don",
+    "lich ",
+    "cach nau",
+    "cong thuc",
+    "nau the nao",
+    "ha duong huyet",
+    "tut duong",
+    "dau tien",
+    "di ung"
+   ],
+   "text": "Ăn được. Lạc, vừng, đậu và đậu phụ có đạm và chất béo tốt cho tim mạch.",
+   "next": "Bạn chọn loại không tẩm đường, không rang muối, sữa đậu nành thì chọn không đường. Ăn một nắm nhỏ thôi vì các loại hạt nhiều năng lượng, ăn nhiều dễ tăng cân.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p032:1",
+    "pdf:bytvn-qd5481-2020:p032:2",
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "an-ca-dem",
+   "all": [
+    [
+     "ca dem",
+     "truc dem",
+     "lam dem",
+     "thuc dem"
+    ],
+    [
+     " an ",
+     "an uong",
+     "bua",
+     "thuoc"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "thuc don"
+   ],
+   "text": "Làm ca đêm thì bạn vẫn giữ ba bữa chính cách đều nhau, chỉ dời theo giờ thức. Đừng bỏ bữa rồi ăn bù một bữa thật no.",
+   "next": "Mỗi bữa vẫn nửa phần là rau, một phần tư đạm nạc, một phần tư tinh bột, và mang cơm nhà đi thì dễ giữ hơn mì tôm hay đồ chiên. Đói giữa ca thì ăn dưa chuột hoặc uống cốc sữa không đường. Đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết thì hỏi bác sĩ giờ dùng thuốc cho những ngày đi ca, và mang theo kẹo.",
+   "sources": [
+    "kb2-dia-an",
+    "pdf:bytvn-qd5481-2020:p034:1",
+    "pdf:bytvn-qd5481-2020:p033:1",
+    "kb2-ha-duong-huyet-15-15"
+   ]
+  },
+  {
+   "id": "tap-yoga",
+   "all": [
+    [
+     "yoga",
+     "duong sinh",
+     "thai cuc quyen",
+     "khi cong"
+    ],
+    [
+     " tap ",
+     "co giup",
+     "duoc khong",
+     "co tot",
+     "loi ich",
+     "tac dung"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "lich "
+   ],
+   "text": "Có. Yoga và các bài tập nhẹ giúp cơ thể vận động, dẻo dai hơn và bớt căng thẳng, mà căng thẳng thì dễ làm đường huyết khó giữ.",
+   "next": "Bạn vẫn nên có đi bộ hoặc đạp xe đủ 150 phút mỗi tuần, vì đó mới là phần chính giúp hạ đường huyết. Tránh tư thế gồng mạnh, nín thở hoặc chúc đầu xuống nếu bạn có bệnh mắt do tiểu đường, và hỏi bác sĩ trước khi tập.",
+   "sources": [
+    "web:niddk-foot:7",
+    "web:cdc-mental-health:3",
+    "kb2-van-dong",
+    "pdf:bytvn-qd5481-2020:p029:3"
+   ]
+  },
+  {
+   "id": "insulin-co-hai",
+   "all": [
+    [
+     "insulin"
+    ],
+    [
+     "nghien",
+     "le thuoc",
+     "co hai",
+     "hai gi",
+     "tac dung phu",
+     "nguy hiem"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "ha duong huyet do"
+   ],
+   "text": "Tiêm insulin không gây nghiện. Insulin là chất cơ thể vốn tự làm ra, tiêm là để bù phần đang thiếu.",
+   "next": "Điều cần đề phòng là hạ đường huyết: run tay, vã mồ hôi, đói cồn cào, chóng mặt. Insulin cũng có thể làm tăng cân, và chỗ tiêm có thể bị cục cứng nếu tiêm mãi một chỗ, nên bạn đổi vị trí tiêm. Đừng tự ngừng vì sợ, hãy nói lo lắng này với bác sĩ.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p073:2",
+    "pdf:bytvn-qd5481-2020:p024:1",
+    "pdf:bytvn-qd5481-2020:p074:1",
+    "kb2-ha-duong-huyet-15-15"
+   ],
+   "whole": true
+  },
+  {
+   "id": "tu-doi-lich-thuoc",
+   "all": [
+    [
+     "thuoc",
+     "insulin",
+     "metformin"
+    ],
+    [
+     "cach ngay",
+     "ngay uong ngay nghi",
+     "uong it lai",
+     "bot thuoc",
+     "nghi uong thuoc",
+     "uong nua",
+     "chi uong khi"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Không nên. Đường huyết ổn là nhờ đang dùng thuốc đều, tự uống cách ngày thì đường huyết dễ tăng lại mà bạn không thấy triệu chứng gì.",
+   "next": "Nếu lo thuốc hại gan, thận, bạn xin bác sĩ xét nghiệm men gan và chức năng thận ở lần khám tới. Kết quả tốt và đường huyết ổn định thì bác sĩ có thể giảm thuốc cho bạn, đó là cách bớt thuốc an toàn.",
+   "sources": [
+    "who-diabetes-overview",
+    "pdf:bytvn-qd5481-2020:p025:3",
+    "kb2-chi-so-gan-than"
+   ],
+   "whole": true
+  },
+  {
+   "id": "nhom-sglt2",
+   "all": [
+    [
+     "sglt2",
+     "sglt 2",
+     "empagliflozin",
+     "dapagliflozin",
+     "canagliflozin",
+     "jardiance",
+     "forxiga"
+    ],
+    [
+     "la gi",
+     "thuoc gi",
+     "tac dung",
+     "cong dung",
+     "de lam gi",
+     "loi ich",
+     "co tot"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "so sanh",
+    "bang "
+   ],
+   "text": "Đây là thuốc uống thuộc nhóm ức chế SGLT2, giúp thận thải bớt đường qua nước tiểu nên đường huyết giảm.",
+   "next": "Nhóm này còn giúp giảm cân nhẹ và có lợi cho tim, thận ở nhiều người bệnh. Vì nước tiểu có đường nên bạn giữ vệ sinh vùng kín và uống đủ nước. Tiểu buốt, sốt, nôn hoặc mệt lả thì báo bác sĩ. Bệnh thận nặng có thể không dùng được, nên bác sĩ phải xem chức năng thận trước khi kê.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p065:1",
+    "pdf:bytvn-qd5481-2020:p065:2",
+    "pdf:bytvn-qd5481-2020:p065:4"
+   ],
+   "whole": true
+  },
+  {
+   "id": "nhom-dpp4",
+   "all": [
+    [
+     "dpp4",
+     "dpp-4",
+     "dpp 4",
+     "sitagliptin",
+     "saxagliptin",
+     "vildagliptin",
+     "linagliptin",
+     "galvus",
+     "trajenta"
+    ],
+    [
+     "la gi",
+     "thuoc gi",
+     "tac dung",
+     "cong dung",
+     "de lam gi",
+     "loi ich",
+     "co tot"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "so sanh",
+    "bang "
+   ],
+   "text": "Đây là thuốc uống thuộc nhóm ức chế DPP-4, giúp cơ thể tiết insulin đúng lúc đường huyết tăng sau khi ăn.",
+   "next": "Nhóm này không làm tăng cân và ít gây hạ đường huyết. Có người bị viêm họng, ngứa hoặc nổi mẩn. Đau bụng dữ dội kèm nôn thì đi khám ngay vì có thể là viêm tụy, dù hiếm gặp.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p063:1",
+    "pdf:bytvn-qd5481-2020:p063:2",
+    "pdf:bytvn-qd5481-2020:p063:3"
+   ],
+   "whole": true
+  },
+  {
+   "id": "nhom-glp1",
+   "all": [
+    [
+     "glp1",
+     "glp-1",
+     "glp 1",
+     "liraglutide",
+     "victoza"
+    ],
+    [
+     "la gi",
+     "thuoc gi",
+     "tac dung",
+     "cong dung",
+     "de lam gi",
+     "loi ich",
+     "co tot"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "so sanh",
+    "bang "
+   ],
+   "text": "Đây là thuốc tiêm dưới da thuộc nhóm đồng vận GLP-1, giúp cơ thể tiết insulin khi đường huyết tăng, làm no lâu và giảm cân. Thuốc này không phải insulin.",
+   "next": "Thuốc có lợi cho tim mạch và ít gây hạ đường huyết. Tác dụng phụ hay gặp là buồn nôn, nôn, tiêu chảy. Người từng bị hoặc có người nhà bị ung thư giáp dạng tủy phải báo bác sĩ trước khi dùng.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p063:3",
+    "pdf:bytvn-qd5481-2020:p064:1",
+    "pdf:bytvn-qd5481-2020:p064:3",
+    "pdf:bytvn-qd5481-2020:p025:3"
+   ],
+   "whole": true
+  },
+  {
+   "id": "nhom-sulfonylurea",
+   "all": [
+    [
+     "sulfonylurea",
+     "gliclazid",
+     "glimepirid",
+     "glibenclamid"
+    ],
+    [
+     "la gi",
+     "thuoc gi",
+     "tac dung",
+     "cong dung",
+     "de lam gi",
+     "loi ich",
+     "co tot"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "so sanh",
+    "bang "
+   ],
+   "text": "Đây là thuốc uống thuộc nhóm sulfonylurea, kích thích tuyến tụy tiết thêm insulin để hạ đường huyết.",
+   "next": "Điều cần để ý nhất là hạ đường huyết, nhất là khi bỏ bữa, ăn ít hoặc ở người lớn tuổi, người bệnh thận. Thuốc cũng có thể làm tăng cân. Bạn ăn đúng giờ, mang theo kẹo, và báo bác sĩ nếu hay bị run tay, vã mồ hôi.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p060:1",
+    "pdf:bytvn-qd5481-2020:p060:3",
+    "pdf:bytvn-qd5481-2020:p061:1"
+   ],
+   "whole": true
+  },
+  {
+   "id": "metformin-tac-dung-phu",
+   "all": [
+    [
+     "metformin"
+    ],
+    [
+     "tac dung phu",
+     "phan ung phu",
+     "hai gi",
+     "co hai",
+     "hai than",
+     "hai gan",
+     "kho chiu",
+     "buon non",
+     "tieu chay"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "ruou",
+    "bia"
+   ],
+   "text": "Metformin là thuốc uống thường được chọn đầu tiên cho tiểu đường típ 2, giúp gan bớt sản xuất đường. Tác dụng phụ hay gặp nhất là buồn nôn, đau bụng và tiêu chảy; uống sau bữa ăn thường đỡ hơn.",
+   "next": "Nếu vẫn khó chịu, bạn hỏi bác sĩ về loại phóng thích chậm, đừng tự bỏ thuốc. Thuốc cũng có thể làm giảm hấp thu vitamin B12. Người có bệnh thận, suy tim hoặc uống nhiều rượu phải báo bác sĩ, vì dùng metformin khi đó cần thận trọng hoặc không dùng được.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p061:3",
+    "pdf:bytvn-qd5481-2020:p061:2"
+   ]
+  },
+  {
+   "id": "metformin-cach-uong",
+   "all": [
+    [
+     "metformin"
+    ],
+    [
+     "cach uong",
+     "cach dung",
+     "uong the nao",
+     "uong nhu the nao",
+     "dung the nao",
+     "dung nhu the nao",
+     "uong sao",
+     "uong dung",
+     "dung dung cach",
+     "uong luc nao",
+     "uong khi nao",
+     "truoc hay sau",
+     "truoc bua",
+     "sau bua",
+     "truoc khi an",
+     "sau khi an",
+     "truoc an",
+     "sau an",
+     "luc doi"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "ruou",
+    "bia"
+   ],
+   "text": "Bạn uống metformin đúng số viên và đúng giờ ghi trong đơn. Uống sau bữa ăn sẽ đỡ buồn nôn và đau bụng hơn.",
+   "next": "Báo bác sĩ nếu bạn có bệnh thận, uống nhiều rượu, sắp phẫu thuật hoặc sắp chụp phim có tiêm thuốc cản quang, vì có lúc phải tạm ngừng thuốc. Bụng khó chịu thì hỏi bác sĩ về loại phóng thích chậm. Đừng tự tăng, giảm hay ngừng thuốc.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p061:3",
+    "pdf:bytvn-qd5481-2020:p061:2"
+   ]
+  },
+  {
+   "id": "insulin-cach-dung",
+   "all": [
+    [
+     "insulin"
+    ],
+    [
+     "cach dung",
+     "cach tiem",
+     "dung the nao",
+     "dung nhu the nao",
+     "dung sao",
+     "tiem the nao",
+     "tiem nhu the nao",
+     "tiem sao",
+     "tiem o dau",
+     "tiem vao dau",
+     "vao dau",
+     "vi tri tiem",
+     "tiem cho nao",
+     "bat dau dung",
+     "bat dau tiem",
+     "moi tiem",
+     "tiem dung"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "bao quan"
+   ],
+   "text": "Insulin được tiêm dưới da ở bụng, đùi hoặc phần trên cánh tay, và nên luân chuyển chỗ tiêm. Loại insulin, số đơn vị và giờ tiêm phải đúng theo đơn bác sĩ kê cho riêng bạn.",
+   "next": "Nếu mới bắt đầu, bạn nhờ bác sĩ hoặc điều dưỡng hướng dẫn trực tiếp cách tiêm và cách đo đường huyết ở nhà. Đừng bỏ bữa hay ăn muộn sau khi tiêm. Thấy đói, vã mồ hôi, hoa mắt, tay chân lạnh thì đo đường huyết ngay và ăn đồ có đường. Giữ insulin ở nơi mát, tránh nắng, không để ngăn đá. Đừng tự tăng, giảm hay ngừng insulin.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p073:2",
+    "pdf:bytvn-qd5481-2020:p074:1",
+    "pdf:bytvn-qd5481-2020:p074:3",
+    "pdf:bytvn-qd5481-2020:p072:2"
+   ]
+  },
+  {
+   "id": "gio-uong-thuoc",
+   "all": [
+    [
+     "thuoc tieu duong",
+     "thuoc dai thao duong",
+     "thuoc ha duong",
+     "gliclazid",
+     "glimepirid",
+     "glibenclamid",
+     "sulfonylurea"
+    ],
+    [
+     "cach uong",
+     "cach dung",
+     "uong the nao",
+     "uong nhu the nao",
+     "dung the nao",
+     "dung nhu the nao",
+     "uong sao",
+     "uong dung",
+     "dung dung cach",
+     "uong luc nao",
+     "uong khi nao",
+     "truoc hay sau",
+     "truoc bua",
+     "sau bua",
+     "truoc khi an",
+     "sau khi an",
+     "truoc an",
+     "sau an",
+     "luc doi",
+     "vao luc nao"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "quen",
+    "ruou",
+    "bia",
+    "metformin",
+    "insulin",
+    "huyet ap",
+    "mo mau"
+   ],
+   "text": "Mỗi loại thuốc tiểu đường có giờ uống riêng: có loại phải uống trước bữa ăn, có loại uống sau bữa ăn. Bạn theo đúng giờ ghi trong đơn của mình.",
+   "next": "Không chắc thì gọi bác sĩ hoặc dược sĩ và đọc tên thuốc cho họ. Nhóm thuốc như gliclazide, glimepiride dễ gây hạ đường huyết nếu bạn bỏ bữa hoặc ăn ít, nên đừng nhịn ăn khi đang dùng. Đừng tự tăng, giảm hay ngừng thuốc.",
+   "sources": [
+    "pdf:bytvn-qd5481-2020:p061:1",
+    "pdf:bytvn-qd5481-2020:p060:3",
+    "pdf:bytvn-qd5481-2020:p061:3"
    ]
   }
  ]

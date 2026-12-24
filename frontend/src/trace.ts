@@ -118,6 +118,9 @@ const DETAILS: [RegExp, (m: RegExpMatchArray) => Translated][] = [
   [/^Cited Generation$/i, () => ({ text: t('trace.d.cited'), status: 'ok' })],
   [/^Curated answer$/i, () => ({ text: 'Trả lời bằng câu soạn sẵn từ tài liệu', status: 'ok' })],
   [/^Calculated$/i, () => ({ text: 'Trả lời bằng kết quả tính', status: 'ok' })],
+  [/^(thuc-don|goi-y-bua|bua-phu)/, () => ({ text: 'Ghép thực đơn theo điều bạn kể', status: 'ok' })],
+  [/^lich-tap/, () => ({ text: 'Lập lịch tập theo điều bạn kể', status: 'ok' })],
+  [/^tap-theo-chi-so$/, () => ({ text: 'So đường huyết với mức nên tập', status: 'ok' })],
   [/^Key fact: .+$/i, () => ({ text: 'Dùng con số đã soạn sẵn từ tài liệu', status: 'ok' })],
   [/^No source$/i, () => ({ text: t('trace.d.nosource'), status: 'ok' })],
   [/^Links to unreviewed sources$/i, () => ({ text: t('trace.d.linksOnly'), status: 'ok' })],
@@ -177,6 +180,7 @@ const AGENTS: Record<string, { key: CopyKey; subtitle: string }> = {
   // Agent v2: Planner chọn tool; tool chạy theo kế hoạch.
   'Planner Agent': { key: 'trace.step.planner', subtitle: 'Planner Agent' },
   'Máy tính y khoa': { key: 'trace.step.calculator', subtitle: 'Tool · Calculator' },
+  'Công cụ lập kế hoạch': { key: 'trace.step.daily', subtitle: 'Tool · Daily plan' },
   'Prediction Agent': { key: 'trace.step.prediction', subtitle: 'Prediction Agent · PyTorch' },
   'Learning Agent': { key: 'trace.step.learning', subtitle: 'Learning Agent · DQN' }
 };

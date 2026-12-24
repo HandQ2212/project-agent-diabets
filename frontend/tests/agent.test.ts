@@ -79,3 +79,10 @@ test('trace Prediction Agent chạy được hiển thị điểm và ngưỡng 
   const [step] = groupTrace(['Prediction Agent (CNN, điểm 0.75, ngưỡng 0.47)']);
   assert.deepEqual([step.details[0], step.status], ['Mô hình CNN 1D: điểm 0,75 / ngưỡng 0,47', 'ok']);
 });
+
+test('công cụ lập kế hoạch có bước riêng trong trace', () => {
+  const steps = (id: string) => groupTrace([`Công cụ lập kế hoạch (${id})`]).map(s => [s.label, s.details[0], s.status]);
+  assert.deepEqual(steps('thuc-don-mau'), [['Lập kế hoạch hằng ngày', 'Ghép thực đơn theo điều bạn kể', 'ok']]);
+  assert.deepEqual(steps('lich-tap-mau'), [['Lập kế hoạch hằng ngày', 'Lập lịch tập theo điều bạn kể', 'ok']]);
+  assert.deepEqual(steps('tap-theo-chi-so'), [['Lập kế hoạch hằng ngày', 'So đường huyết với mức nên tập', 'ok']]);
+});

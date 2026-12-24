@@ -21,7 +21,7 @@ Knowledge Graph Agent & Tra quan hệ giữa các khái niệm & Cypher trong Ne
 Learning Agent & Gợi ý chủ đề nên hỏi tiếp, hợp với mức chỉ số & DQN và luật\\
 Response Agent & Viết câu trả lời và soát lại & LLM qwen3:4b và mã kiểm tra\\
 \bottomrule\end{longtable}
-Ngoài chín Agent còn một công cụ là máy tính y khoa: tính BMI, đổi đơn vị, so chỉ số với ngưỡng.
+Ngoài chín Agent còn hai công cụ do Planner Agent gọi. Máy tính y khoa tính BMI, đổi đơn vị, so chỉ số với ngưỡng. Công cụ lập kế hoạch ghép thực đơn và lịch tập theo điều người dùng kể.
 
 \subsection{Vì sao không dùng một Agent duy nhất}
 Cách đơn giản nhất là đưa mọi thứ cho một LLM và viết một đoạn prompt dài. Cách đó hỏng ở những chỗ quan trọng nhất:

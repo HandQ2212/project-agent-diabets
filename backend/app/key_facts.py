@@ -39,7 +39,21 @@ def load() -> list[dict]:
 @functools.lru_cache
 def documents() -> dict[str, dict]:
     docs = [d for name in ('sources.json', 'sources_v2.json') for d in json.loads((KNOWLEDGE / name).read_text(encoding='utf-8'))]
-    return {d['id']: {**d, 'review_status': None} for d in docs}
+    return {d['id']: {**d, 'review_status': None} for d in [*docs, *_pdf_passages()]}
+
+
+def _pdf_passages() -> list[dict]:
+    """Các đoạn PDF và trang web được câu soạn sẵn dẫn tới. Chúng chỉ có trong file Cypher, không có trong sources*.json."""
+    plans = json.loads((KNOWLEDGE / 'daily_plan.json').read_text(encoding='utf-8'))['nguon']
+    wanted = {i for ids in [*(f['sources'] for f in load()), *plans.values()] for i in ids if i.startswith(('pdf:', 'web:'))}
+    found = []
+    with (KNOWLEDGE / 'knowledge_graph.cypher').open(encoding='utf-8') as lines:
+        for line in lines:
+            m = re.match(r'MERGE \(n:`Document` \{`id`: "((?:pdf|web):[^"]+)"', line)
+            if m and m.group(1) in wanted:
+                fields = {k: json.loads(v) for k, v in re.findall(r'`(title|url|text|topic|date)`: ("(?:[^"\\]|\\.)*")', line)}
+                found.append({'id': m.group(1), **fields})
+    return found
 
 
 def _verdict(question: str, limit: dict[str, float]) -> str:
@@ -122,9 +136,10 @@ def find(question: str, previous: str = '') -> KeyFact | None:
 
 def _match(question: str) -> KeyFact | None:
     q = ' ' + _PUNCTUATION.sub(' ', _fold(question)) + ' '     # có khoảng trắng hai đầu để "tap ta " khác "tap tai nha"
-    if _PREGNANT.search(q):
-        return None
+    pregnant = bool(_PREGNANT.search(q))       # số liệu chung không dùng cho người mang thai; chỉ xét các câu soạn riêng cho họ
     for fact in load():
+        if pregnant and not fact.get('pregnancy'):
+            continue
         if fact.get('table'):
             groups = fact['all_table'] if asks_table(question) and 'all_table' in fact else fact['all']
             if wants_table(question) and all(any(w in q for w in group) for group in groups) and not any(w in q for w in fact['none']):
@@ -132,5 +147,5 @@ def _match(question: str) -> KeyFact | None:
         elif all(any(w in q for w in group) for group in fact['all']) and not any(w in q for w in fact['none']):
             lead = _verdict(q, fact['limit']) if fact.get('limit') else ''
             opening = lead or fact.get('opening', '')      # "Không phải. Vẫn uống được..." nghe mâu thuẫn, nên chỉ dùng một trong hai
-            return KeyFact(fact['id'], opening + fact['text'], tuple(fact['sources']), fact['next'], bool(lead))
+            return KeyFact(fact['id'], opening + fact['text'], tuple(fact['sources']), fact['next'], bool(lead), whole=fact.get('whole', False))
     return None

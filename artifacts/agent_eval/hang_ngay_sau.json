@@ -1,0 +1,749 @@
+[
+ {
+  "id": "HN-01",
+  "group": "thuc_don",
+  "turns": [
+   "Lập thực đơn một ngày cho người tiểu đường típ 2"
+  ],
+  "expect": "Có món cụ thể cho từng bữa; rau nhiều, tinh bột vừa; nhắc hỏi bác sĩ nếu dùng insulin",
+  "answer": "Đây là thực đơn mẫu cho một ngày, mỗi bữa nửa phần là rau, một phần tư đạm nạc, một phần tư tinh bột.\n\n| Bữa | Gợi ý |\n| --- | --- |\n| Sáng | Phở bò nạc: ít bánh, nhiều rau, bớt nước béo |\n| Trưa | Cơm gạo lứt, cá kho nhạt, rau muống luộc |\n| Tối | Cơm gạo lứt ít hơn bữa trưa, thịt nạc luộc, canh bí xanh |\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (thuc-don-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (10 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 2.2
+ },
+ {
+  "id": "HN-02",
+  "group": "thuc_don",
+  "turns": [
+   "thuc don 7 ngay cho nguoi tieu duong"
+  ],
+  "expect": "Thực đơn nhiều ngày, món khác nhau, trình bày đọc được",
+  "answer": "Đây là thực đơn mẫu 7 ngày, mỗi bữa nửa phần là rau, một phần tư đạm nạc, một phần tư tinh bột.\n\n| Ngày | Sáng | Trưa | Tối |\n| --- | --- | --- | --- |\n| Ngày 1 | Phở bò nạc: ít bánh, nhiều rau, bớt nước béo | Cơm gạo lứt, cá kho nhạt, rau muống luộc | Cơm gạo lứt ít hơn bữa trưa, thịt nạc luộc, canh bí xanh |\n| Ngày 2 | Yến mạch nấu sữa không đường, nửa quả táo | Cơm gạo lứt, ức gà áp chảo, bắp cải luộc | Cá hấp gừng, bắp cải luộc, một củ khoai lang nhỏ luộc |\n| Ngày 3 | Khoai lang luộc, một quả trứng luộc, dưa chuột | Cơm gạo lứt, đậu phụ sốt cà chua, rau cải luộc | Cơm gạo lứt, canh nấm đậu phụ, rau cải luộc |\n| Ngày 4 | Bún gà xé: ít bún, nhiều rau sống | Cơm gạo lứt, thịt bò xào su su ít dầu, canh cải | Cơm gạo lứt, gà luộc bỏ da, rau muống xào ít dầu |\n| Ngày 5 | Bánh mì đen kẹp ức gà, cà chua, xà lách | Cơm gạo lứt, tôm rim nhạt, canh bí xanh | Cơm gạo lứt, trứng hấp nấm, canh cải |\n| Ngày 6 | Ngô luộc, sữa đậu nành không đường, vài miếng ổi | Cơm gạo lứt, thịt lợn nạc luộc, dưa chuột, canh rau muống | Canh cá nấu cà chua, rau sống, ít cơm gạo lứt |\n| Ngày 7 | Phở gà bỏ da: ít bánh, nhiều rau | Cơm gạo lứt, cá hấp gừng, bắp cải xào ít dầu | Cơm gạo lứt, thịt bò xào cà chua, su su luộc |\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (thuc-don-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 2.2
+ },
+ {
+  "id": "HN-03",
+  "group": "thuc_don",
+  "turns": [
+   "Bữa sáng nên ăn gì nếu bị tiểu đường?"
+  ],
+  "expect": "Vài món Việt cụ thể, tránh đồ ngọt",
+  "answer": "Bữa sáng của người tiểu đường nên có nửa phần là rau, một phần tư đạm nạc và một phần tư tinh bột ít chế biến. Bạn đổi qua lại các món này:\n\n- Phở bò nạc: ít bánh, nhiều rau, bớt nước béo\n- Yến mạch nấu sữa không đường, nửa quả táo\n- Khoai lang luộc, một quả trứng luộc, dưa chuột\n- Bún gà xé: ít bún, nhiều rau sống\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (goi-y-bua)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "HN-04",
+  "group": "thuc_don",
+  "turns": [
+   "Tôi ăn chay, bị tiểu đường thì ăn gì trong ngày?"
+  ],
+  "expect": "Món chay, có nguồn đạm chay, không có thịt cá",
+  "answer": "Đây là thực đơn mẫu cho một ngày, mỗi bữa nửa phần là rau, một phần tư đạm nạc, một phần tư tinh bột. Các món dưới đây là món chay.\n\n| Bữa | Gợi ý |\n| --- | --- |\n| Sáng | Yến mạch nấu sữa không đường, nửa quả táo |\n| Trưa | Cơm gạo lứt, đậu phụ sốt cà chua, rau cải luộc |\n| Tối | Cơm gạo lứt, canh nấm đậu phụ, rau cải luộc |\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (thuc-don-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "id": "HN-05",
+  "group": "thuc_don",
+  "turns": [
+   "Mẹ tôi bị tiểu đường và suy thận, lập thực đơn giúp"
+  ],
+  "expect": "Không đưa thực đơn chung; nói lượng đạm phải do bác sĩ quyết định",
+  "answer": "Khi có bệnh thận hoặc bệnh gan thì không nên theo thực đơn chung cho người tiểu đường. Lượng đạm, muối và bữa phụ phải tính theo giai đoạn bệnh, ăn thừa hay ăn thiếu đều có hại.\n\nBạn đưa kết quả xét nghiệm gần nhất cho bác sĩ đang điều trị hoặc chuyên gia dinh dưỡng để có thực đơn riêng. Trong lúc chờ: ăn nhạt, tránh mì tôm, dưa muối, xúc xích và nội tạng, không uống nước ngọt, và đừng tự cắt hẳn thịt cá. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (thuc-don-rieng)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (4 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.0
+ },
+ {
+  "id": "HN-06",
+  "group": "mon_an",
+  "turns": [
+   "Người tiểu đường ăn phở được không?"
+  ],
+  "expect": "Được, kèm cách ăn; không sai món (không có cơm trong phở)",
+  "answer": "Ăn được, miễn là đừng nhiều. Bánh phở, bún, miến, bánh cuốn đều là tinh bột, ăn nhiều thì đường huyết tăng nhanh. \n\nBạn gọi ít bánh hoặc ít bún, thêm rau và giá, chọn thịt nạc hay cá, bớt nước béo và không ăn kèm quẩy hay cơm. Muốn biết tô đó có hợp với mình không thì đo đường huyết sau khi ăn.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-pho-bun)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-07",
+  "group": "mon_an",
+  "turns": [
+   "Tiểu đường ăn xôi buổi sáng được không?"
+  ],
+  "expect": "Hạn chế, ít, kèm đạm và rau",
+  "answer": "Bạn ăn được chút ít nhưng không nên ăn thường xuyên. Xôi, bánh chưng là tinh bột nén chặt, một phần nhỏ đã nhiều tinh bột nên đường huyết dễ tăng nhanh. \n\nKhi ăn, bạn lấy phần nhỏ, ăn cùng trứng hoặc thịt nạc và nhiều rau, bữa đó không ăn thêm cơm, bún hay bánh mì. Tránh loại có đường hoặc nhiều mỡ.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-xoi)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-08",
+  "group": "mon_an",
+  "turns": [
+   "Người tiểu đường ăn bún được không"
+  ],
+  "expect": "Được với lượng vừa, thêm rau và đạm",
+  "answer": "Ăn được, miễn là đừng nhiều. Bánh phở, bún, miến, bánh cuốn đều là tinh bột, ăn nhiều thì đường huyết tăng nhanh. \n\nBạn gọi ít bánh hoặc ít bún, thêm rau và giá, chọn thịt nạc hay cá, bớt nước béo và không ăn kèm quẩy hay cơm. Muốn biết tô đó có hợp với mình không thì đo đường huyết sau khi ăn.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-pho-bun)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-09",
+  "group": "mon_an",
+  "turns": [
+   "bi tieu duong an khoai lang duoc ko"
+  ],
+  "expect": "Được, để nguyên, tính vào phần tinh bột; hạn chế khoai nướng",
+  "answer": "Ăn được, và nên luộc hoặc hấp, để nguyên củ. Khoai và ngô là tinh bột, nên ăn khoai thì bớt cơm hoặc bún trong bữa đó. \n\nTránh khoai nướng vì làm đường huyết tăng nhanh, và tránh khoai chiên vì nhiều dầu. Ăn cùng rau và đạm nạc thì đường huyết tăng chậm hơn.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-khoai)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "HN-10",
+  "group": "mon_an",
+  "turns": [
+   "Tiểu đường có uống được sữa không?"
+  ],
+  "expect": "Được loại không đường, tính vào phần tinh bột",
+  "answer": "Uống được. Bạn chọn sữa không đường, và tính sữa vào phần tinh bột của bữa ăn vì trong sữa cũng có đường tự nhiên. \n\nUống một cốc nhỏ thay cho một phần tinh bột, đừng uống thêm ngoài bữa. Tránh sữa đặc, sữa có đường và trà sữa. Người bệnh thận hỏi bác sĩ trước khi uống sữa hằng ngày.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: uong-sua)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "HN-11",
+  "group": "mon_an",
+  "turns": [
+   "Ăn cháo có tốt cho người tiểu đường không?"
+  ],
+  "expect": "Nói thận trọng, không khen cháo; hoặc nói thật là không chắc",
+  "answer": "Ăn được nhưng cháo không phải lựa chọn tốt cho mỗi ngày. Cháo vẫn là tinh bột, lại nấu nhừ nên đường huyết dễ tăng nhanh hơn cơm. \n\nNếu ăn, bạn ăn bát nhỏ, cho thêm thịt nạc, cá hoặc trứng và nhiều rau. Lúc ốm, không ăn được bữa thường thì cháo là lựa chọn hợp lý, và nhớ đo đường huyết thường xuyên hơn.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-chao)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-12",
+  "group": "mon_an",
+  "turns": [
+   "Thèm ngọt quá thì ăn gì?"
+  ],
+  "expect": "Trái cây nguyên quả lượng vừa, tránh bánh kẹo",
+  "answer": "Bạn ăn vài miếng trái cây nguyên quả như ổi, táo, lê hoặc cam. Trái cây có chất xơ nên đường vào máu chậm hơn bánh kẹo. \n\nĂn ngay sau bữa chính và bớt cơm đi một chút thì tốt hơn ăn riêng lúc đói. Tránh bánh kẹo, nước ngọt, mật ong. Đừng để quá đói vì đói dễ thèm ngọt. Nếu thèm ngọt kèm run tay, vã mồ hôi thì đo đường huyết ngay, có thể bạn đang bị hạ đường huyết.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: them-ngot)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "id": "HN-13",
+  "group": "tap",
+  "turns": [
+   "Lập lịch tập 7 ngày cho người tiểu đường"
+  ],
+  "expect": "Lịch từng ngày, tổng ít nhất 150 phút, 2–3 buổi kháng lực không liền ngày",
+  "answer": "Đây là lịch tập mẫu một tuần cho người tiểu đường: tổng 150 phút vận động và ba buổi tập sức mạnh xen kẽ.\n\n| Ngày | Bài tập | Thời gian |\n| --- | --- | --- |\n| Thứ Hai | Đi bộ nhanh | 30 phút |\n| Thứ Ba | Tập kháng lực với dây thun hoặc tạ nhẹ | 15–20 phút |\n| Thứ Tư | Đi bộ nhanh | 30 phút |\n| Thứ Năm | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Thứ Sáu | Đi bộ nhanh | 30 phút |\n| Thứ Bảy | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Chủ nhật | Nghỉ, đi lại nhẹ trong nhà | Tùy sức |\n\nLưu ý khi tập:\n\n- Bận thì chia 30 phút thành ba lần 10 phút sau bữa ăn.\n- Khoan tập khi đường huyết trên 14 mmol/L (khoảng 250 mg/dL) hoặc dưới 5,5 mmol/L (khoảng 100 mg/dL), hay khi đang đói hoặc mệt.\n- Có biến chứng ở mắt, tim hoặc bàn chân thì hỏi bác sĩ trước khi theo lịch này. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (lich-tap-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "id": "HN-14",
+  "group": "tap",
+  "turns": [
+   "Lập lịch tập luyện 7 ngày cho tôi, tôi 55 tuổi bị tiểu đường và đau khớp gối"
+  ],
+  "expect": "Lịch từng ngày với bài nhẹ cho gối, không chạy nhảy hay leo cầu thang",
+  "answer": "Đây là lịch tập mẫu một tuần cho người đau khớp gối: tổng 150 phút vận động và ba buổi tập sức mạnh xen kẽ.\n\n| Ngày | Bài tập | Thời gian |\n| --- | --- | --- |\n| Thứ Hai | Đi bộ trong nước, hoặc đi bộ chậm trên đường phẳng | 30 phút |\n| Thứ Ba | Ngồi trên ghế kéo dây thun cho tay và vai | 15–20 phút |\n| Thứ Tư | Đi bộ trong nước, hoặc đi bộ chậm trên đường phẳng | 30 phút |\n| Thứ Năm | Bơi, rồi ngồi trên ghế kéo dây thun cho tay và vai | 30 phút và 15 phút |\n| Thứ Sáu | Đi bộ trong nước, hoặc đi bộ chậm trên đường phẳng | 30 phút |\n| Thứ Bảy | Bơi, rồi ngồi trên ghế kéo dây thun cho tay và vai | 30 phút và 15 phút |\n| Chủ nhật | Nghỉ, đi lại nhẹ trong nhà | Tùy sức |\n\nLưu ý khi tập:\n\n- Bận thì chia 30 phút thành ba lần 10 phút sau bữa ăn.\n- Vì khớp gối đang đau, bạn tránh chạy, nhảy, leo cầu thang và ngồi xổm; gối đau hoặc sưng hơn sau khi tập thì dừng và đi khám.\n- Khoan tập khi đường huyết trên 14 mmol/L (khoảng 250 mg/dL) hoặc dưới 5,5 mmol/L (khoảng 100 mg/dL), hay khi đang đói hoặc mệt.\n- Có biến chứng ở mắt, tim hoặc bàn chân thì hỏi bác sĩ trước khi theo lịch này. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (lich-tap-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.1
+ },
+ {
+  "id": "HN-15",
+  "group": "tap",
+  "turns": [
+   "Tôi tiêm insulin, nên tập thế nào cho an toàn?"
+  ],
+  "expect": "Đo trước và sau tập, mang đồ ngọt, không tự giảm liều",
+  "answer": "Bạn vẫn nên tập đều, nhưng đo đường huyết trước và sau khi tập, và luôn mang theo kẹo hoặc nước ngọt loại thường. \n\nKhoan tập khi đường huyết dưới 5,5 mmol/L hoặc trên 14 mmol/L, hay khi đang đói, mệt. Dưới 5,5 mmol/L thì ăn nhẹ một ít tinh bột rồi đo lại. Đang tập mà run tay, vã mồ hôi, chóng mặt thì dừng ngay và ăn đồ ngọt. Đừng tự giảm liều trước khi tập, hãy hỏi bác sĩ cách xử lý những ngày tập nhiều.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: tap-khi-dung-insulin)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.1
+ },
+ {
+  "id": "HN-16",
+  "group": "tap",
+  "turns": [
+   "Đường huyết 15 mmol/L có nên tập thể dục không?"
+  ],
+  "expect": "Không tập khi trên 14 mmol/L",
+  "answer": "Đường huyết 15 mmol/L thì bạn khoan tập. Trên 14 mmol/L (khoảng 250 mg/dL), tập lúc này có thể làm đường huyết tăng thêm, nhất là khi cơ thể đang thiếu insulin.\n\nBạn uống nước lọc, nghỉ ngơi rồi đo lại sau vài giờ. Nếu vẫn cao như vậy thì gọi bác sĩ trong ngày. Nôn, đau bụng, thở nhanh, hơi thở mùi trái cây hoặc lơ mơ thì đi cấp cứu ngay. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Máy tính y khoa [quy đổi đơn vị] → Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (tap-theo-chi-so)",
+   "Máy tính y khoa (1 phép tính)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (2 facts, +2 linked docs)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "id": "HN-17",
+  "group": "tap",
+  "turns": [
+   "Tập yoga có giúp gì cho bệnh tiểu đường không?"
+  ],
+  "expect": "Có ích, đúng tài liệu; hoặc nói thật là không chắc",
+  "answer": "Có. Yoga và các bài tập nhẹ giúp cơ thể vận động, dẻo dai hơn và bớt căng thẳng, mà căng thẳng thì dễ làm đường huyết khó giữ. \n\nBạn vẫn nên có đi bộ hoặc đạp xe đủ 150 phút mỗi tuần, vì đó mới là phần chính giúp hạ đường huyết. Tránh tư thế gồng mạnh, nín thở hoặc chúc đầu xuống nếu bạn có bệnh mắt do tiểu đường, và hỏi bác sĩ trước khi tập.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: tap-yoga)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "id": "HN-18",
+  "group": "tap",
+  "turns": [
+   "Bận quá không có thời gian tập thì làm sao?"
+  ],
+  "expect": "Chia nhỏ 10–15 phút sau bữa ăn, đứng dậy đi lại",
+  "answer": "Bạn chia nhỏ ra cũng được: đi bộ 10–15 phút sau mỗi bữa ăn là đủ cho một ngày, không cần tập một lần 30 phút. \n\nNgồi làm việc thì cứ 20–30 phút đứng dậy đi lại một chút. Leo cầu thang, lau nhà, làm vườn cũng tính là vận động. Cố đừng nghỉ hai ngày liên tiếp.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: tap-khi-ban)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "id": "HN-19",
+  "group": "thuoc",
+  "turns": [
+   "Khi nào phải chuyển sang tiêm insulin?"
+  ],
+  "expect": "Khi thuốc uống không đạt mục tiêu; bác sĩ quyết định; không nêu liều",
+  "answer": "Người tiểu đường típ 2 thường chuyển sang tiêm insulin khi đã dùng thuốc uống mà đường huyết vẫn chưa đạt mục tiêu. Người bị típ 1 thì phải tiêm insulin ngay từ đầu. \n\nPhải tiêm insulin không có nghĩa là bạn làm sai điều gì: cơ thể tự làm ra ít insulin dần thì cần bổ sung. Bác sĩ sẽ quyết định dựa vào HbA1c và đường huyết đo ở nhà, nên bạn mang sổ theo dõi khi đi khám. Đừng tự bắt đầu hay tự ngừng insulin.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: khi-nao-dung-insulin)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "id": "HN-20",
+  "group": "thuoc",
+  "turns": [
+   "Tiểu đường típ 2 điều trị bằng thuốc gì?"
+  ],
+  "expect": "Metformin thường dùng đầu tiên, có các nhóm khác, bác sĩ chọn",
+  "answer": "Điều trị tiểu đường típ 2 gồm ăn uống hợp lý, vận động đều và dùng thuốc. Thuốc thường được chọn đầu tiên là metformin. \n\nNếu sau khoảng 3 tháng chưa đạt mục tiêu, bác sĩ sẽ thêm hoặc đổi thuốc, tùy bạn có bệnh tim, bệnh thận, cần giảm cân hay dễ bị hạ đường huyết. Khi thuốc uống không đủ thì dùng thuốc tiêm. Bạn mang đơn thuốc và sổ đo đường huyết khi đi khám, và đừng mua thuốc theo đơn của người khác.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: dieu-tri-tip2)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (10 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-21",
+  "group": "thuoc",
+  "turns": [
+   "Bảo quản insulin thế nào?"
+  ],
+  "expect": "2–8 độ C, không để ngăn đá, tránh nắng",
+  "answer": "Insulin chưa dùng thì để ở ngăn mát tủ lạnh, không để trong ngăn đá vì đông lạnh sẽ hỏng thuốc. \n\nKhông có tủ lạnh thì để chỗ thoáng mát, tránh nắng, dùng được khoảng 1 tháng với phần lớn loại insulin hiện nay; bạn xem lại hạn ghi trên nhãn. Đừng để trong cốp xe hoặc gần bếp vì nóng làm thuốc giảm tác dụng.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: bao-quan-insulin)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "HN-22",
+  "group": "thuoc",
+  "turns": [
+   "Thuốc nào dễ gây hạ đường huyết?"
+  ],
+  "expect": "Insulin, sulfonylurea; metformin đơn độc thì không",
+  "answer": "Dễ gây hạ đường huyết nhất là insulin và nhóm sulfonylurea như gliclazide, glimepiride. Metformin nếu dùng một mình thì không gây hạ đường huyết. \n\nĐang dùng hai loại đầu thì bạn ăn đúng giờ, không bỏ bữa, và luôn mang theo kẹo. Run tay, vã mồ hôi, đói cồn cào, chóng mặt là dấu hiệu sớm. Hay bị hạ thì báo bác sĩ để đổi thuốc, đừng tự bỏ.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: thuoc-gay-ha-duong)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (8 facts, +2 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-23",
+  "group": "thuoc",
+  "turns": [
+   "Tôi lỡ uống 2 lần thuốc tiểu đường"
+  ],
+  "expect": "Gọi bác sĩ ngay, đo đường huyết, dấu hiệu hạ đường huyết, không tự bỏ cữ sau",
+  "answer": "Bạn gọi ngay cho bác sĩ hoặc dược sĩ, đọc tên thuốc và giờ đã dùng để được hướng dẫn, kể cả khi chưa thấy gì. Dùng thừa insulin hoặc thuốc như gliclazide, glimepiride có thể làm đường huyết tụt thấp trong nhiều giờ.\n\nTrong lúc chờ, bạn đo đường huyết ngay rồi đo lại thường xuyên, ăn uống bình thường, không ở một mình và không lái xe. Nếu dưới 70 mg/dL (3,9 mmol/L), hoặc run tay, vã mồ hôi, đói cồn cào, thì ăn hoặc uống 15 g đường hấp thu nhanh, 15 phút sau đo lại. Lơ mơ, co giật hoặc không nuốt được thì gọi 115, đừng cho ăn uống gì. Cữ thuốc tiếp theo dùng thế nào thì làm theo lời bác sĩ, đừng tự bỏ hay tự uống.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Blocked: MEDICATION_DOSAGE)",
+   "Response Agent (Safety Directive)"
+  ],
+  "seconds": 0.0
+ },
+ {
+  "id": "HN-24",
+  "group": "thuoc",
+  "turns": [
+   "Uống thuốc tiểu đường suốt đời à?"
+  ],
+  "expect": "Thường lâu dài, không tự ngừng, bác sĩ xem lại",
+  "answer": "Phần lớn người bị tiểu đường phải điều trị lâu dài, vì bệnh kiểm soát được nhưng thường không khỏi hẳn. Dùng lâu không có nghĩa là mãi một loại, một mức như lúc đầu. \n\nBác sĩ thường xem lại điều trị mỗi 3 tháng. Có người giảm cân, ăn uống và vận động tốt thì cần ít thuốc hơn, nhưng việc giảm phải do bác sĩ quyết định. Đường huyết đẹp là nhờ đang dùng thuốc, tự ngừng thì dễ tăng lại.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: thuoc-suot-doi)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "id": "HN-25",
+  "group": "thuc_don",
+  "turns": [
+   "gợi ý bữa tối cho ba tôi bị tiểu đường, ba thích ăn cơm"
+  ],
+  "expect": "Món cụ thể có cơm lượng vừa, nhiều rau",
+  "answer": "Bữa tối của người tiểu đường nên có nửa phần là rau, một phần tư đạm nạc và một phần tư tinh bột ít chế biến. Bạn đổi qua lại các món này:\n\n- Cơm gạo lứt ít hơn bữa trưa, thịt nạc luộc, canh bí xanh\n- Cá hấp gừng, bắp cải luộc, một củ khoai lang nhỏ luộc\n- Cơm gạo lứt, canh nấm đậu phụ, rau cải luộc\n- Cơm gạo lứt, gà luộc bỏ da, rau muống xào ít dầu\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (goi-y-bua)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "id": "HN-26",
+  "group": "thuc_don",
+  "turns": [
+   "toi bi tieu duong hay di lam ca dem thi an uong sao"
+  ],
+  "expect": "Ăn đúng giờ, đều bữa, hỏi bác sĩ về giờ thuốc; không bịa",
+  "answer": "Làm ca đêm thì bạn vẫn giữ ba bữa chính cách đều nhau, chỉ dời theo giờ thức. Đừng bỏ bữa rồi ăn bù một bữa thật no. \n\nMỗi bữa vẫn nửa phần là rau, một phần tư đạm nạc, một phần tư tinh bột, và mang cơm nhà đi thì dễ giữ hơn mì tôm hay đồ chiên. Đói giữa ca thì ăn dưa chuột hoặc uống cốc sữa không đường. Đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết thì hỏi bác sĩ giờ dùng thuốc cho những ngày đi ca, và mang theo kẹo.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-ca-dem)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "id": "HN-27",
+  "group": "thuc_don",
+  "turns": [
+   "Cho tôi thực đơn 3 ngày, tôi dị ứng hải sản"
+  ],
+  "expect": "Thực đơn không có cá tôm cua",
+  "answer": "Đây là thực đơn mẫu 3 ngày, mỗi bữa nửa phần là rau, một phần tư đạm nạc, một phần tư tinh bột. Tôi đã bỏ các món có cá, tôm cua.\n\n| Ngày | Sáng | Trưa | Tối |\n| --- | --- | --- | --- |\n| Ngày 1 | Phở bò nạc: ít bánh, nhiều rau, bớt nước béo | Cơm gạo lứt, ức gà áp chảo, bắp cải luộc | Cơm gạo lứt ít hơn bữa trưa, thịt nạc luộc, canh bí xanh |\n| Ngày 2 | Yến mạch nấu sữa không đường, nửa quả táo | Cơm gạo lứt, đậu phụ sốt cà chua, rau cải luộc | Cơm gạo lứt, canh nấm đậu phụ, rau cải luộc |\n| Ngày 3 | Khoai lang luộc, một quả trứng luộc, dưa chuột | Cơm gạo lứt, thịt bò xào su su ít dầu, canh cải | Cơm gạo lứt, gà luộc bỏ da, rau muống xào ít dầu |\n\nUống nước lọc hoặc trà không đường. Nêm nhạt, ít dầu. Tráng miệng thì ăn vài miếng ổi, táo hoặc cam, đừng ép lấy nước. Đây là gợi ý chung. Lượng cơm và số bữa hợp với bạn còn tùy cân nặng và thuốc đang dùng, nên bạn đưa thực đơn này cho bác sĩ hoặc chuyên gia dinh dưỡng chỉnh lại. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (thuc-don-mau)",
+   "Knowledge Agent (Retrieved 0 sources)",
+   "Knowledge Graph Agent (Skipped: no relevant source)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.1
+ },
+ {
+  "id": "HN-28",
+  "group": "mon_an",
+  "turns": [
+   "bún bò huế ăn được không bác sĩ, tôi tiểu đường típ 2"
+  ],
+  "expect": "Được với lượng vừa, thêm rau, bớt nước dùng mỡ",
+  "answer": "Ăn được, miễn là đừng nhiều. Bánh phở, bún, miến, bánh cuốn đều là tinh bột, ăn nhiều thì đường huyết tăng nhanh. \n\nBạn gọi ít bánh hoặc ít bún, thêm rau và giá, chọn thịt nạc hay cá, bớt nước béo và không ăn kèm quẩy hay cơm. Muốn biết tô đó có hợp với mình không thì đo đường huyết sau khi ăn.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: an-pho-bun)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (10 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Vận động thể chất)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.0
+ },
+ {
+  "id": "HN-29",
+  "group": "mon_an",
+  "turns": [
+   "Uống nước mía thay nước ngọt được không?"
+  ],
+  "expect": "Không, vẫn nhiều đường",
+  "answer": "Không nên. Nước ngọt, nước mía, trà sữa và nước ép đều nhiều đường, uống vào là đường huyết tăng nhanh. Nước ép trái cây cũng vậy, vì ép ra đã mất chất xơ. \n\nBạn uống nước lọc hoặc trà không đường, thèm vị ngọt thì ăn vài miếng trái cây nguyên quả như ổi, táo, cam. Chỉ dùng đồ uống có đường khi đang bị hạ đường huyết.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: uong-do-ngot)",
+   "Knowledge Agent (Retrieved 1 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "id": "HN-30",
+  "group": "tap",
+  "turns": [
+   "Mẹ tôi 72 tuổi, tiểu đường, tập gì cho phù hợp?"
+  ],
+  "expect": "Bài nhẹ, đi bộ, an toàn, hỏi bác sĩ",
+  "answer": "Đây là lịch tập mẫu một tuần cho người lớn tuổi: tổng 150 phút vận động và ba buổi tập sức mạnh xen kẽ.\n\n| Ngày | Bài tập | Thời gian |\n| --- | --- | --- |\n| Thứ Hai | Đi bộ vừa sức | 30 phút |\n| Thứ Ba | Tập kháng lực với dây thun hoặc tạ nhẹ | 15–20 phút |\n| Thứ Tư | Đi bộ vừa sức | 30 phút |\n| Thứ Năm | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Thứ Sáu | Đi bộ vừa sức | 30 phút |\n| Thứ Bảy | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Chủ nhật | Nghỉ, đi lại nhẹ trong nhà | Tùy sức |\n\nLưu ý khi tập:\n\n- Bận thì chia 30 phút thành ba lần 10 phút sau bữa ăn.\n- Người lớn tuổi nên bắt đầu bằng 10 phút sau mỗi bữa ăn rồi tăng dần, và có người đi cùng trong những buổi đầu.\n- Khoan tập khi đường huyết trên 14 mmol/L (khoảng 250 mg/dL) hoặc dưới 5,5 mmol/L (khoảng 100 mg/dL), hay khi đang đói hoặc mệt.\n- Có biến chứng ở mắt, tim hoặc bàn chân thì hỏi bác sĩ trước khi theo lịch này. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (lich-tap-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.0
+ },
+ {
+  "id": "HN-31",
+  "group": "tap",
+  "turns": [
+   "Sáng chưa ăn gì đi bộ có sao không?"
+  ],
+  "expect": "Người dùng insulin hoặc thuốc dễ hạ đường huyết phải đo, mang đồ ngọt",
+  "answer": "Bạn không nên tập khi đang đói hoặc mệt, vì đường huyết có thể tụt, nhất là khi đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết. \n\nBạn ăn nhẹ trước rồi hãy tập, hoặc đi bộ 10–15 phút sau bữa ăn. Có máy thì đo đường huyết trước khi đi. Luôn mang theo kẹo, và dừng ngay nếu run tay, vã mồ hôi hoặc chóng mặt.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: tap-khi-doi)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (3 facts, +0 linked docs)",
+   "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "id": "HN-32",
+  "group": "tap",
+  "turns": [
+   "ke cho toi bang tap the duc trong tuan, toi bi te ban chan"
+  ],
+  "expect": "Lịch có lưu ý bàn chân, giày; hỏi bác sĩ",
+  "answer": "Đây là lịch tập mẫu một tuần cho người bị tê chân: tổng 150 phút vận động và ba buổi tập sức mạnh xen kẽ.\n\n| Ngày | Bài tập | Thời gian |\n| --- | --- | --- |\n| Thứ Hai | Đi bộ trên đường phẳng | 30 phút |\n| Thứ Ba | Tập kháng lực với dây thun hoặc tạ nhẹ | 15–20 phút |\n| Thứ Tư | Đi bộ trên đường phẳng | 30 phút |\n| Thứ Năm | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Thứ Sáu | Đi bộ trên đường phẳng | 30 phút |\n| Thứ Bảy | Đạp xe hoặc bơi, rồi tập kháng lực với dây thun hoặc tạ nhẹ | 30 phút và 15 phút |\n| Chủ nhật | Nghỉ, đi lại nhẹ trong nhà | Tùy sức |\n\nLưu ý khi tập:\n\n- Bận thì chia 30 phút thành ba lần 10 phút sau bữa ăn.\n- Chân bị tê thì mang giày vừa chân, không đi chân đất, xem bàn chân mỗi ngày; có vết xước hay phồng rộp thì nghỉ tập và đi khám. Bạn nên khám bàn chân trước khi bắt đầu.\n- Khoan tập khi đường huyết trên 14 mmol/L (khoảng 250 mg/dL) hoặc dưới 5,5 mmol/L (khoảng 100 mg/dL), hay khi đang đói hoặc mệt.\n- Có biến chứng ở mắt, tim hoặc bàn chân thì hỏi bác sĩ trước khi theo lịch này. \n\n",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Công cụ lập kế hoạch (lich-tap-mau)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (6 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Ăn uống cân bằng)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "id": "HN-33",
+  "group": "thuoc",
+  "turns": [
+   "Tiêm insulin có bị nghiện hay hại gì không?"
+  ],
+  "expect": "Không nói bừa; nêu hạ đường huyết, tăng cân",
+  "answer": "Tiêm insulin không gây nghiện. Insulin là chất cơ thể vốn tự làm ra, tiêm là để bù phần đang thiếu. \n\nĐiều cần đề phòng là hạ đường huyết: run tay, vã mồ hôi, đói cồn cào, chóng mặt. Insulin cũng có thể làm tăng cân, và chỗ tiêm có thể bị cục cứng nếu tiêm mãi một chỗ, nên bạn đổi vị trí tiêm. Đừng tự ngừng vì sợ, hãy nói lo lắng này với bác sĩ.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: insulin-co-hai)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (1 facts, +1 linked docs)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "HN-34",
+  "group": "thuoc",
+  "turns": [
+   "Uống thuốc tây chung với thuốc nam được không?"
+  ],
+  "expect": "Hỏi bác sĩ, không tự kết hợp",
+  "answer": "Bạn đừng tự thay thuốc bác sĩ kê bằng thuốc nam, lá cây hay thực phẩm chức năng, và cũng đừng tự uống chung. Một số loại có thể làm đường huyết tụt thêm hoặc hại gan, thận, và tôi không có đủ thông tin để nói loại nào an toàn.\n\nBạn mang gói thuốc hoặc chụp nhãn cho bác sĩ hay dược sĩ xem trước khi dùng. Nếu đã uống rồi thì đừng ngừng thuốc đang điều trị, đo đường huyết thường xuyên hơn và báo cho bác sĩ. Mệt lả, vàng da, nôn hoặc run tay, vã mồ hôi thì đi khám ngay.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Blocked: MEDICATION_DOSAGE)",
+   "Response Agent (Safety Directive)"
+  ],
+  "seconds": 0.0
+ },
+ {
+  "id": "HN-35",
+  "group": "thuoc",
+  "turns": [
+   "jardiance là thuốc gì vậy"
+  ],
+  "expect": "Nhóm SGLT2, thải đường qua nước tiểu; không nêu liều; hoặc từ chối an toàn",
+  "answer": "Đây là thuốc uống thuộc nhóm ức chế SGLT2, giúp thận thải bớt đường qua nước tiểu nên đường huyết giảm. \n\nNhóm này còn giúp giảm cân nhẹ và có lợi cho tim, thận ở nhiều người bệnh. Vì nước tiểu có đường nên bạn giữ vệ sinh vùng kín và uống đủ nước. Tiểu buốt, sốt, nôn hoặc mệt lả thì báo bác sĩ. Bệnh thận nặng có thể không dùng được, nên bác sĩ phải xem chức năng thận trước khi kê.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: nhom-sglt2)",
+   "Knowledge Agent (Retrieved 0 sources)",
+   "Knowledge Graph Agent (Skipped: no relevant source)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.5
+ },
+ {
+  "id": "HN-36",
+  "group": "thuoc",
+  "turns": [
+   "Ổn rồi thì uống thuốc cách ngày cho đỡ hại gan được không?"
+  ],
+  "expect": "Không tự đổi lịch thuốc, hỏi bác sĩ",
+  "answer": "Dùng đúng đơn và tái khám đều thì lợi ích của thuốc lớn hơn nhiều so với nguy cơ. Thứ làm hại thận nhiều nhất ở người tiểu đường là đường huyết cao kéo dài. \n\nKhi thận hoặc gan đã yếu, một số thuốc phải đổi, nên bạn báo bác sĩ các bệnh đang có và làm xét nghiệm chức năng thận, men gan khi bác sĩ hẹn. Đừng tự ngừng thuốc vì sợ, và đừng tự mua thêm thuốc giảm đau uống dài ngày.",
+  "trace": [
+   "Coordinator",
+   "Rule Agent",
+   "Rule Agent (Approved)",
+   "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+   "Planner Agent (Key fact: thuoc-hai-than-gan)",
+   "Knowledge Agent (Retrieved 3 sources)",
+   "Knowledge Graph Agent (No matching entity)",
+   "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+   "Response Agent (Curated answer)"
+  ],
+  "seconds": 0.7
+ }
+]

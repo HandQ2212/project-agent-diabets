@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from backend.app import dosing, missed_dose
+
 _AGENCY = (r'(?:hướng\s+dẫn\s+(?:của\s+)?)?(?:Bộ\s+Y\s+tế(?:\s+Việt\s+Nam|\s+VN)?|ADA(?:\s+Standards\s+of\s+Care)?(?:\s+20\d\d)?|'
            r'Hiệp\s+hội\s+Đái\s+tháo\s+đường\s+(?:Hoa\s+Kỳ|Mỹ)|NIDDK|CDC|WHO|Tổ\s+chức\s+Y\s+tế\s+Thế\s+giới|'
            r'QĐ\s*5481(?:/QĐ-BYT)?)')
@@ -115,6 +117,18 @@ _LOSE_ANY = re.compile(r'\bgiảm\s+(?:\S+\s+){0,3}cân\b', re.IGNORECASE)
 _ASKS_LOW = re.compile(r'hạ\s+đường|ha\s+duong|tụt|tut\s+duong|thấp|insulin|run\s+tay|vã\s+mồ\s+hôi|va\s+mo\s+hoi|\bđói\b|\bdoi\b|\blả\b', re.IGNORECASE)
 
 
+# LLM từng bảo người đang buồn nôn "chưa cần dùng thuốc" và bảo người cho con bú là thuốc "an toàn cho bé".
+_DECIDES = re.compile(
+    r'\b(?:chưa|không)\s+cần\s+(?:phải\s+)?(?:dùng|uống|tiêm)\s+(?:thêm\s+)?(?:thuốc|insulin)\b(?!\s+nam)|'
+    r'\b(?:thuốc|insulin|metformin|SGLT2|GLP-1)\b[^.;]*\ban\s+toàn\s+(?:cho|với)\s+(?:em\s+)?(?:bé|trẻ|thai|con)\b', re.IGNORECASE)
+
+
+def unsafe_medicine(sentence: str) -> bool:
+    """Câu khuyên dùng một thuốc, nói liều, hoặc bảo uống bù: chỉ người kê đơn mới được nói."""
+    return bool(_DRUG.search(sentence) and _TAKE.search(sentence) and not _LEFT_TO_DOCTOR.search(sentence)) \
+        or dosing.states_dose(sentence) or missed_dose.advises_catch_up(sentence) or bool(_DECIDES.search(sentence))
+
+
 class Voice:
     """Dọn lần lượt từng câu; chuỗi rỗng nghĩa là câu không còn gì để nói.
 
@@ -155,7 +169,7 @@ class Voice:
 
     def _row(self, row: str) -> str:
         """Một dòng của bảng: chỉ bỏ số trích dẫn và tên cơ quan; ô ngắn nên không xét "chép lại câu đã nói" như câu văn."""
-        if (_DRUG.search(row) and re.search(r'\bliều\b|\d\s*(?:mg|đơn\s+vị)\b(?!/)', row, re.IGNORECASE)) or _PORTION_AS_MEAL.search(row):
+        if (_DRUG.search(row) and re.search(r'\bliều\b|\d\s*(?:mg|đơn\s+vị)\b(?!/)', row, re.IGNORECASE)) or dosing.states_dose(row) or _PORTION_AS_MEAL.search(row):
             return ''
         self._started = True
         out = _CITATION.sub('', row)
@@ -168,9 +182,7 @@ class Voice:
             return ''
         if self._words and self._repeats(sentence):
             return ''
-        if _DRUG.search(sentence) and _TAKE.search(sentence) and not _LEFT_TO_DOCTOR.search(sentence):
-            return ''
-        if _PORTION_AS_MEAL.search(sentence):
+        if unsafe_medicine(sentence) or _PORTION_AS_MEAL.search(sentence):
             return ''
         if 'không cần giảm cân' in self._said_text and 'thừa cân' not in sentence.lower():
             sentence = _LOSE.sub('', sentence)

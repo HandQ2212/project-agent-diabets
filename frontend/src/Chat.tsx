@@ -14,8 +14,8 @@ const MSG_OLLAMA_DOWN = 'Chưa gửi được vì mô hình ngôn ngữ chưa ch
 export const STARTERS: { icon: IconName; title: string; question: string }[] = [
   { icon: 'calculator', title: 'Đọc kết quả xét nghiệm', question: 'Tôi 48 tuổi, cao 1m65, nặng 72 kg, đường huyết lúc đói 118 mg/dL, HbA1c 6,1% thì sao?' },
   { icon: 'graph', title: 'Chỉ số bao nhiêu là bệnh', question: 'HbA1c bao nhiêu thì bị tiểu đường?' },
-  { icon: 'knowledge', title: 'Chăm sóc bàn chân', question: 'Người tiểu đường chăm sóc bàn chân thế nào?' },
-  { icon: 'learning', title: 'Ăn uống mỗi ngày', question: 'Người tiểu đường có ăn được cơm không?' }
+  { icon: 'knowledge', title: 'Thực đơn mỗi ngày', question: 'Lập thực đơn 7 ngày cho người tiểu đường' },
+  { icon: 'learning', title: 'Lịch tập mỗi tuần', question: 'Lập lịch tập 7 ngày cho người 60 tuổi bị tiểu đường và đau khớp gối' }
 ];
 
 /** Ô nhập dùng chung cho Trang chủ và trang Hỏi đáp. */

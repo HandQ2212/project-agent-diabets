@@ -329,7 +329,7 @@ legend { padding: 0 0 12px; font-size: 21px; }
   .rel-bars { columns: 1; } .rel-bars li { grid-template-columns: 140px minmax(0, 1fr); }
   .starters, .feeds { grid-template-columns: minmax(0, 1fr); } .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topics { grid-template-columns: minmax(0, 1fr); } .topic { min-height: 0; } .topic span { padding-right: 36px; }
-  .rich table { font-size: 14.500px; } .rich th, .rich td { padding: 9px 8px; min-width: 96px; } .rich th:first-child, .rich td:first-child { padding-left: 8px; min-width: 76px; }
+  .rich table { font-size: 14.500px; } .rich th, .rich td { padding: 9px 5px; min-width: 90px; } .rich th:first-child, .rich td:first-child { padding-left: 6px; min-width: 66px; }
   .chat-row { gap: 10px; } .chat-row.assistant { display: block; } .chat-avatar { display: none; } .chat-row.user .chat-bubble { max-width: 92%; }
   .btn-quiet { padding-inline: 14px; } .sample-chat, .outcome-panel { padding: 18px; } .limits-band dl { grid-template-columns: minmax(0, 1fr); } .hero { padding-top: 36px; } .chat-score { padding: 16px; }
   .data-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .data-dl dd { margin-bottom: 12px; } .model-details { padding-inline: 16px; }

@@ -1,0 +1,220 @@
+{
+ "description": "Thực đơn và lịch tập mẫu cho công cụ lập kế hoạch (backend/app/daily_plan.py). Món ăn do nhóm soạn theo nguyên tắc của các đoạn tài liệu trong \"nguon\" (nửa đĩa rau, một phần tư đạm nạc, một phần tư tinh bột ít chế biến, ăn nhạt, ít dầu); tài liệu không có sẵn thực đơn. \"co\": thành phần dùng để lọc khi ăn chay hoặc dị ứng.",
+ "nguon": {
+  "thuc_don": [
+   "kb2-dia-an",
+   "kb2-tinh-bot-chi-so-duong-huyet",
+   "pdf:bytvn-qd5481-2020:p033:1",
+   "pdf:bytvn-qd5481-2020:p034:1"
+  ],
+  "lich_tap": [
+   "kb2-van-dong-bytvn",
+   "kb2-van-dong",
+   "pdf:bytvn-qd5481-2020:p029:2",
+   "pdf:bytvn-qd5481-2020:p030:1"
+  ],
+  "than": [
+   "pdf:bytvn-qd5481-2020:p032:2",
+   "pdf:bytvn-qd5481-2020:p034:1"
+  ],
+  "tap_theo_chi_so": [
+   "pdf:bytvn-qd5481-2020:p029:2",
+   "pdf:bytvn-qd5481-2020:p029:3",
+   "kb2-van-dong"
+  ]
+ },
+ "thuc_don": {
+  "sang": [
+   {
+    "mon": "Phở bò nạc: ít bánh, nhiều rau, bớt nước béo",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Yến mạch nấu sữa không đường, nửa quả táo",
+    "co": [
+     "sua"
+    ]
+   },
+   {
+    "mon": "Khoai lang luộc, một quả trứng luộc, dưa chuột",
+    "co": [
+     "trung"
+    ]
+   },
+   {
+    "mon": "Bún gà xé: ít bún, nhiều rau sống",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Bánh mì đen kẹp ức gà, cà chua, xà lách",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Ngô luộc, sữa đậu nành không đường, vài miếng ổi",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Phở gà bỏ da: ít bánh, nhiều rau",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Phở chay nấm, đậu phụ: ít bánh, nhiều rau",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Khoai lang luộc, sữa đậu nành không đường, dưa chuột",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Bánh mì đen kẹp đậu phụ, cà chua, xà lách",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Yến mạch nấu nước, đậu đỏ không đường, nửa quả táo",
+    "co": []
+   },
+   {
+    "mon": "Bún nấm rau củ: ít bún, nhiều rau",
+    "co": []
+   }
+  ],
+  "trua": [
+   {
+    "mon": "Cơm gạo lứt, cá kho nhạt, rau muống luộc",
+    "co": [
+     "ca"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, ức gà áp chảo, bắp cải luộc",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, đậu phụ sốt cà chua, rau cải luộc",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, thịt bò xào su su ít dầu, canh cải",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, tôm rim nhạt, canh bí xanh",
+    "co": [
+     "haisan"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, thịt lợn nạc luộc, dưa chuột, canh rau muống",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, cá hấp gừng, bắp cải xào ít dầu",
+    "co": [
+     "ca"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, nấm xào đậu phụ, canh bí xanh",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, đậu phụ hấp, su su luộc, vừng",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, đậu đen hầm nấm, rau muống luộc",
+    "co": []
+   },
+   {
+    "mon": "Cơm gạo lứt, đậu xanh hầm rau củ, bắp cải luộc",
+    "co": []
+   }
+  ],
+  "toi": [
+   {
+    "mon": "Cơm gạo lứt ít hơn bữa trưa, thịt nạc luộc, canh bí xanh",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Cá hấp gừng, bắp cải luộc, một củ khoai lang nhỏ luộc",
+    "co": [
+     "ca"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, canh nấm đậu phụ, rau cải luộc",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, gà luộc bỏ da, rau muống xào ít dầu",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, trứng hấp nấm, canh cải",
+    "co": [
+     "trung"
+    ]
+   },
+   {
+    "mon": "Canh cá nấu cà chua, rau sống, ít cơm gạo lứt",
+    "co": [
+     "ca"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, thịt bò xào cà chua, su su luộc",
+    "co": [
+     "thit"
+    ]
+   },
+   {
+    "mon": "Khoai lang luộc, đậu phụ áp chảo ít dầu, bắp cải luộc",
+    "co": [
+     "daunanh"
+    ]
+   },
+   {
+    "mon": "Cơm gạo lứt, nấm kho nhạt, đậu đỏ luộc, rau muống luộc",
+    "co": []
+   },
+   {
+    "mon": "Cơm gạo lứt, đậu xanh hầm cà chua, canh bí xanh",
+    "co": []
+   }
+  ]
+ }
+}

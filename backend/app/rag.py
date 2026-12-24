@@ -10,7 +10,8 @@ from backend.app.audience import LABELS as AUDIENCE_LABELS, audience_of, split_b
 from backend.app.brand import APP_NAME
 from backend.app.diacritics import KnowledgeBaseRestorer, mostly_unaccented, strip_diacritics
 from backend.app.key_facts import wants_table
-from backend.app.voice import already_said, asks_source, neutral, region, speak_text, two_levels
+from backend.app import dosing
+from backend.app.voice import already_said, asks_source, neutral, region, speak_text, two_levels, unsafe_medicine
 
 log = logging.getLogger(__name__)
 
@@ -328,7 +329,7 @@ def answer_parts(question: str, sources: list[dict], history: list[dict] | None 
     both = named or two_levels(question)
     context = '\n\n'.join(
         f"## {s['title'] if named else neutral(s['title'])}{f' ({source_issuer(s) if named else region(s)})' if both else ''}\n"
-        f"{audience_note(s)}{s['text'] if named else neutral(s['text'])}" for s in docs)
+        f"{audience_note(s)}{(lambda t: t if named else neutral(t))(dosing.without_doses(s['text']))}" for s in docs)
     previous = '\n'.join(f"{m['role']}: {m['content']}" for m in (history or [])[-10:])
 
     said = ('\nBạn vừa nói với người bệnh (đúng rồi, đừng lặp lại, hãy nói tiếp: vì sao, và nên làm gì): '
@@ -378,6 +379,9 @@ Cách trả lời:
             '\n- BMI từ 23 kg/m² trở lên ở người Việt gọi chung là "thừa cân hoặc béo phì". Dùng đúng cụm này, không nói riêng '
             '"thừa cân" hay riêng "béo phì", không tự đặt mốc tách hai mức.'
         )
+    if dosing.asks_drug(question):
+        prompt += ('\n- Người bệnh hỏi về thuốc: chỉ nói thuốc giúp gì, dùng thế nào cho đúng và cần để ý gì, theo phần kiến thức. '
+                   'Câu cuối dặn: dùng đúng đơn của bác sĩ, đừng tự tăng, giảm hay ngừng thuốc. Bạn không chỉnh thuốc cho ai.')
     if model:
         prompt += '\n- Hệ thống đã tự nói phần so sánh hồ sơ với dữ liệu khảo sát; bạn đừng nhắc lại.'
     if forbidden_numbers:
@@ -476,6 +480,11 @@ def _rows_that_pass(question: str, text: str, sources: list[dict], guard, ctx) -
     return speak_text(question, fix_text(''.join(parts), sources)[0], already_said(sources)) if len(rows) >= 3 else ''
 
 
+def _spoken(question: str, text: str, sources: list[dict]) -> str:
+    """Câu trả lời sau khi dọn. Dọn xong không còn gì vì toàn chuyện liều thuốc thì nói thật là không nắm chắc, không trả lại bản chưa dọn."""
+    return speak_text(question, text, already_said(sources)) or advice(sources) or (UNSURE_REPLY if unsafe_medicine(text) else text)
+
+
 def guard_answer(question: str, sources: list[dict], history: list[dict] | None = None,
                  first_text: str | None = None) -> CheckedAnswer:
     """Sinh (hoặc nhận) câu trả lời rồi hậu kiểm số (guard v2); vi phạm thì sinh lại 1 lần, vẫn vi phạm thì trả câu an toàn."""
@@ -488,14 +497,14 @@ def guard_answer(question: str, sources: list[dict], history: list[dict] | None 
     bad = list(guard.check(text, ctx).unsupported)
     if not bad:
         text, relabeled = fix_text(text, sources)
-        text = speak_text(question, text, already_said(sources)) or advice(sources) or text
+        text = _spoken(question, text, sources)
         return CheckedAnswer(text, 'passed', relabeled=relabeled)
     log.warning('Number check: unsupported numbers %s; regenerating once', bad)
     retry = ''.join(answer_parts(question, sources, history, forbidden_numbers=bad)).strip()
     bad_again = list(guard.check(retry, ctx).unsupported)
     if not bad_again:
         retry, relabeled = fix_text(retry, sources)
-        retry = speak_text(question, retry, already_said(sources)) or advice(sources) or retry
+        retry = _spoken(question, retry, sources)
         return CheckedAnswer(retry, 'regenerated', bad, relabeled=relabeled)
     if wants_table(question) and (kept := _rows_that_pass(question, retry, sources, guard, ctx)):
         return CheckedAnswer(kept, 'regenerated', bad)

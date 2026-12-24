@@ -28,7 +28,7 @@ export const AGENTS: AgentInfo[] = [
 export type AgentStates = Record<AgentKey, SegState>;
 
 const BY_NAME: Record<string, AgentKey> = {
-  'Rule Agent': 'rules', 'Planner Agent': 'planner', 'Máy tính y khoa': 'calculator', 'Prediction Agent': 'prediction',
+  'Rule Agent': 'rules', 'Planner Agent': 'planner', 'Máy tính y khoa': 'calculator', 'Công cụ lập kế hoạch': 'planner', 'Prediction Agent': 'prediction',
   'Knowledge Agent': 'knowledge', 'Knowledge Graph Agent': 'graph', 'Learning Agent': 'learning',
   'Response Agent': 'response', 'Conversation Agent': 'response'
 };

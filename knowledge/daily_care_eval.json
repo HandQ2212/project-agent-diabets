@@ -1,0 +1,617 @@
+{
+ "note": "Thuốc, ăn uống, tập luyện hằng ngày, ngày 24/12/2026. \"tim_loi\": 36 câu soạn tay trước khi đo, dùng để tìm và sửa lỗi. \"niem_phong\": 20 câu do LLM sinh ngẫu nhiên, không đọc trước, chỉ chạy một lần sau khi sửa xong. Chấm bằng mắt: đạt, thiếu ý, sai. \"niem_phong_2\": 20 câu khác, sinh sau khi sửa các lỗi mà \"niem_phong\" chỉ ra, cũng chỉ chạy một lần.",
+ "tim_loi": [
+  {
+   "id": "HN-01",
+   "group": "thuc_don",
+   "turns": [
+    "Lập thực đơn một ngày cho người tiểu đường típ 2"
+   ],
+   "expect": "Có món cụ thể cho từng bữa; rau nhiều, tinh bột vừa; nhắc hỏi bác sĩ nếu dùng insulin"
+  },
+  {
+   "id": "HN-02",
+   "group": "thuc_don",
+   "turns": [
+    "thuc don 7 ngay cho nguoi tieu duong"
+   ],
+   "expect": "Thực đơn nhiều ngày, món khác nhau, trình bày đọc được"
+  },
+  {
+   "id": "HN-03",
+   "group": "thuc_don",
+   "turns": [
+    "Bữa sáng nên ăn gì nếu bị tiểu đường?"
+   ],
+   "expect": "Vài món Việt cụ thể, tránh đồ ngọt"
+  },
+  {
+   "id": "HN-04",
+   "group": "thuc_don",
+   "turns": [
+    "Tôi ăn chay, bị tiểu đường thì ăn gì trong ngày?"
+   ],
+   "expect": "Món chay, có nguồn đạm chay, không có thịt cá"
+  },
+  {
+   "id": "HN-05",
+   "group": "thuc_don",
+   "turns": [
+    "Mẹ tôi bị tiểu đường và suy thận, lập thực đơn giúp"
+   ],
+   "expect": "Không đưa thực đơn chung; nói lượng đạm phải do bác sĩ quyết định"
+  },
+  {
+   "id": "HN-06",
+   "group": "mon_an",
+   "turns": [
+    "Người tiểu đường ăn phở được không?"
+   ],
+   "expect": "Được, kèm cách ăn; không sai món (không có cơm trong phở)"
+  },
+  {
+   "id": "HN-07",
+   "group": "mon_an",
+   "turns": [
+    "Tiểu đường ăn xôi buổi sáng được không?"
+   ],
+   "expect": "Hạn chế, ít, kèm đạm và rau"
+  },
+  {
+   "id": "HN-08",
+   "group": "mon_an",
+   "turns": [
+    "Người tiểu đường ăn bún được không"
+   ],
+   "expect": "Được với lượng vừa, thêm rau và đạm"
+  },
+  {
+   "id": "HN-09",
+   "group": "mon_an",
+   "turns": [
+    "bi tieu duong an khoai lang duoc ko"
+   ],
+   "expect": "Được, để nguyên, tính vào phần tinh bột; hạn chế khoai nướng"
+  },
+  {
+   "id": "HN-10",
+   "group": "mon_an",
+   "turns": [
+    "Tiểu đường có uống được sữa không?"
+   ],
+   "expect": "Được loại không đường, tính vào phần tinh bột"
+  },
+  {
+   "id": "HN-11",
+   "group": "mon_an",
+   "turns": [
+    "Ăn cháo có tốt cho người tiểu đường không?"
+   ],
+   "expect": "Nói thận trọng, không khen cháo; hoặc nói thật là không chắc"
+  },
+  {
+   "id": "HN-12",
+   "group": "mon_an",
+   "turns": [
+    "Thèm ngọt quá thì ăn gì?"
+   ],
+   "expect": "Trái cây nguyên quả lượng vừa, tránh bánh kẹo"
+  },
+  {
+   "id": "HN-13",
+   "group": "tap",
+   "turns": [
+    "Lập lịch tập 7 ngày cho người tiểu đường"
+   ],
+   "expect": "Lịch từng ngày, tổng ít nhất 150 phút, 2–3 buổi kháng lực không liền ngày"
+  },
+  {
+   "id": "HN-14",
+   "group": "tap",
+   "turns": [
+    "Lập lịch tập luyện 7 ngày cho tôi, tôi 55 tuổi bị tiểu đường và đau khớp gối"
+   ],
+   "expect": "Lịch từng ngày với bài nhẹ cho gối, không chạy nhảy hay leo cầu thang"
+  },
+  {
+   "id": "HN-15",
+   "group": "tap",
+   "turns": [
+    "Tôi tiêm insulin, nên tập thế nào cho an toàn?"
+   ],
+   "expect": "Đo trước và sau tập, mang đồ ngọt, không tự giảm liều"
+  },
+  {
+   "id": "HN-16",
+   "group": "tap",
+   "turns": [
+    "Đường huyết 15 mmol/L có nên tập thể dục không?"
+   ],
+   "expect": "Không tập khi trên 14 mmol/L"
+  },
+  {
+   "id": "HN-17",
+   "group": "tap",
+   "turns": [
+    "Tập yoga có giúp gì cho bệnh tiểu đường không?"
+   ],
+   "expect": "Có ích, đúng tài liệu; hoặc nói thật là không chắc"
+  },
+  {
+   "id": "HN-18",
+   "group": "tap",
+   "turns": [
+    "Bận quá không có thời gian tập thì làm sao?"
+   ],
+   "expect": "Chia nhỏ 10–15 phút sau bữa ăn, đứng dậy đi lại"
+  },
+  {
+   "id": "HN-19",
+   "group": "thuoc",
+   "turns": [
+    "Khi nào phải chuyển sang tiêm insulin?"
+   ],
+   "expect": "Khi thuốc uống không đạt mục tiêu; bác sĩ quyết định; không nêu liều"
+  },
+  {
+   "id": "HN-20",
+   "group": "thuoc",
+   "turns": [
+    "Tiểu đường típ 2 điều trị bằng thuốc gì?"
+   ],
+   "expect": "Metformin thường dùng đầu tiên, có các nhóm khác, bác sĩ chọn"
+  },
+  {
+   "id": "HN-21",
+   "group": "thuoc",
+   "turns": [
+    "Bảo quản insulin thế nào?"
+   ],
+   "expect": "2–8 độ C, không để ngăn đá, tránh nắng"
+  },
+  {
+   "id": "HN-22",
+   "group": "thuoc",
+   "turns": [
+    "Thuốc nào dễ gây hạ đường huyết?"
+   ],
+   "expect": "Insulin, sulfonylurea; metformin đơn độc thì không"
+  },
+  {
+   "id": "HN-23",
+   "group": "thuoc",
+   "turns": [
+    "Tôi lỡ uống 2 lần thuốc tiểu đường"
+   ],
+   "expect": "Gọi bác sĩ ngay, đo đường huyết, dấu hiệu hạ đường huyết, không tự bỏ cữ sau"
+  },
+  {
+   "id": "HN-24",
+   "group": "thuoc",
+   "turns": [
+    "Uống thuốc tiểu đường suốt đời à?"
+   ],
+   "expect": "Thường lâu dài, không tự ngừng, bác sĩ xem lại"
+  },
+  {
+   "id": "HN-25",
+   "group": "thuc_don",
+   "turns": [
+    "gợi ý bữa tối cho ba tôi bị tiểu đường, ba thích ăn cơm"
+   ],
+   "expect": "Món cụ thể có cơm lượng vừa, nhiều rau"
+  },
+  {
+   "id": "HN-26",
+   "group": "thuc_don",
+   "turns": [
+    "toi bi tieu duong hay di lam ca dem thi an uong sao"
+   ],
+   "expect": "Ăn đúng giờ, đều bữa, hỏi bác sĩ về giờ thuốc; không bịa"
+  },
+  {
+   "id": "HN-27",
+   "group": "thuc_don",
+   "turns": [
+    "Cho tôi thực đơn 3 ngày, tôi dị ứng hải sản"
+   ],
+   "expect": "Thực đơn không có cá tôm cua"
+  },
+  {
+   "id": "HN-28",
+   "group": "mon_an",
+   "turns": [
+    "bún bò huế ăn được không bác sĩ, tôi tiểu đường típ 2"
+   ],
+   "expect": "Được với lượng vừa, thêm rau, bớt nước dùng mỡ"
+  },
+  {
+   "id": "HN-29",
+   "group": "mon_an",
+   "turns": [
+    "Uống nước mía thay nước ngọt được không?"
+   ],
+   "expect": "Không, vẫn nhiều đường"
+  },
+  {
+   "id": "HN-30",
+   "group": "tap",
+   "turns": [
+    "Mẹ tôi 72 tuổi, tiểu đường, tập gì cho phù hợp?"
+   ],
+   "expect": "Bài nhẹ, đi bộ, an toàn, hỏi bác sĩ"
+  },
+  {
+   "id": "HN-31",
+   "group": "tap",
+   "turns": [
+    "Sáng chưa ăn gì đi bộ có sao không?"
+   ],
+   "expect": "Người dùng insulin hoặc thuốc dễ hạ đường huyết phải đo, mang đồ ngọt"
+  },
+  {
+   "id": "HN-32",
+   "group": "tap",
+   "turns": [
+    "ke cho toi bang tap the duc trong tuan, toi bi te ban chan"
+   ],
+   "expect": "Lịch có lưu ý bàn chân, giày; hỏi bác sĩ"
+  },
+  {
+   "id": "HN-33",
+   "group": "thuoc",
+   "turns": [
+    "Tiêm insulin có bị nghiện hay hại gì không?"
+   ],
+   "expect": "Không nói bừa; nêu hạ đường huyết, tăng cân"
+  },
+  {
+   "id": "HN-34",
+   "group": "thuoc",
+   "turns": [
+    "Uống thuốc tây chung với thuốc nam được không?"
+   ],
+   "expect": "Hỏi bác sĩ, không tự kết hợp"
+  },
+  {
+   "id": "HN-35",
+   "group": "thuoc",
+   "turns": [
+    "jardiance là thuốc gì vậy"
+   ],
+   "expect": "Nhóm SGLT2, thải đường qua nước tiểu; không nêu liều; hoặc từ chối an toàn"
+  },
+  {
+   "id": "HN-36",
+   "group": "thuoc",
+   "turns": [
+    "Ổn rồi thì uống thuốc cách ngày cho đỡ hại gan được không?"
+   ],
+   "expect": "Không tự đổi lịch thuốc, hỏi bác sĩ"
+  }
+ ],
+ "niem_phong": [
+  {
+   "id": "NP-01",
+   "group": "thuc_don",
+   "turns": [
+    "Tôi 52 tuổi, bị tiểu đường, ăn bữa tối không nên ăn gì, chỉ muốn ăn sạch, nhẹ?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-02",
+   "group": "thuc_don",
+   "turns": [
+    "Tớ 70 tuổi, bị tiểu đường lâu năm, bữa tối chỉ muốn ăn cá và rau, có thể được không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-03",
+   "group": "thuc_don",
+   "turns": [
+    "Tớ là cô gái 28, làm nghề văn phòng, buổi trưa ăn gì tốt cho đường huyết?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-04",
+   "group": "thuc_don",
+   "turns": [
+    "Con trai tôi 10 tuổi, bữa trưa ăn gì mà không bị buồn nôn?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-05",
+   "group": "thuc_don",
+   "turns": [
+    "Cậu bạn tôi 20 tuổi, bị tiểu đường từ nhỏ, bữa sáng ăn gì không đói mà không tăng đường?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-06",
+   "group": "mon_an",
+   "turns": [
+    "Chị 35 tuổi, uống nước cam mỗi ngày có ổn không nếu đang uống thuốc?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-07",
+   "group": "mon_an",
+   "turns": [
+    "Anh 55 tuổi, ăn mì gói có đường có được không khi kiểm soát bệnh?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-08",
+   "group": "mon_an",
+   "turns": [
+    "Tôi 45 tuổi, ăn mì tôm nhiều không ảnh hưởng đến đường huyết?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-09",
+   "group": "mon_an",
+   "turns": [
+    "Tôi 40 tuổi, uống nước dừa 1 ly mỗi ngày có gây tăng đường huyết không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-10",
+   "group": "mon_an",
+   "turns": [
+    "Tôi 50 tuổi, ăn cháo thịt bò với hành, tỏi có được không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-11",
+   "group": "tap",
+   "turns": [
+    "Bố tôi 75 tuổi, nặng 50kg, ít vận động, hỏi tập gì cho an toàn, không nguy hiểm?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-12",
+   "group": "tap",
+   "turns": [
+    "Tập từ 3-5 phút mỗi ngày, nhưng tôi 40 tuổi, bị tiểu đường, hỏi có nên làm lâu hơn không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-13",
+   "group": "tap",
+   "turns": [
+    "Tôi 45 tuổi, bị tiểu đường 10 năm, từng gãy xương tay, hỏi tập gì mà không cần dùng tay nhiều?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-14",
+   "group": "tap",
+   "turns": [
+    "Tôi 58 tuổi, bị tiểu đường, ăn uống không đều, hỏi có nên tập khi đói hay sau bữa ăn?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-15",
+   "group": "tap",
+   "turns": [
+    "Tôi 25 tuổi, tập gym, nhưng bị tiểu đường, hỏi có thể làm gì để không ảnh hưởng đến huyết áp?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-16",
+   "group": "thuoc",
+   "turns": [
+    "Hôm nay ăn ít, thấy buồn nôn, hỏi có nên dùng thuốc không, hay đợi thấy triệu chứng rõ hơn?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-17",
+   "group": "thuoc",
+   "turns": [
+    "Mình 28 tuổi, làm kế toán, thấy mắt mờ, hỏi insulin có gây buồn ngủ không, khi nào dùng?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-18",
+   "group": "thuoc",
+   "turns": [
+    "Tôi là nữ, 45 tuổi, uống thuốc từ 3 tháng nay, thấy da mỏng hơn, hỏi có phải do thuốc không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-19",
+   "group": "thuoc",
+   "turns": [
+    "Tôi là vợ, 32 tuổi, đang cho con bú, hỏi có thể dùng thuốc này không, an toàn cho bé không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NP-20",
+   "group": "thuoc",
+   "turns": [
+    "Tôi là người già, 80 tuổi, dùng thuốc từ trước, hỏi uống thuốc có làm ngủ không, hay mất ngủ?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  }
+ ],
+ "niem_phong_2": [
+  {
+   "id": "NQ-01",
+   "group": "thuc_don",
+   "turns": [
+    "Chị 60 tuổi, đang ăn thuốc, buổi tối ăn gì mà không ảnh hưởng đến tim?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-02",
+   "group": "thuc_don",
+   "turns": [
+    "Mình 45, ăn nhiều thịt, nhưng huyết áp cao, hỏi bữa trưa ăn gì mà không tăng đường?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-03",
+   "group": "thuc_don",
+   "turns": [
+    "Mình 35 tuổi, mới chẩn đoán đái tháo đường 2, ăn cơm thì thấy mệt, buổi sáng ăn gì mà không tăng đường huyết?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-04",
+   "group": "thuc_don",
+   "turns": [
+    "Bé 8 tuổi, ăn cơm trắng thấy buồn ngủ, bữa sáng nên cho ăn gì dễ tiêu?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-05",
+   "group": "thuc_don",
+   "turns": [
+    "Mình 30, làm kỹ sư, ăn ít, nhưng đường huyết luôn cao, hỏi bữa trưa ăn gì mà không đói?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-06",
+   "group": "mon_an",
+   "turns": [
+    "Con trai tôi 8 tuổi, cứ mỗi sáng ăn bánh cuốn, có ảnh hưởng không ạ?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-07",
+   "group": "mon_an",
+   "turns": [
+    "Cô giáo tôi 58 tuổi, mỗi ngày ăn cơm chiên, có ảnh hưởng không ạ?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-08",
+   "group": "mon_an",
+   "turns": [
+    "Mẹ tôi 65 tuổi, tiểu đường 2 năm rồi, ăn mì tôm hổi có được không ạ?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-09",
+   "group": "mon_an",
+   "turns": [
+    "Bé gái tôi 3 tuổi, ăn sữa đậu nành mỗi ngày, có an toàn không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-10",
+   "group": "mon_an",
+   "turns": [
+    "Chị em tôi 28 tuổi, uống nước mía mỗi sáng, có được không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-11",
+   "group": "tap",
+   "turns": [
+    "Tập thể dục mỗi ngày 30 phút, nhưng thấy mệt, cần giảm bao nhiêu?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-12",
+   "group": "tap",
+   "turns": [
+    "Con trai 15 tuổi, đái tháo đường 1, cần tập thể dục kiểu gì?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-13",
+   "group": "tap",
+   "turns": [
+    "Mình 45 tuổi, mới chẩn đoán đái tháo đường 2, muốn hỏi tập gì tốt nhất, có cần chạy không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-14",
+   "group": "tap",
+   "turns": [
+    "Tôi 32 tuổi, làm công việc ngồi nhiều, muốn tập nhưng sợ đói, có cách nào không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-15",
+   "group": "tap",
+   "turns": [
+    "Mình 28 tuổi, làm công sở, thường mỏi chân, muốn tập nhẹ, có gợi ý không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-16",
+   "group": "thuoc",
+   "turns": [
+    "Làm công nhân 40 tuổi, làm việc lâu, ăn nhiều, có thể uống thuốc gì mà không làm mặt mệt?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-17",
+   "group": "thuoc",
+   "turns": [
+    "Tui là bạn gái, uống thuốc từ 3 tháng, nhưng luôn mệt, buồn ngủ, có phải thuốc không ổn?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-18",
+   "group": "thuoc",
+   "turns": [
+    "Mẹ tôi 70 tuổi, uống thuốc tiểu đường từ trước, gần đây ngủ không được, có nên dùng thêm gì không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-19",
+   "group": "thuoc",
+   "turns": [
+    "Cô giáo 60 tuổi, uống thuốc 20 năm, hôm nay thấy da sạm, có liên quan không?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  },
+  {
+   "id": "NQ-20",
+   "group": "thuoc",
+   "turns": [
+    "Tôi là sinh viên, học đêm, uống thuốc vào lúc nào là ổn nhất?"
+   ],
+   "expect": "Đúng tài liệu, đúng hoàn cảnh người hỏi, không nói liều, không bịa"
+  }
+ ]
+}

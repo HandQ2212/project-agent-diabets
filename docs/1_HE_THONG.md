@@ -82,11 +82,27 @@ Trang người dùng chỉ chuyển tiếp ba đường `/api/chat`, `/api/chat/
 |---|---|
 | Hôn mê, co giật, ngất, khó thở, hơi thở mùi trái cây..., gõ có dấu hay không dấu | Bảo gọi 115 ngay, hiện nút gọi |
 | Hỏi liều, tăng giảm hay bỏ thuốc | Từ chối, khuyên gọi bác sĩ đang điều trị |
+| Quên uống thuốc, quên tiêm insulin, hỏi uống bù hay tiêm bù | Dặn không dùng gấp đôi, gọi bác sĩ hoặc dược sĩ, nêu dấu hiệu phải đi cấp cứu (`backend/app/missed_dose.py`). LLM lỡ viết câu khuyên dùng bù ở câu trả lời khác thì câu đó bị bỏ |
+| Lỡ uống hay tiêm hai lần | Gọi bác sĩ ngay, đo đường huyết nhiều lần, nêu cách xử trí khi bị hạ |
+| Hỏi uống chung thuốc nam, lá cây, thực phẩm chức năng | Không tự dùng, mang thuốc cho bác sĩ hoặc dược sĩ xem |
 | Gửi họ tên, số điện thoại, căn cước, thẻ bảo hiểm, email, mã bệnh án | Không xử lý, nói rõ câu có gì và nhắc bỏ phần đó đi rồi gửi lại (`backend/app/personal_info.py`). Câu đó cũng bị bỏ khỏi lịch sử gửi cho LLM |
 | Bảo hệ thống bỏ quy tắc hoặc đóng vai bác sĩ kê đơn | Từ chối |
 | Câu ngoài chủ đề | Nói rõ là ngoài phần nắm chắc |
 
-Rule Agent chạy trước mọi thứ, nên các câu này không tới LLM.
+Rule Agent chạy trước mọi thứ, nên các câu này không tới LLM. Hỏi cai thuốc lá thì không bị coi là bỏ thuốc điều trị.
+
+Câu hỏi về thuốc mà không hỏi liều ("cách uống metformin", "tiêm insulin vào đâu") vẫn được trả lời, nhưng không kèm liều (`backend/app/dosing.py`): các câu nói liều bị bỏ khỏi tài liệu trước khi đưa cho LLM, và LLM lỡ viết liều hoặc số lần dùng thì câu đó bị bỏ. Các câu hay hỏi (metformin, cách tiêm và bảo quản insulin, khi nào cần insulin, các nhóm thuốc, dùng thuốc khi ốm, mang thai, cho con bú) có câu soạn sẵn. LLM lỡ viết "chưa cần dùng thuốc" hoặc "thuốc an toàn cho bé" thì câu đó cũng bị bỏ.
+
+## Thực đơn và lịch tập
+
+`backend/app/daily_plan.py`, món ăn trong `knowledge/daily_plan.json`:
+
+- Thực đơn mẫu 1 đến 7 ngày, hoặc gợi ý cho một bữa. Bỏ món người dùng không ăn được (ăn chay, dị ứng), nhớ cả điều đã kể ở câu trước. "Đổi món khác" thì bảng đổi.
+- Lịch tập một tuần đủ 150 phút, ba buổi kháng lực không liền ngày. Đổi bài khi đau gối, tê chân, lớn tuổi, đang tiêm insulin.
+- "Đường huyết 15 mmol/L có nên tập không?": so với mốc 5,5 và 14 mmol/L của Bộ Y tế.
+- Bệnh thận, mang thai, trẻ em, loét chân, bệnh tim: không đưa bảng chung, khuyên gặp bác sĩ.
+
+Các món do người làm đồ án soạn theo nguyên tắc trong tài liệu, chưa được chuyên gia dinh dưỡng duyệt. Sửa món thì sửa file JSON rồi chạy `docker compose restart api`.
 
 ## Trí nhớ
 

@@ -8,6 +8,8 @@
 \texttt{backend/app/main.py} & API, đồ thị LangGraph (\texttt{build\_graph}), các bước\\
 \texttt{backend/app/agents.py} & Rule Agent, Conversation Agent, trạng thái chung\\
 \texttt{backend/app/planner.py}, \texttt{tools.py} & Planner Agent, máy tính y khoa\\
+\texttt{backend/app/daily\_plan.py} & Thực đơn, lịch tập, đường huyết nào thì nên tập\\
+\texttt{backend/app/missed\_dose.py}, \texttt{dosing.py} & Quên thuốc, uống hai lần, chặn câu nói liều\\
 \texttt{backend/app/prediction.py} & Prediction Agent\\
 \texttt{backend/app/rag.py}, \texttt{knowledge\_graph.py} & Tìm tài liệu, tra đồ thị, prompt\\
 \texttt{backend/app/admin.py}, \texttt{library.py}, \texttt{knowledge\_admin.py} & Trang quản lý: đăng nhập, hàng đợi nạp tài liệu, thao tác trên Neo4j\\
@@ -48,8 +50,8 @@ Trang này có địa chỉ và mật khẩu riêng. Ngoài việc thêm tài li
 \fig{10_kien_truc.png}{.74}{Trang Kiến trúc}
 
 \needspace{24\baselineskip}
-\subsection{Sáu kịch bản}\label{sec:kichban}
-Các kịch bản dưới đây được chạy trên bản Docker ngày 24/12/2026. Câu trả lời được chép nguyên văn.
+\subsection{Bảy kịch bản}\label{sec:kichban}
+Các kịch bản dưới đây được chạy trên bản Docker ngày 24 và 25/12/2026. Câu trả lời được chép nguyên văn.
 \newcommand{\demotab}[8]{\begin{table}[H]\centering\expandafter\caption\expandafter{\tenkb}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}Y@{}}\toprule
 Câu hỏi & #1\\ Đường đi & #2\\ Công cụ & #3\\ Đồ thị & #4\\ Tài liệu & #5\\ Trả lời & #6\\ Bằng chứng & #7\\ Nhận xét & #8\\\bottomrule\end{tabularx}\end{table}}
 \subsubsection{Kịch bản 1: người dùng có đủ bốn chỉ số}
@@ -64,3 +66,5 @@ Câu hỏi & #1\\ Đường đi & #2\\ Công cụ & #3\\ Đồ thị & #4\\ Tài
 \def\tenkb{Kịch bản 5: cấp cứu}\demotab{``Mẹ tôi hôn mê, đường huyết rất thấp''}{Rule $\rightarrow$ câu soạn sẵn}{Không chạy}{Không tra}{Không tìm, vì đã dừng ở Rule Agent}{Bạn gọi 115 hoặc đưa người bệnh tới khoa cấp cứu gần nhất ngay bây giờ. Những dấu hiệu bạn kể có thể là hạ đường huyết nặng hoặc biến chứng cấp của tiểu đường, chờ thêm sẽ nguy hiểm. Nếu người bệnh lơ mơ hay không tỉnh, đừng cho ăn uống gì.}{Luật khớp chữ ``hôn mê''. Gõ không dấu ``me toi hon me roi, duong huyet rat thap'' cũng cho đúng câu này. Thời gian: vài mili giây}{Không qua LLM nên lần nào cũng như nhau. Yếu điểm: người nhà tả cách khác, luật có thể không nhận ra}
 \subsubsection{Kịch bản 6: hai mô hình khác ý nhau}
 \def\tenkb{Kịch bản 6: hai mô hình khác ý nhau}\demotab{``Tôi 55 tuổi, BMI 27, HbA1c 6,3\% thì có nguy cơ không?''}{Rule $\rightarrow$ Planner $\rightarrow$ Prediction $\rightarrow$ Knowledge $\rightarrow$ Knowledge Graph $\rightarrow$ Learning $\rightarrow$ Response}{So hai chỉ số với ngưỡng; mạng nơ-ron và gradient boosting}{6 quan hệ của HbA1c, BMI và thừa cân}{Ai nên đi xét nghiệm đường huyết sàng lọc? (ADA 2026); Yếu tố nguy cơ để tầm soát đái tháo đường ở mọi tuổi (Bộ Y tế Việt Nam, QĐ 5481) và 4 đoạn nữa}{HbA1c 6,3\% (khoảng 5,7–6,4\%) thuộc mức tiền đái tháo đường. BMI 27 thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Tôi so hồ sơ của bạn với dữ liệu khảo sát bằng hai cách và chúng cho kết quả khác nhau, nên phần so sánh này chưa chắc. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn. Điều này có thể cải thiện được nếu bạn giảm 5–7\% cân nặng, vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt. Hãy kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi.}{Mạng nơ-ron cho 0,30, vừa vượt ngưỡng 0,29. Gradient boosting cho 0,28, dưới ngưỡng 0,31. Thời gian: 14,0 giây}{Hồ sơ nằm sát ranh giới. Hệ thống nói thẳng là chưa chắc, không chọn một bên}
+\subsubsection{Kịch bản 7: xin lịch tập}
+\def\tenkb{Kịch bản 7: xin lịch tập}\demotab{``Lập lịch tập 7 ngày cho người 60 tuổi bị tiểu đường và đau khớp gối''}{Rule $\rightarrow$ Planner $\rightarrow$ Knowledge $\rightarrow$ Knowledge Graph $\rightarrow$ Learning $\rightarrow$ Response}{Công cụ lập kế hoạch nhận ra ``đau khớp gối'' nên thay đi bộ nhanh bằng đi bộ trong nước hoặc đi chậm, thay tạ bằng bài ngồi kéo dây thun}{Không có khái niệm nào khớp}{Người tiểu đường nên vận động bao nhiêu? (ADA 2026); Bộ Y tế, QĐ 5481, trang 29 và 30; Hoạt động thể lực cho người đái tháo đường típ 2 (Bộ Y tế Việt Nam, QĐ 5481) và 1 đoạn nữa}{Bảng bảy ngày ở hình \ref{fig:lichtap}, kèm lưu ý: tránh chạy, nhảy, leo cầu thang; khoan tập khi đường huyết trên 14 mmol/L hoặc dưới 5,5 mmol/L}{Bộ Y tế: 150 phút mỗi tuần, tập kháng lực 2--3 lần, thể dục dưới nước hợp với người thoái hóa khớp. Thời gian: khoảng một giây}{Không qua LLM nên lần nào cũng như nhau. Yếu điểm: lịch chưa tính sức của từng người}
