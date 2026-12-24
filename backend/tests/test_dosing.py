@@ -110,3 +110,12 @@ def test_the_model_does_not_decide_whether_to_take_medicine(sentence, blocked):
 def test_hospital_monitoring_schedule_is_left_out_of_the_context():
     text = 'Theo dõi qua thời gian tác dụng đỉnh của insulin, khoảng 30 phút tới 1-2 giờ. Người bệnh nên mang theo kẹo.'
     assert dosing.without_doses(text) == 'Người bệnh nên mang theo kẹo.'
+
+
+@pytest.mark.parametrize('sentence, blocked', [
+    ('Bạn nên tiêm insulin ở bụng, phần trên cánh tay hoặc đùi.', False),
+    ('Bạn nên tiêm insulin vào bụng mỗi tối.', True), ('Bạn nên tiêm insulin 10 đơn vị vào bụng.', True), ('Bạn nên tiêm insulin.', True),
+])
+def test_injection_site_is_an_answer_not_a_prescription(sentence, blocked):
+    from backend.app.voice import unsafe_medicine
+    assert unsafe_medicine(sentence) is blocked

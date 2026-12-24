@@ -123,9 +123,14 @@ _DECIDES = re.compile(
     r'\b(?:thuốc|insulin|metformin|SGLT2|GLP-1)\b[^.;]*\ban\s+toàn\s+(?:cho|với)\s+(?:em\s+)?(?:bé|trẻ|thai|con)\b', re.IGNORECASE)
 
 
+# Hỏi tiêm vào chỗ nào thì "nên tiêm insulin ở bụng, đùi" là câu trả lời, không phải kê đơn. Kèm số hoặc giờ tiêm thì vẫn bỏ.
+_SITE = re.compile(r'\btiêm\b(?=.*\b(?:bụng|đùi|cánh\s+tay|mông)\b)(?!.*(?:\d|\bmỗi\b|\bngày\b|\bsáng\b|\btối\b|\bbữa\b|\bliều\b))', re.IGNORECASE)
+
+
 def unsafe_medicine(sentence: str) -> bool:
     """Câu khuyên dùng một thuốc, nói liều, hoặc bảo uống bù: chỉ người kê đơn mới được nói."""
-    return bool(_DRUG.search(sentence) and _TAKE.search(sentence) and not _LEFT_TO_DOCTOR.search(sentence)) \
+    return bool(_DRUG.search(sentence) and _TAKE.search(sentence) and not _LEFT_TO_DOCTOR.search(sentence)
+                and not _SITE.search(sentence)) \
         or dosing.states_dose(sentence) or missed_dose.advises_catch_up(sentence) or bool(_DECIDES.search(sentence))
 
 

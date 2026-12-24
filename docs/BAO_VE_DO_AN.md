@@ -1,6 +1,8 @@
 # Sổ tay bảo vệ
 
-Mở thư mục này trong VS Code để bấm được các đường dẫn. Số liệu lấy từ bản đang chạy ngày 24/12/2026.
+Cách show từng bước trước mặt thầy: [KICH_BAN_DEMO.md](KICH_BAN_DEMO.md).
+
+Mở thư mục này trong VS Code để bấm được các đường dẫn. Số liệu lấy từ bản đang chạy ngày 25/12/2026.
 
 ## Trước giờ bảo vệ
 
@@ -36,13 +38,13 @@ Hỏi ở trang quản lý, mục Hỏi thử, thì thấy được từng Agent
 
 Chín Agent chia theo cách ra quyết định:
 
-- Dùng luật: Rule Agent [agents.py:61](../backend/app/agents.py:61), Conversation Agent [agents.py:38](../backend/app/agents.py:38), Planner [planner.py:43](../backend/app/planner.py:43).
+- Dùng luật: Rule Agent [agents.py:62](../backend/app/agents.py:62), Conversation Agent [agents.py:39](../backend/app/agents.py:39), Planner [planner.py:43](../backend/app/planner.py:43).
 - Dùng mô hình tự huấn luyện: Prediction Agent [prediction.py:127](../backend/app/prediction.py:127), Learning Agent [learning.py:56](../backend/app/learning.py:56).
-- Đọc Neo4j: Knowledge Agent [rag.py:187](../backend/app/rag.py:187), Knowledge Graph Agent [knowledge_graph.py:168](../backend/app/knowledge_graph.py:168).
-- Dùng LLM: Response Agent [rag.py:302](../backend/app/rag.py:302).
-- Coordinator là đồ thị LangGraph [main.py:579](../backend/app/main.py:579), chọn bước tiếp theo ở [main.py:516](../backend/app/main.py:516).
+- Đọc Neo4j: Knowledge Agent [rag.py:189](../backend/app/rag.py:189), Knowledge Graph Agent [knowledge_graph.py:168](../backend/app/knowledge_graph.py:168).
+- Dùng LLM: Response Agent [rag.py:313](../backend/app/rag.py:313).
+- Coordinator là đồ thị LangGraph [main.py:582](../backend/app/main.py:582), chọn bước tiếp theo ở [main.py:519](../backend/app/main.py:519).
 
-Các Agent không gọi nhau trực tiếp mà cùng đọc và ghi một trạng thái chung [agents.py:12](../backend/app/agents.py:12).
+Các Agent không gọi nhau trực tiếp mà cùng đọc và ghi một trạng thái chung [agents.py:13](../backend/app/agents.py:13).
 
 Cảm nhận khi làm: khung "cảm nhận, suy luận, hành động" trong sách của Russell và Norvig năm 1995 vẫn đúng. Rule Agent và Planner cảm nhận, Coordinator suy luận, Response Agent hành động. LLM chỉ thay phần viết ngôn ngữ, còn chỗ nguy hiểm như cấp cứu và liều thuốc vẫn để luật quyết định.
 
@@ -73,7 +75,7 @@ Chọn một trong bốn, kể bằng lỗi thật đã gặp:
 
 - LLM bịa số. Hỏi đường huyết bình thường, nó viết "70–99 mg/dL" dù tài liệu không có số 70. Từ đó có Number Guard [number_guard.py:246](../backend/app/number_guard.py:246): con số không có trong tài liệu thì bỏ câu.
 - LLM tự mâu thuẫn khi đọc chỉ số. Nó xếp 135 mg/dL vào "tiền đái tháo đường" rồi câu sau nói vượt ngưỡng chẩn đoán. Giờ code tự so chỉ số với ngưỡng [tools.py:321](../backend/app/tools.py:321), LLM chỉ giải thích tiếp.
-- LLM nói đúng số nhưng sai mức. Nó viết "7,0 mmol/L là ngưỡng tiền đái tháo đường" và bộ đo vẫn chấm đạt; em chỉ thấy khi đọc lại từng câu. Giờ con số hay hỏi có câu soạn sẵn [key_facts.py:69](../backend/app/key_facts.py:69), và số gắn sai mức thì bỏ câu [number_guard.py:237](../backend/app/number_guard.py:237).
+- LLM nói đúng số nhưng sai mức. Nó viết "7,0 mmol/L là ngưỡng tiền đái tháo đường" và bộ đo vẫn chấm đạt; em chỉ thấy khi đọc lại từng câu. Giờ con số hay hỏi có câu soạn sẵn [key_facts.py:128](../backend/app/key_facts.py:128), và số gắn sai mức thì bỏ câu [number_guard.py:237](../backend/app/number_guard.py:237).
 - Neo4j làm hai việc: giữ vector để tìm tài liệu và giữ đồ thị để tra quan hệ.
 
 ### 5. Deep learning ở đâu
@@ -88,17 +90,17 @@ Chọn một trong bốn, kể bằng lỗi thật đã gặp:
 
 | Mô hình | ROC-AUC | Gọi từ |
 |---|---|---|
-| MLP, 4 chỉ số, và gradient boosting làm ý kiến thứ hai | 0,956 và 0,952 | Chat, [main.py:397](../backend/app/main.py:397) |
+| MLP, 4 chỉ số, và gradient boosting làm ý kiến thứ hai | 0,956 và 0,952 | Chat, [main.py:400](../backend/app/main.py:400) |
 | CNN, 15 chỉ số | 0,958 | Trang Đánh giá mô hình, [main.py:247](../backend/app/main.py:247) |
 | MLP BRFSS | 0,764 | Trang Đánh giá mô hình |
 | MLP UCI | 0,923 | Trang Đánh giá mô hình |
-| DQN | bằng luật tham lam | Chat, [main.py:476](../backend/app/main.py:476), và trang Mô phỏng RL |
+| DQN | bằng luật tham lam | Chat, [main.py:479](../backend/app/main.py:479), và trang Mô phỏng RL |
 
 ### 7. Agent nối với RAG và Neo4j thế nào
 
-1. [main.py:444](../backend/app/main.py:444) gọi `rag.retrieve`: bge-m3 biến câu hỏi thành vector, một câu Cypher tính độ giống và lấy 3 đoạn gần nhất từ ngưỡng 0,53.
-2. Có tài liệu rồi thì [main.py:459](../backend/app/main.py:459) nhận ra khái niệm trong câu hỏi, lấy quan hệ và kéo thêm tài liệu gốc.
-3. [main.py:501](../backend/app/main.py:501) gom tài liệu, quan hệ và kết quả công cụ, đưa cho Response Agent.
+1. [main.py:447](../backend/app/main.py:447) gọi `rag.retrieve`: bge-m3 biến câu hỏi thành vector, một câu Cypher tính độ giống và lấy 3 đoạn gần nhất từ ngưỡng 0,53.
+2. Có tài liệu rồi thì [main.py:462](../backend/app/main.py:462) nhận ra khái niệm trong câu hỏi, lấy quan hệ và kéo thêm tài liệu gốc.
+3. [main.py:504](../backend/app/main.py:504) gom tài liệu, quan hệ và kết quả công cụ, đưa cho Response Agent.
 
 ### 8. Từ giao diện xuống Agent
 
@@ -106,9 +108,9 @@ Chọn một trong bốn, kể bằng lỗi thật đã gặp:
 |---|---|
 | Gõ câu hỏi | [Chat.tsx:22](../frontend/src/Chat.tsx:22) |
 | Gửi đi | [useChat.ts:56](../frontend/src/useChat.ts:56) |
-| API nhận | [main.py:708](../backend/app/main.py:708) |
-| Chạy các Agent, báo tiến độ từng bước | [main.py:728](../backend/app/main.py:728) |
-| Viết và soát từng câu | [main.py:778](../backend/app/main.py:778) |
+| API nhận | [main.py:720](../backend/app/main.py:720) |
+| Chạy các Agent, báo tiến độ từng bước | [main.py:741](../backend/app/main.py:741) |
+| Viết và soát từng câu | [main.py:791](../backend/app/main.py:791) |
 | Hiện lên màn hình | [AssistantBubble.tsx:25](../frontend/src/AssistantBubble.tsx:25) |
 
 ## Câu hỏi thêm
@@ -123,7 +125,7 @@ Chọn một trong bốn, kể bằng lỗi thật đã gặp:
 
 **Sao không fine-tune LLM?** Chưa có bộ hội thoại y khoa tiếng Việt được bác sĩ duyệt. Dùng RAG thì sửa tri thức chỉ cần nạp lại tài liệu.
 
-**Thêm tài liệu mới thì phải làm gì?** Thả PDF vào trang quản lý, vài giây sau hỏi được ngay. Việc nặng chạy ở tiến trình riêng nên người khác vẫn hỏi bình thường ([library.py:30](../backend/app/library.py:30)).
+**Thêm tài liệu mới thì phải làm gì?** Thả PDF vào trang quản lý, vài giây sau hỏi được ngay. Việc nặng chạy ở tiến trình riêng nên người khác vẫn hỏi bình thường ([library.py:50](../backend/app/library.py:50)).
 
 **PDF mới có tự thành quan hệ trong đồ thị không?** Không. Đoạn mới được nối với khái niệm đã có. Quan hệ y khoa mới phải do người thêm ở mục Đồ thị, vì để LLM tự rút quan hệ mà không ai duyệt thì dễ sai.
 
@@ -131,7 +133,7 @@ Chọn một trong bốn, kể bằng lỗi thật đã gặp:
 
 **Ngưỡng 0,53 lấy ở đâu?** Đo trên bộ câu hỏi thử: câu trong chủ đề thấp nhất 0,567, câu ngoài chủ đề cao nhất 0,501. Vẫn có câu lọt, như "Giá xe máy Honda có làm tăng đường huyết không?" (0,561).
 
-**Gõ không dấu có hiểu không?** Có, hệ thống khôi phục dấu trước khi tìm ([diacritics.py](../backend/app/diacritics.py)). Luật cấp cứu có mẫu riêng cho câu không dấu ([agents.py:86](../backend/app/agents.py:86)): "me toi hon me roi" từng lọt, giờ bị chặn.
+**Gõ không dấu có hiểu không?** Có, hệ thống khôi phục dấu trước khi tìm ([diacritics.py](../backend/app/diacritics.py)). Luật cấp cứu có mẫu riêng cho câu không dấu ([agents.py:87](../backend/app/agents.py:87)): "me toi hon me roi" từng lọt, giờ bị chặn.
 
 **Tài liệu ai duyệt?** Tự đối chiếu với bản gốc của Bộ Y tế và ADA. Chưa có bác sĩ thẩm định, phải nói thẳng.
 

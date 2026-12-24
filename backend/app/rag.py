@@ -444,9 +444,16 @@ UNSURE_REPLY = 'Phần này tôi không nắm chắc nên không trả lời đ�
 
 # Kho chỉ có tài liệu về huyết áp CAO. Tìm theo nghĩa vẫn ra các đoạn đó cho câu hỏi về huyết áp THẤP, rồi LLM suy ngược lại
 # ("huyết áp thấp không nguy hiểm như huyết áp cao"). Hỏi việc nào thì phải có đoạn nói đúng việc đó mới trả lời.
+CARRY, STORE = 'mang thuốc khi đi xa', 'cất giữ thuốc'
+_MEDICINE = r'\b(?:insulin|metformin|but tiem|thuoc(?! la\b))'
 _MUST_MENTION = (
     ('huyết áp thấp', re.compile(r'\bhuyet ap (?:(?!cao\b)\w+ ){0,4}?(?:thap|tut)\b|\btut huyet ap\b'),
      re.compile(r'huyết\s+áp\s+thấp|tụt\s+huyết\s+áp|hạ\s+huyết\s+áp\s+tư\s+thế', re.IGNORECASE)),
+    # Hỏi mang insulin lên máy bay mà chỉ tìm được đoạn về cách tiêm, LLM từng tự thêm "không cần bảo quản lạnh".
+    (CARRY, re.compile(rf'(?=.*{_MEDICINE})(?=.*\b(?:may bay|chuyen bay|hanh ly|du lich|di xa)\b)'),
+     re.compile(r'máy\s+bay|chuyến\s+bay|hành\s+lý|du\s+lịch|đi\s+xa', re.IGNORECASE)),
+    (STORE, re.compile(rf'(?=.*{_MEDICINE})(?=.*\b(?:bao quan|cat giu|tu lanh|ngan (?:mat|da)|nhiet do phong|de (?:o )?(?:dau|ngoai))\b)'),
+     re.compile(r'bảo\s+quản|tủ\s+lạnh|ngăn\s+(?:mát|đá)|nhiệt\s+độ\s+phòng', re.IGNORECASE)),
 )
 
 
@@ -458,6 +465,9 @@ def uncovered_topic(question: str, sources: list[dict]) -> str | None:
 
 
 def uncovered_reply(topic: str) -> str:
+    if topic in (CARRY, STORE):
+        return (f'Phần {topic} tôi không nắm chắc nên không trả lời đại. Bạn xem tờ hướng dẫn trong hộp thuốc, '
+                'hoặc hỏi dược sĩ hay bác sĩ đang điều trị trước khi làm theo.')
     return f'Phần về {topic} tôi không nắm chắc nên không trả lời đại. Bạn nên hỏi bác sĩ, và đi khám sớm nếu đang thấy mệt, choáng hoặc chóng mặt.'
 
 

@@ -49,6 +49,19 @@ def test_low_blood_pressure_needs_its_own_document(question, topic):
     assert rag.uncovered_topic(question, HIGH_BP + [{'text': 'Huyết áp thấp là dưới 90/60 mmHg.'}]) is None
 
 
+INJECTION = [{'text': 'Insulin chỉ được tiêm dưới da, vị trí tiêm là ở bụng, phần trên cánh tay, đùi.'}]
+
+
+@pytest.mark.parametrize('question, topic', [
+    ('Đi máy bay thì mang insulin thế nào?', rag.CARRY), ('di du lich mang thuoc tieu duong the nao', rag.CARRY),
+    ('Insulin bảo quản ở đâu?', rag.STORE), ('thuốc tiểu đường để ngoài tủ lạnh được không?', rag.STORE),
+    ('Đi máy bay thì ăn gì?', None), ('Tiêm insulin ở đâu?', None), ('Hút thuốc lá khi đi du lịch có sao không?', None),
+])
+def test_carrying_and_storing_medicine_needs_its_own_document(question, topic):
+    assert rag.uncovered_topic(question, INJECTION) == topic
+    assert rag.uncovered_topic(question, INJECTION + [{'text': 'Đi máy bay thì để insulin trong hành lý xách tay. Bảo quản trong tủ lạnh.'}]) is None
+
+
 def test_uncovered_question_never_reaches_the_model():
     state = main.finish_node({'question': 'Huyết áp thấp có nguy hiểm không?', 'sources': HIGH_BP, 'tool_sources': [], 'notices': []})
     assert state['complete'] and state['sources'] == [] and 'không nắm chắc' in state['notices'][0]
