@@ -24,10 +24,11 @@ Nhãn của NHANES và BRFSS là câu trả lời cho câu hỏi ``bác sĩ đã
 \item Các bước điền chỗ trống, chuẩn hóa và mã hóa chỉ học tham số từ phần học.
 \end{itemize}
 
+\needspace{10\baselineskip}
 \subsubsection{Kiến trúc và huấn luyện}
 Có hai loại mạng được thử. Mạng tích chập một chiều (CNN 1D) nhận các chỉ số đã chuẩn hóa, xếp thành một dãy:
 \begin{center}
-Conv1d(1$\rightarrow$16) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Linear(32) $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(1) $\rightarrow$ sigmoid
+Conv1d(1$\rightarrow$16) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Linear(32) $\rightarrow$ ReLU $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(1) $\rightarrow$ sigmoid
 \end{center}
 Mạng nhiều lớp (MLP) có hai lớp ẩn 64 và 32 nút. Prediction Agent trong chat dùng MLP, vì nó cao nhất trên tập chọn mô hình, dù hơn CNN tốt nhất không đáng kể. Bản 15 chỉ số dùng CNN.
 

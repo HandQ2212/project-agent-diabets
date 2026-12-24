@@ -81,6 +81,16 @@
 \definecolor{nlXam}{RGB}{238,236,231}
 \definecolor{nlMuc}{RGB}{58,56,50}
 
+% ---------- Giữ chỗ cuối trang ----------
+% Bản gốc của \needspace luôn đặt một chỗ ngắt "hấp dẫn", nên trang hay bị cắt sớm. Bản này chỉ ngắt khi thật sự thiếu chỗ.
+\makeatletter
+\renewcommand{\needspace}[1]{\par\if@nobreak\else\penalty0\relax
+  \begingroup\setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\break\fi\endgroup\fi}
+\makeatother
+\pretocmd{\subsection}{\needspace{5\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\needspace{5\baselineskip}}{}{}
+
 % ---------- Khung mã nguồn ----------
 \usepackage{listings}
 \lstset{language=Python,basicstyle=\ttfamily\footnotesize,keywordstyle=\bfseries,commentstyle=\itshape,stringstyle={},

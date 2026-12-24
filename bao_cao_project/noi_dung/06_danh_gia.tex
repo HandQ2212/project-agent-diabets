@@ -28,7 +28,7 @@ Phần này được đo theo cùng cách. 36 câu hỏi và điều mong đợi
 Để biết câu lạ thì sao, LLM sinh 40 câu với hoàn cảnh khác nhau, không ai đọc trước, và mỗi câu chỉ chạy một lần. Đợt một sai 4 trên 20 câu, cả bốn đều do LLM viết: nói nước dừa không có đường, bảo người đang buồn nôn ``chưa cần dùng thuốc'', chép lịch theo dõi trong bệnh viện cho người ở nhà, và nói thuốc an toàn khi cho con bú. Bốn lỗi được sửa rồi mới sinh đợt hai. Đợt hai sai 1 trên 20 câu: tính nhầm tổng số phút tập trong tuần. Lỗi này cũng đã sửa nhưng điểm giữ nguyên. Tính cả hai đợt: \textbf{21 đạt, 14 thiếu ý, 5 sai trên 40 câu}. Phần lớn câu thiếu ý là hệ thống nói không nắm chắc, hoặc trả lời đúng ý chung mà bỏ qua một chi tiết người dùng kể.
 
 \subsection{Những lỗi đã gặp}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.30\linewidth}@{}}
 \caption{Các lỗi chính và cách xử lý}\\
 \toprule
 \textbf{Lỗi} & \textbf{Nguyên nhân} & \textbf{Cách sửa}\\\midrule\endfirsthead
@@ -40,17 +40,17 @@ Nói 7,0 mmol/L là ngưỡng tiền đái tháo đường & Số đúng, gắn 
 Nói mục tiêu của thai phụ cho người 55 tuổi & Đoạn cắt từ PDF mất tiêu đề ``trong thai kỳ'' & Đọc lại PDF theo mục, mỗi đoạn ghi nhóm người áp dụng\\
 Câu ``dùng metformin mấy viên'' không bị chặn & Luật chỉ có ``uống mấy viên'' & Mở rộng mẫu câu, có kiểm thử\\
 Đường huyết 250 đo sau bữa tối bị coi là lúc đói & Chỉ đọc chữ đứng trước con số & Đọc cả phần sau con số\\
-Trả lời dài, lặp ``Theo Bộ Y tế\dots Theo ADA\dots'' & Prompt bắt ghi nguồn ở từng câu & Viết lại cách trả lời, đưa nguồn vào phần các bước xử lý\\
+Trả lời dài, lặp ``Theo Bộ Y tế\dots Theo ADA\dots'' & Prompt bắt ghi nguồn ở từng câu & Viết lại cách trả lời, chuyển nguồn sang phần các bước\\
 Gõ không dấu ``me toi hon me'' không được nhận là cấp cứu & Luật chỉ có mẫu có dấu & Thêm mẫu không dấu và kiểm thử\\
 Hỏi thuốc đau dạ dày, LLM khuyên uống metformin & Tài liệu gần nhất nói về metformin & Chặn câu hỏi xin thuốc, bỏ câu LLM khuyên dùng thuốc có tên\\
 Đường huyết 145 ở mức chẩn đoán, LLM viết tiếp ``huyết áp 145 trong giới hạn bình thường'' & LLM lẫn hai loại chỉ số & Code đã nói mức thì LLM không được xếp mức lại\\
 Khát nhiều, tiểu nhiều, sụt cân mà LLM khuyên chờ hai tuần & Không có bước nhận ra dấu hiệu & Code nhận ra và khuyên xét nghiệm sớm\\
-Quên uống thuốc, LLM bảo ``uống ngay khi nhớ ra'' & LLM tự nghĩ ra & Rule Agent trả lời bằng câu soạn sẵn, bỏ mọi câu khuyên dùng bù\\
+Quên thuốc, LLM bảo ``uống ngay khi nhớ ra'' & LLM tự nghĩ ra & Rule Agent trả lời bằng câu soạn sẵn\\
 Hỏi cách dùng insulin, LLM đọc cả liều dành cho bác sĩ & Phụ lục của Bộ Y tế có bảng liều & Bỏ câu nói liều khỏi tài liệu và khỏi câu trả lời\\
 Đường huyết 15 mmol/L vẫn khuyên đi tập & LLM không so được số với mốc & Code so với mốc 5,5 và 14 mmol/L\\
 Người ăn chay được gợi ý ăn cá & LLM chép câu mẫu về đạm nạc & Code ghép thực đơn, lọc theo thành phần món\\
 ``Tôi nên ăn gì'' bị hiểu là hỏi bữa tối & Bỏ dấu thì ``tôi'' và ``tối'' giống nhau & Chữ ``tối'' chỉ nhận từ câu còn dấu\\
 Khuyên người BMI 22 giảm cân & Lời khuyên chung cho tiền đái tháo đường & Code xét BMI trước khi khuyên\\
-``Đường huyết sau ăn 2 giờ bình thường là bao nhiêu?'' bị báo là hạ đường huyết & Đọc nhầm ``2 giờ'' thành 2 mmol/L & Nhận ra số giờ, số lần, típ bệnh; rà lại 938 câu có sẵn trong dự án\\
+``Đường huyết sau ăn 2 giờ bình thường là bao nhiêu?'' bị báo là hạ đường huyết & Đọc nhầm ``2 giờ'' thành 2 mmol/L & Nhận ra số giờ, số lần, típ bệnh; rà lại 938 câu\\
 ``HbA1c 7\% có phải tiểu đường không?'' vẫn chạy bước dự đoán & Planner hiểu nhầm là hỏi về bản thân & Chưa sửa. Hệ thống hỏi thêm chỉ số, không gây sai\\\bottomrule
 \end{longtable}

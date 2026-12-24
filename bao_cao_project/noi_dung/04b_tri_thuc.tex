@@ -71,7 +71,7 @@ Tìm theo nghĩa đôi khi lấy nhầm đoạn khi câu hỏi quá ngắn. Know
 
 \subsubsection{Năm truy vấn Cypher}\label{sec:cypher}
 \begin{enumerate}
-\item Quan hệ của các khái niệm có trong câu hỏi, Knowledge Graph Agent dùng ở mỗi lượt:
+\item Quan hệ của các khái niệm có trong câu hỏi, Knowledge Graph Agent dùng khi đã tìm được tài liệu liên quan:
 \begin{verbatim}
 MATCH (a:Entity)-[r]->(b:Entity)
 WHERE a.id IN $ids OR b.id IN $ids

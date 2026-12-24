@@ -1,6 +1,6 @@
 # Báo cáo đồ án
 
-Bản mới nhất: `projectThi_CT_04_hainn.277.pdf`. Các file `v2`, `v3` và `project01_CT_04_hainn.277.pdf` là bản đã nộp trước đó, giữ lại để đối chiếu.
+Bản mới nhất: `projectThi_CT_04_hainn.pdf`. Các file `v2`, `v3` và `project01_CT_04_hainn.277.pdf` là bản đã nộp trước đó, giữ lại để đối chiếu.
 
 | Thư mục, file | Nội dung |
 |---|---|
