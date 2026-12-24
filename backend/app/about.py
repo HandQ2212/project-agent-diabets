@@ -32,7 +32,7 @@ KB_ACQUIRE_TIMEOUT_S = 2.5
 NOT_FOR_DIAGNOSIS = 'Chỉ dùng cho học tập; không dùng để sàng lọc, chẩn đoán hay quyết định điều trị.'
 
 
-def _num(value, digits: int = 4):
+def _num(value, digits: int = 6):   # web làm tròn 3 số; làm tròn trước ở 4 số thì 0,76847 thành 0,769
     """Số hữu hạn làm tròn; None/NaN/kiểu lạ → None."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         return None
@@ -118,7 +118,7 @@ def _read_nhanes15_report(report: dict) -> dict:
 
 
 def _read_v2_report(report: dict) -> dict:
-    """nhanes_research / nhanes15_research (ml/train_nhanes_v2.py): test_selected tại selected_threshold."""
+    """nhanes_research / nhanes15_research (ml/train_nhanes_v2.py, train_nhanes_v3.py): test_selected tại selected_threshold."""
     test, sizes = report['test_selected'], report.get('sizes') or {}
     lr = (report.get('test_baselines') or {}).get('logistic_regression') or {}
     matrix = _matrix(test.get('confusion_matrix'))
@@ -145,14 +145,15 @@ MODEL_SPECS = [
                      'HbA1c và glucose là chính các xét nghiệm chẩn đoán nên mô hình dựa nhiều vào hai biến này.',
                      'Chu kỳ kiểm tra 2021–2023 đã được xem một lần ở notebook 09 (với HistGradientBoosting); '
                      'không dùng trọng số khảo sát; chưa kiểm định lâm sàng hay trên người Việt Nam.', NOT_FOR_DIAGNOSIS]},
-    {'kind': 'nhanes_research', 'dir': 'nhanes4_v2', 'reader': _read_v2_report,
-     'name': 'NHANES rút gọn (4 chỉ số, tool của chat)', 'architecture': 'Học sâu (MLP/CNN 1D)',
+    {'kind': 'nhanes_research', 'dir': 'nhanes4_v3', 'reader': _read_v2_report,
+     'name': 'NHANES rút gọn (dùng trong chat)', 'architecture': 'Học sâu (MLP/CNN 1D)',
      'dataset': {'name': 'NHANES Hoa Kỳ', 'cycles': ['2005–2018 (huấn luyện, 7 chu kỳ)', '2021–2023 (kiểm tra)'],
                  'label': 'Tự khai đã từng được chẩn đoán (DIQ010)'},
      'limitations': ['Nhãn là tự khai đã từng được chẩn đoán (DIQ010), không phải xét nghiệm xác nhận.',
                      'HbA1c và glucose là chính các xét nghiệm chẩn đoán nên mô hình dựa nhiều vào hai biến này.',
-                     'Chu kỳ kiểm tra 2021–2023 đã được xem một lần ở notebook 09 (với HistGradientBoosting); '
-                     'không dùng trọng số khảo sát; chưa kiểm định lâm sàng hay trên người Việt Nam.', NOT_FOR_DIAGNOSIS]},
+                     'Chạy được khi thiếu đường huyết lúc đói hoặc thiếu HbA1c, nhưng kém chính xác hơn; số ở bảng này là khi có đủ hai xét nghiệm.',
+                     'Gradient boosting làm ý kiến thứ hai: hai bên khác nhau thì chat nói là chưa chắc.',
+                     'Tập kiểm tra 2021–2023 đã dùng cho bản trước; chưa kiểm định lâm sàng hay trên người Việt Nam.', NOT_FOR_DIAGNOSIS]},
     {'kind': 'brfss', 'dir': 'brfss', 'reader': _read_mlp_report,
      'name': 'BRFSS (khảo sát lối sống)', 'architecture': 'MLP',
      'dataset': {'name': 'BRFSS (CDC)', 'cycles': ['2021', '2022', '2023'],

@@ -45,6 +45,13 @@ def has_diacritics(text: str) -> bool:
     return strip_diacritics(unicodedata.normalize('NFC', text)) != unicodedata.normalize('NFC', text)
 
 
+def mostly_unaccented(text: str) -> bool:
+    """Câu gõ lẫn lộn: có dấu nhưng chưa tới 60% số từ mang dấu. Câu tiếng Việt gõ đủ dấu thường vượt mức này."""
+    words = [w for w in _WORD.findall(text) if w.isalpha()]
+    marked = sum(has_diacritics(w) for w in words)
+    return 0 < marked < 0.6 * len(words)
+
+
 def parse_base_vocabulary(lines: Iterable[str]) -> dict[str, str]:
     """{cụm không dấu: cụm có dấu} từ các dòng của file từ vựng nền (bỏ dòng trống và '#').
 

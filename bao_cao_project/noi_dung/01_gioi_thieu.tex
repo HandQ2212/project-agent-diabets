@@ -1,0 +1,22 @@
+\section{Giới thiệu}
+\subsection{Bài toán}
+Người vừa cầm tờ kết quả xét nghiệm thường có hai câu hỏi: con số này nghĩa là gì, và giờ phải làm gì. Tìm trên mạng thì ra hàng chục trang, mỗi trang một mức, nhiều trang nói về người đã mắc bệnh chứ không phải người đang lo. Hỏi một mô hình ngôn ngữ lớn thì câu trả lời trôi chảy nhưng không biết con số nào là thật.
+
+Project Diabetes là trang web trả lời hai câu hỏi đó cho bệnh đái tháo đường. Người dùng viết như đang nói chuyện: kể triệu chứng, đưa chỉ số, hỏi về ăn uống hay vận động. Hệ thống trả lời như một bác sĩ nói với người bệnh, bằng tiếng Việt, ngắn và đi thẳng vào việc.
+
+\subsection{Mục tiêu}
+\begin{enumerate}
+\item Xây dựng một hệ đa Agent, trong đó mỗi Agent lo một việc và có thể kiểm tra riêng.
+\item Huấn luyện mô hình học sâu trên dữ liệu khảo sát y tế thật và dùng nó làm một Agent.
+\item Lưu tri thức trong Neo4j, vừa là đồ thị vừa là kho tìm kiếm theo nghĩa, và dùng kho đó để trả lời.
+\item Có một Agent học tăng cường và một Agent luật.
+\item Chạy được thật: giao diện, API, cơ sở dữ liệu và mô hình cùng khởi động bằng một lệnh.
+\end{enumerate}
+
+\subsection{Phạm vi}
+Hệ thống giải thích, không khám bệnh. Nó không kê thuốc, không nói liều, không kết luận ai mắc bệnh. Gặp dấu hiệu cấp cứu, nó bảo gọi 115 và dừng.
+
+Kho tri thức được soạn từ hướng dẫn của Bộ Y tế, Hiệp hội Đái tháo đường Hoa Kỳ (ADA), WHO, CDC và NIDDK, và đã được đối chiếu từng con số với bản gốc. Chưa có bác sĩ nào thẩm định. Dữ liệu huấn luyện là của Hoa Kỳ, Bangladesh và Nhật, chưa có dữ liệu người Việt.
+
+\subsection{Bố cục}
+Báo cáo đi theo dàn ý giảng viên đưa ra: hệ đa Agent (\chuong{2}), kiến trúc tổng quan (\chuong{3}), từng thành phần (\chuong{4}), mã nguồn và demo (\chuong{5}). \chuong{6} trình bày cách đánh giá và các lỗi đã gặp. \chuong{7} nói về giới hạn. Phần trả lời các câu hỏi vấn đáp 39 đến 51 ở \chuong{8}.

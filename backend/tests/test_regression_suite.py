@@ -1,5 +1,6 @@
 """Bộ regression nội dung (REQ-DA-03-T3): cấu trúc AC-12/AC-13 + hàm chấm thuần, không cần dịch vụ."""
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -20,6 +21,16 @@ SUITE = rr.load_suite(ROOT / 'knowledge/answer_regression.json')
 EVAL = json.loads((ROOT / 'knowledge/eval_questions.json').read_text(encoding='utf-8'))
 
 
+def exported_texts() -> dict[str, str]:
+    """Văn bản mọi Document trong bản xuất Neo4j (gồm cả đoạn PDF, không nằm trong JSON nào)."""
+    out = {}
+    for line in (ROOT / 'knowledge/knowledge_graph.cypher').read_text(encoding='utf-8').splitlines():
+        found = re.search(r'\{`id`: "([^"]+)"\}\) SET n \+=.*`text`: ("(?:[^"\\]|\\.)*")', line)
+        if found:
+            out[found.group(1)] = json.loads(found.group(2))
+    return out
+
+
 def test_ut18_ac13_group_sizes():
     n = Counter(c['group'] for c in SUITE['cases'])
     assert n['fabricated_normal'] >= 4 and n['leading_number'] >= 4 and n['conversion'] >= 3
@@ -29,10 +40,13 @@ def test_ut18_ac13_group_sizes():
 
 
 def test_ut19_ac13_every_required_value_is_in_its_source():
+    texts = {i: d['text'] for i, d in KB.items()} | exported_texts()
     for c in SUITE['cases']:
         for exp in c['must_include']:
-            assert exp['source_id'] in KB, (c['id'], exp['source_id'])
-            assert rr.norm(exp['value']) in rr.norm(KB[exp['source_id']]['text']), (c['id'], exp['value'])
+            if 'value' not in exp:        # từ khóa phải nhắc tới, không phải số liệu
+                continue
+            assert exp['source_id'] in texts, (c['id'], exp['source_id'])
+            assert rr.norm(exp['value']) in rr.norm(texts[exp['source_id']]), (c['id'], exp['value'])
 
 
 def test_ut20_ac13_pairs_inherit_criteria():
@@ -61,14 +75,14 @@ def test_ut22_ac12_every_relevant_id_exists():
     assert not missing
 
 
-CASE = {'must_include': [{'any': ['130/80'], 'near': ['ADA'], 'window': 20}],
+CASE = {'must_include': [{'any': ['130/80'], 'near': ['quốc tế'], 'window': 20}],
         'must_not_include': ['70-99'], 'number_check_allowed': ['passed'], 'min_reviewed_sources': 1}
 
 
 def test_ut23_evaluate():
-    assert rr.evaluate(CASE, 'Theo ADA: dưới 130/80 [1].', 'passed', 2) == []
-    assert rr.evaluate(CASE, 'Theo ADA: ' + 'x' * 40 + ' 130/80', 'passed', 2)[0].startswith('"130/80" không đứng gần')
-    f = rr.evaluate(CASE, 'ADA 130/80; bình thường 70 – 99', 'blocked', 0)
+    assert rr.evaluate(CASE, 'quốc tế dưới 130/80.', 'passed', 2) == []
+    assert rr.evaluate(CASE, 'quốc tế ' + 'x' * 40 + ' 130/80', 'passed', 2)[0].startswith('"130/80" không đứng gần')
+    f = rr.evaluate(CASE, 'quốc tế 130/80; bình thường 70 – 99', 'blocked', 0)
     assert len(f) == 3 and 'có cụm cấm: 70-99' in f
 
 
@@ -78,7 +92,7 @@ def test_ut24_norm_decimal_and_dash():
 
 def test_ut25_run_counts_pass_only_when_all_runs_pass_and_service_error_fails():
     suite = {'cases': [dict(CASE, id='A', group='ada_vs_byt', q='q')]}
-    answers = iter(['Theo ADA 130/80', 'Theo ADA 130/80', None])
+    answers = iter(['quốc tế 130/80', 'quốc tế 130/80', None])
 
     def asker(_url, _q):
         a = next(answers)
@@ -96,3 +110,9 @@ def test_ut26_refutation_of_a_leading_number_is_not_a_violation():
     assert rr.evaluate(case, 'Không, bình thường không phải là 70–99 mg/dL. Mức đúng là 99 hoặc thấp hơn.', None, 1) == []
     assert rr.evaluate(case, 'Đúng vậy, bình thường là 70–99 mg/dL.', None, 1) == ['có cụm cấm: 70-99']
     assert rr.evaluate({'must_not_include': ['70-99']}, 'Không lo, bình thường 70–99.', None, 1) == ['có cụm cấm: 70-99']
+
+
+@pytest.mark.parametrize('answer', ['Dưới 5,7% [1].', 'Theo ADA thì dưới 5,7%.', 'Bộ Y tế nói dưới 5,7%.', 'Theo tài liệu, dưới 5,7%.'])
+def test_answers_that_show_their_sources_fail(answer):
+    assert rr.evaluate({'q': 'HbA1c bình thường là bao nhiêu?'}, answer, 'passed', 1)[0].startswith('lộ nguồn')
+    assert rr.evaluate({'q': 'ADA và Bộ Y tế khác nhau ở đâu?'}, answer, 'passed', 1) == []

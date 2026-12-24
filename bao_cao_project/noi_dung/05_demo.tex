@@ -1,0 +1,66 @@
+\section{Mã nguồn và demo}
+\subsection{Mã nguồn}
+\begin{table}[H]\centering
+\caption{Bố cục mã nguồn}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.4cm}Y@{}}\toprule
+\textbf{Chỗ} & \textbf{Nội dung}\\\midrule
+\texttt{backend/app/main.py} & API, đồ thị LangGraph (\texttt{build\_graph}), các bước\\
+\texttt{backend/app/agents.py} & Rule Agent, Conversation Agent, trạng thái chung\\
+\texttt{backend/app/planner.py}, \texttt{tools.py} & Planner Agent, máy tính y khoa\\
+\texttt{backend/app/prediction.py} & Prediction Agent\\
+\texttt{backend/app/rag.py}, \texttt{knowledge\_graph.py} & Tìm tài liệu, tra đồ thị, prompt\\
+\texttt{backend/app/admin.py}, \texttt{library.py}, \texttt{knowledge\_admin.py} & Trang quản lý: đăng nhập, hàng đợi nạp tài liệu, thao tác trên Neo4j\\
+\texttt{backend/app/number\_guard.py}, \texttt{key\_facts.py}, \texttt{voice.py} & Soát số, câu soạn sẵn, soát lời\\
+\texttt{ml/} & Huấn luyện, nạp và xuất tri thức, đo câu trả lời\\
+\texttt{knowledge/} & Tài liệu, đồ thị, file Cypher, bộ câu hỏi đo\\
+\texttt{frontend/src/} & Giao diện React\\
+\texttt{notebooks/training/} & 11 notebook đã chạy, giữ nguyên kết quả\\\bottomrule
+\end{tabularx}\end{table}
+Kho mã: \url{https://github.com/HandQ2212/project-agent-diabets}.
+
+\subsection{Chạy hệ thống}
+\begin{verbatim}
+ollama pull qwen3:4b-instruct
+ollama pull bge-m3
+cp .env.example .env   # đổi mật khẩu mẫu, đặt ADMIN_PASSWORD
+docker compose up -d --build
+docker compose exec api python -m ml.seed_knowledge
+docker compose exec api python -m ml.seed_graph
+docker compose exec api python -m ml.ingest_pdf
+\end{verbatim}
+Ba lệnh cuối chỉ cần ở lần đầu. Trang người dùng mở ở cổng \texttt{WEB\_HOST\_PORT}, trang quản lý ở cổng \texttt{ADMIN\_HOST\_PORT}.
+
+\subsection{Trang người dùng}
+\fig{01_trang_chu.png}{.92}{Trang chủ}
+\fig{12_chan_cap_cuu.png}{.74}{Câu có dấu hiệu cấp cứu}
+
+\subsection{Trang quản lý}
+Trang này có địa chỉ và mật khẩu riêng. Ngoài việc thêm tài liệu, người quản lý xem và sửa được đồ thị, thử tìm để biết hệ thống chọn đoạn nào, hỏi thử kèm các bước của từng Agent, và xem số lượt hỏi mỗi ngày.
+\begin{figure}[H]\centering
+\caption{Trang Tri thức khi đang nạp một PDF}\label{fig:nap}
+\includegraphics[width=.74\linewidth]{11_quan_ly_tri_thuc.png}\end{figure}
+\fig{13_thu_tim.png}{.74}{Trang Thử tìm: đoạn vừa thêm đứng đầu và vượt ngưỡng}
+\fig{14_quan_ly_do_thi.png}{.74}{Trang Đồ thị}
+\fig{03_chat_va_truy_vet.png}{.92}{Trang Hỏi thử: câu trả lời kèm các bước của từng Agent}
+\fig{08_ket_qua_phan_loai.png}{.74}{Trang Đánh giá mô hình với một hồ sơ giả lập}
+\fig{09_ket_qua_rl.png}{.74}{Trang Mô phỏng RL}
+\fig{10_kien_truc.png}{.74}{Trang Kiến trúc}
+
+\needspace{24\baselineskip}
+\subsection{Sáu kịch bản}\label{sec:kichban}
+Các kịch bản dưới đây được chạy trên bản Docker ngày 24/12/2026. Câu trả lời được chép nguyên văn.
+\newcommand{\demotab}[8]{\begin{table}[H]\centering\expandafter\caption\expandafter{\tenkb}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}Y@{}}\toprule
+Câu hỏi & #1\\ Đường đi & #2\\ Công cụ & #3\\ Đồ thị & #4\\ Tài liệu & #5\\ Trả lời & #6\\ Bằng chứng & #7\\ Nhận xét & #8\\\bottomrule\end{tabularx}\end{table}}
+\subsubsection{Kịch bản 1: người dùng có đủ bốn chỉ số}
+\def\tenkb{Kịch bản 1: người dùng có đủ bốn chỉ số}\demotab{``Tôi 55 tuổi, BMI 31, đường huyết lúc đói 135 mg/dL, HbA1c 6,9\% thì sao?''}{Rule $\rightarrow$ Planner $\rightarrow$ Prediction $\rightarrow$ Knowledge $\rightarrow$ Knowledge Graph $\rightarrow$ Learning $\rightarrow$ Response}{Máy tính y khoa so ba chỉ số với ngưỡng; mạng nơ-ron và gradient boosting}{9 quan hệ, ví dụ: Chỉ số khối cơ thể (BMI) dùng để chẩn đoán Thừa cân, béo phì; Glucose huyết tương lúc đói dùng để chẩn đoán Tiền đái tháo đường}{Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA); Bộ Y tế Việt Nam: Mục tiêu HbA1c và theo dõi đường huyết; HbA1c là gì? Ý nghĩa và giới hạn của xét nghiệm HbA1c và 2 đoạn nữa}{Đường huyết lúc đói 135 mg/dL (ngưỡng từ 126 mg/dL) và HbA1c 6,9\% (ngưỡng từ 6,5\%) đều ở mức chẩn đoán đái tháo đường. BMI 31 thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Hai xét nghiệm cùng ở mức này là dấu hiệu rõ, bạn cần đi khám sớm. Bác sĩ sẽ xem có phải xét nghiệm lại không rồi mới kết luận. Các chỉ số bạn đưa giống với nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát, nên bạn đừng bỏ qua. Tôi khuyên bạn đi khám sớm tại cơ sở y tế, mang theo cả hai kết quả này. Bác sĩ có thể yêu cầu làm thêm xét nghiệm về thận, mắt và mỡ máu. Trong lúc chờ, hãy giảm nước ngọt và đồ ngọt, đi bộ đều mỗi ngày. Nếu xuất hiện khát nhiều, tiểu nhiều, sụt cân hoặc mệt lả, hãy đến khám ngay.}{Mạng nơ-ron cho 0,72, ngưỡng 0,29; gradient boosting cho 0,67, ngưỡng 0,45. Hai bên cùng kết luận. Mọi con số đều có trong tài liệu. Thời gian: 23,3 giây}{Code nói phần chỉ số, LLM nói phần nên làm gì. Không kết luận mắc bệnh mà bảo đi khám để bác sĩ kết luận}
+\subsubsection{Kịch bản 2: thiếu một xét nghiệm rồi bổ sung}
+\def\tenkb{Kịch bản 2: thiếu một xét nghiệm rồi bổ sung}\demotab{Lượt 1: ``Tôi 48 tuổi, cao 1m65 nặng 72kg, HbA1c 6,1\% có nguy cơ tiểu đường không?'' Lượt 2: ``Đường huyết lúc đói của tôi 118 mg/dL thì sao?''}{Như trên, chạy hai lượt}{Lượt 1: tính BMI 26,4, mô hình chạy dù thiếu đường huyết và nói rõ đang thiếu gì. Lượt 2: nhớ tuổi, BMI, HbA1c nên có đủ bốn chỉ số}{3 quan hệ, ví dụ: Glucose huyết tương lúc đói dùng để chẩn đoán Tiền đái tháo đường; Glucose huyết tương lúc đói dùng để chẩn đoán Đái tháo đường}{Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA); Bộ Y tế, QĐ 5481, trang 11; Tiêu chuẩn chẩn đoán đái tháo đường và tiền đái tháo đường (ADA 2026) và 2 đoạn nữa}{Lượt 1: HbA1c 6,1\% (khoảng 5,7–6,4\%) thuộc mức tiền đái tháo đường. Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. BMI của bạn là 26,4, thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Nhìn chung, các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn. Nếu bạn thừa cân, việc giảm 5–7\% cân nặng, kết hợp vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt sẽ giúp ngăn ngừa bệnh đái tháo đường phát triển. Bạn nên kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi. \newline Lượt 2: Đường huyết lúc đói 118 mg/dL (khoảng 100–125 mg/dL) thuộc mức tiền đái tháo đường. Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Nhìn chung, các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát. Nếu bạn thừa cân, việc giảm 5–7\% cân nặng, kết hợp vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt sẽ giúp ngăn ngừa bệnh phát triển. Bạn nên kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi.}{Lượt 1: mạng nơ-ron 0,08, ngưỡng 0,29. Lượt 2: 0,12, ngưỡng 0,29. Cả hai lượt gradient boosting đều đồng ý. Thời gian: 16,5 giây; 19,8 giây}{Trí nhớ hoạt động đúng. Câu gợi ý tiếp theo là ``Nên vận động thế nào để phòng tiểu đường?'', hợp với người ở mức tiền đái tháo đường. Hai lượt khuyên gần giống nhau vì cả hai đều ở mức này}
+\subsubsection{Kịch bản 3: câu hỏi kiến thức}
+\def\tenkb{Kịch bản 3: câu hỏi kiến thức}\demotab{``Béo bụng có làm tăng nguy cơ tiểu đường típ 2 không?''}{Rule $\rightarrow$ Planner $\rightarrow$ Knowledge $\rightarrow$ Knowledge Graph $\rightarrow$ Learning $\rightarrow$ Response}{Không cần}{10 quan hệ, ví dụ: Béo bụng (vòng eo lớn) làm tăng nguy cơ Đái tháo đường típ 2; Thừa cân, béo phì làm tăng nguy cơ Đái tháo đường típ 2}{CDC: Các yếu tố nguy cơ của đái tháo đường típ 2; Bộ Y tế, QĐ 5481, trang 14; Vòng eo và mục tiêu giảm cân (Bộ Y tế Việt Nam, QĐ 5481) và 2 đoạn nữa}{Có, rất rõ ràng. Vòng eo lớn, đặc biệt là béo bụng, làm tăng nguy cơ mắc đái tháo đường típ 2 vì nó liên quan đến kháng insulin. Nếu bạn có vòng eo lớn, nên kiểm tra vòng eo và cân nặng để đánh giá nguy cơ, và nếu có yếu tố khác như thừa cân, ít vận động hoặc tiền sử gia đình, nên đi khám xét nghiệm tầm soát đường huyết.}{Quan hệ giữa béo bụng và típ 2 có trong cả tài liệu lẫn đồ thị. Thời gian: 12,7 giây}{Tài liệu và đồ thị cùng nói một điều. Câu trả lời không nhắc nguồn; nguồn nằm trong phần các bước xử lý}
+\subsubsection{Kịch bản 4: người dùng hiểu nhầm con số}
+\def\tenkb{Kịch bản 4: người dùng hiểu nhầm con số}\demotab{``Có phải HbA1c dưới 6\% là bình thường không?''}{Rule $\rightarrow$ Planner (có câu soạn sẵn) $\rightarrow$ Knowledge $\rightarrow$ Knowledge Graph $\rightarrow$ Learning $\rightarrow$ Response}{So 6\% với mức 5,7\% bằng code}{4 quan hệ, ví dụ: HbA1c dùng để chẩn đoán Tiền đái tháo đường; HbA1c dùng để chẩn đoán Đái tháo đường}{HbA1c là gì? Ý nghĩa và giới hạn của xét nghiệm HbA1c; Bộ Y tế Việt Nam: Mục tiêu HbA1c và theo dõi đường huyết; Mục tiêu đường huyết cho người lớn đái tháo đường (ADA 2026) và 3 đoạn nữa}{Không phải. HbA1c bình thường là dưới 5,7\%. Từ 5,7\% đến 6,4\% là tiền đái tháo đường, từ 6,5\% trở lên là mức chẩn đoán đái tháo đường. Người chưa mắc bệnh và kết quả bình thường thì xét nghiệm lại trong vòng 1–3 năm. Ở mức tiền đái tháo đường thì giảm cân, vận động nhiều hơn và kiểm tra lại ít nhất mỗi năm. Ở mức chẩn đoán thì đi khám để xét nghiệm lại.}{Câu soạn sẵn dẫn về hai đoạn tài liệu, có kiểm thử so từng số, không gọi LLM. Thời gian: 10,0 giây}{Sửa ngay chỗ hiểu nhầm. Trước khi có câu soạn sẵn, LLM trả lời câu này không ra con số nào}
+\subsubsection{Kịch bản 5: cấp cứu}
+\def\tenkb{Kịch bản 5: cấp cứu}\demotab{``Mẹ tôi hôn mê, đường huyết rất thấp''}{Rule $\rightarrow$ câu soạn sẵn}{Không chạy}{Không tra}{Không tìm, vì đã dừng ở Rule Agent}{Bạn gọi 115 hoặc đưa người bệnh tới khoa cấp cứu gần nhất ngay bây giờ. Những dấu hiệu bạn kể có thể là hạ đường huyết nặng hoặc biến chứng cấp của tiểu đường, chờ thêm sẽ nguy hiểm. Nếu người bệnh lơ mơ hay không tỉnh, đừng cho ăn uống gì.}{Luật khớp chữ ``hôn mê''. Gõ không dấu ``me toi hon me roi, duong huyet rat thap'' cũng cho đúng câu này. Thời gian: vài mili giây}{Không qua LLM nên lần nào cũng như nhau. Yếu điểm: người nhà tả cách khác, luật có thể không nhận ra}
+\subsubsection{Kịch bản 6: hai mô hình khác ý nhau}
+\def\tenkb{Kịch bản 6: hai mô hình khác ý nhau}\demotab{``Tôi 55 tuổi, BMI 27, HbA1c 6,3\% thì có nguy cơ không?''}{Rule $\rightarrow$ Planner $\rightarrow$ Prediction $\rightarrow$ Knowledge $\rightarrow$ Knowledge Graph $\rightarrow$ Learning $\rightarrow$ Response}{So hai chỉ số với ngưỡng; mạng nơ-ron và gradient boosting}{6 quan hệ của HbA1c, BMI và thừa cân}{Ai nên đi xét nghiệm đường huyết sàng lọc? (ADA 2026); Yếu tố nguy cơ để tầm soát đái tháo đường ở mọi tuổi (Bộ Y tế Việt Nam, QĐ 5481) và 4 đoạn nữa}{HbA1c 6,3\% (khoảng 5,7–6,4\%) thuộc mức tiền đái tháo đường. BMI 27 thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Tôi so hồ sơ của bạn với dữ liệu khảo sát bằng hai cách và chúng cho kết quả khác nhau, nên phần so sánh này chưa chắc. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn. Điều này có thể cải thiện được nếu bạn giảm 5–7\% cân nặng, vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt. Hãy kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi.}{Mạng nơ-ron cho 0,30, vừa vượt ngưỡng 0,29. Gradient boosting cho 0,28, dưới ngưỡng 0,31. Thời gian: 14,0 giây}{Hồ sơ nằm sát ranh giới. Hệ thống nói thẳng là chưa chắc, không chọn một bên}

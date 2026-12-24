@@ -1,0 +1,255 @@
+{
+ "summary": {
+  "v2_auc": 0.9476644395847459,
+  "full": {
+   "net_auc": 0.9487111075216544,
+   "boost_auc": 0.9463291562699876,
+   "agree_n": 17621,
+   "agree_wrong": 1077,
+   "differ_n": 209,
+   "differ_wrong": 85,
+   "error_when_agree": 0.0611202542420975,
+   "error_when_differ": 0.40669856459330145
+  },
+  "no_glucose": {
+   "net_auc": 0.9400732542882574,
+   "boost_auc": 0.9387620080917952,
+   "agree_n": 17627,
+   "agree_wrong": 1124,
+   "differ_n": 203,
+   "differ_wrong": 91,
+   "error_when_agree": 0.06376581380836217,
+   "error_when_differ": 0.4482758620689655
+  },
+  "no_hba1c": {
+   "net_auc": 0.9245058883896663,
+   "boost_auc": 0.9216670235211412,
+   "agree_n": 17465,
+   "agree_wrong": 1359,
+   "differ_n": 365,
+   "differ_wrong": 173,
+   "error_when_agree": 0.07781276839393071,
+   "error_when_differ": 0.473972602739726
+  },
+  "accept_v3": true
+ },
+ "cycles": [
+  {
+   "held_out": "2005–2006",
+   "n": 2340,
+   "train_v2": 12381,
+   "train_v3": 25759,
+   "v2_auc": 0.9522668509512399,
+   "full": {
+    "net_auc": 0.953511202392255,
+    "boost_auc": 0.9511387537971018,
+    "agree_n": 2330,
+    "agree_wrong": 104,
+    "differ_n": 10,
+    "differ_wrong": 8
+   },
+   "no_glucose": {
+    "net_auc": 0.9432054751463405,
+    "boost_auc": 0.9421527279929557,
+    "agree_n": 2331,
+    "agree_wrong": 119,
+    "differ_n": 9,
+    "differ_wrong": 4
+   },
+   "no_hba1c": {
+    "net_auc": 0.933730750765879,
+    "boost_auc": 0.931314168598856,
+    "agree_n": 2301,
+    "agree_wrong": 129,
+    "differ_n": 39,
+    "differ_wrong": 21
+   }
+  },
+  {
+   "held_out": "2007–2008",
+   "n": 2639,
+   "train_v2": 12290,
+   "train_v3": 25609,
+   "v2_auc": 0.9452624376636536,
+   "full": {
+    "net_auc": 0.9459413939657102,
+    "boost_auc": 0.9410229081961605,
+    "agree_n": 2607,
+    "agree_wrong": 165,
+    "differ_n": 32,
+    "differ_wrong": 14
+   },
+   "no_glucose": {
+    "net_auc": 0.9335964946907195,
+    "boost_auc": 0.9321760812642271,
+    "agree_n": 2623,
+    "agree_wrong": 178,
+    "differ_n": 16,
+    "differ_wrong": 5
+   },
+   "no_hba1c": {
+    "net_auc": 0.9208746167712734,
+    "boost_auc": 0.9138843932157003,
+    "agree_n": 2589,
+    "agree_wrong": 192,
+    "differ_n": 50,
+    "differ_wrong": 21
+   }
+  },
+  {
+   "held_out": "2009–2010",
+   "n": 2834,
+   "train_v2": 12157,
+   "train_v3": 25267,
+   "v2_auc": 0.9471945585985541,
+   "full": {
+    "net_auc": 0.948510663826979,
+    "boost_auc": 0.9459665686774454,
+    "agree_n": 2809,
+    "agree_wrong": 190,
+    "differ_n": 25,
+    "differ_wrong": 9
+   },
+   "no_glucose": {
+    "net_auc": 0.9363032566417693,
+    "boost_auc": 0.9351777554469007,
+    "agree_n": 2816,
+    "agree_wrong": 187,
+    "differ_n": 18,
+    "differ_wrong": 8
+   },
+   "no_hba1c": {
+    "net_auc": 0.9281466538680745,
+    "boost_auc": 0.9239146193918669,
+    "agree_n": 2779,
+    "agree_wrong": 226,
+    "differ_n": 55,
+    "differ_wrong": 33
+   }
+  },
+  {
+   "held_out": "2011–2012",
+   "n": 2510,
+   "train_v2": 12231,
+   "train_v3": 25511,
+   "v2_auc": 0.9471689073617234,
+   "full": {
+    "net_auc": 0.946607157616332,
+    "boost_auc": 0.9472802767002736,
+    "agree_n": 2455,
+    "agree_wrong": 152,
+    "differ_n": 55,
+    "differ_wrong": 20
+   },
+   "no_glucose": {
+    "net_auc": 0.9387832864741588,
+    "boost_auc": 0.9375568228779237,
+    "agree_n": 2483,
+    "agree_wrong": 165,
+    "differ_n": 27,
+    "differ_wrong": 16
+   },
+   "no_hba1c": {
+    "net_auc": 0.9220036394659313,
+    "boost_auc": 0.9232132925959703,
+    "agree_n": 2464,
+    "agree_wrong": 205,
+    "differ_n": 46,
+    "differ_wrong": 15
+   }
+  },
+  {
+   "held_out": "2013–2014",
+   "n": 2614,
+   "train_v2": 12206,
+   "train_v3": 25362,
+   "v2_auc": 0.9521768612859478,
+   "full": {
+    "net_auc": 0.9547066801126682,
+    "boost_auc": 0.9521370159149656,
+    "agree_n": 2581,
+    "agree_wrong": 138,
+    "differ_n": 33,
+    "differ_wrong": 12
+   },
+   "no_glucose": {
+    "net_auc": 0.9508786266532209,
+    "boost_auc": 0.9497788944141136,
+    "agree_n": 2548,
+    "agree_wrong": 125,
+    "differ_n": 66,
+    "differ_wrong": 19
+   },
+   "no_hba1c": {
+    "net_auc": 0.9310363563654068,
+    "boost_auc": 0.928981059684019,
+    "agree_n": 2563,
+    "agree_wrong": 182,
+    "differ_n": 51,
+    "differ_wrong": 36
+   }
+  },
+  {
+   "held_out": "2015–2016",
+   "n": 2485,
+   "train_v2": 12273,
+   "train_v3": 25435,
+   "v2_auc": 0.9419300987696229,
+   "full": {
+    "net_auc": 0.9424886702452395,
+    "boost_auc": 0.9398117069488318,
+    "agree_n": 2454,
+    "agree_wrong": 154,
+    "differ_n": 31,
+    "differ_wrong": 10
+   },
+   "no_glucose": {
+    "net_auc": 0.9357370483613969,
+    "boost_auc": 0.9345350430771335,
+    "agree_n": 2461,
+    "agree_wrong": 167,
+    "differ_n": 24,
+    "differ_wrong": 17
+   },
+   "no_hba1c": {
+    "net_auc": 0.9112846637298389,
+    "boost_auc": 0.9073227327191158,
+    "agree_n": 2454,
+    "agree_wrong": 229,
+    "differ_n": 31,
+    "differ_wrong": 13
+   }
+  },
+  {
+   "held_out": "2017–2018",
+   "n": 2408,
+   "train_v2": 12320,
+   "train_v3": 25621,
+   "v2_auc": 0.947651362462479,
+   "full": {
+    "net_auc": 0.9492119844923972,
+    "boost_auc": 0.9469468636551346,
+    "agree_n": 2385,
+    "agree_wrong": 174,
+    "differ_n": 23,
+    "differ_wrong": 12
+   },
+   "no_glucose": {
+    "net_auc": 0.9420085920501963,
+    "boost_auc": 0.9399567315693127,
+    "agree_n": 2365,
+    "agree_wrong": 183,
+    "differ_n": 43,
+    "differ_wrong": 22
+   },
+   "no_hba1c": {
+    "net_auc": 0.9244645377612595,
+    "boost_auc": 0.9230388984424597,
+    "agree_n": 2315,
+    "agree_wrong": 196,
+    "differ_n": 93,
+    "differ_wrong": 34
+   }
+  }
+ ]
+}

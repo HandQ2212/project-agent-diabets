@@ -1,0 +1,861 @@
+{
+ "description": "Những con số người bệnh hỏi nhiều nhất, soạn sẵn từ các đoạn trong sources*.json. Agent nói nguyên văn câu này, LLM chỉ giải thích tiếp. Con số nào ở đây cũng phải có trong đoạn nguồn (backend/tests/test_key_facts.py). all/any/none: từ khoá không dấu; next: lời khuyên để LLM diễn đạt lại; limit: mức cao nhất còn đúng, để trả lời câu 'có phải ... không'. table: bảng so sánh, dòng đầu là tiêu đề; chỉ dùng khi người hỏi muốn so sánh hoặc muốn xem bảng (all_table: từ khoá thêm khi họ nói rõ chữ bảng).",
+ "facts": [
+  {
+   "id": "bang-tip1-tip2",
+   "all": [
+    [
+     "tip 1",
+     "type 1",
+     "tuyp 1",
+     "tip1",
+     "type1"
+    ],
+    [
+     "tip 2",
+     "type 2",
+     "tuyp 2",
+     "tip2",
+     "type2",
+     "va 2 ",
+     "voi 2 ",
+     "hay 2 "
+    ]
+   ],
+   "none": [
+    " an ",
+    "trieu chung",
+    "thuoc",
+    "nguy hiem",
+    "bien chung"
+   ],
+   "text": "Hai típ này khác nhau ở nguyên nhân, nên cách khởi phát và cách điều trị cũng khác:",
+   "table": [
+    [
+     "",
+     "Típ 1",
+     "Típ 2"
+    ],
+    [
+     "Nguyên nhân",
+     "Hệ miễn dịch phá hủy tế bào beta tụy, cơ thể gần như không tạo insulin",
+     "Cơ thể kháng insulin, tụy dần không đáp ứng đủ"
+    ],
+    [
+     "Người hay mắc",
+     "Trẻ em, thanh thiếu niên, nhưng tuổi nào cũng có thể mắc",
+     "Người thừa cân, béo bụng, ít vận động, lớn tuổi, nhà có người bị"
+    ],
+    [
+     "Khởi phát",
+     "Nhanh",
+     "Chậm, nhiều năm có thể không triệu chứng"
+    ],
+    [
+     "Tỷ lệ",
+     "Ít gặp hơn",
+     "Khoảng 90–95% số người mắc"
+    ],
+    [
+     "Insulin",
+     "Cần dùng hằng ngày",
+     "Tùy từng người, do bác sĩ quyết định"
+    ],
+    [
+     "Phòng ngừa",
+     "Hiện chưa có cách",
+     "Có thể phòng hoặc làm chậm bằng lối sống"
+    ]
+   ],
+   "sources": [
+    "kb2-typ1-typ2-khac-nhau"
+   ],
+   "next": "Muốn biết chắc mình thuộc típ nào thì cần bác sĩ khám và cho xét nghiệm, đừng tự đoán qua tuổi hay cân nặng."
+  },
+  {
+   "id": "bang-ha-tang-duong-huyet",
+   "all": [
+    [
+     "ha duong huyet",
+     "tut duong huyet",
+     "duong huyet thap"
+    ],
+    [
+     "tang duong huyet",
+     "duong huyet cao",
+     "va tang",
+     "voi tang",
+     "hay tang",
+     "va cao"
+    ]
+   ],
+   "none": [],
+   "text": "Hai tình trạng này ngược nhau và cách xử trí cũng khác:",
+   "table": [
+    [
+     "",
+     "Hạ đường huyết",
+     "Tăng đường huyết"
+    ],
+    [
+     "Chỉ số",
+     "Dưới 70 mg/dL (3,9 mmol/L)",
+     "Cao hơn mức bình thường hoặc mức bác sĩ đặt cho bạn"
+    ],
+    [
+     "Dấu hiệu",
+     "Run tay, vã mồ hôi, hồi hộp, đói cồn cào, chóng mặt",
+     "Khát nhiều, tiểu nhiều, mệt mỏi, nhìn mờ, sụt cân"
+    ],
+    [
+     "Việc cần làm",
+     "Còn tỉnh và nuốt được: dùng 15–20 g đường hấp thu nhanh, 15 phút sau đo lại",
+     "Đi khám để bác sĩ xem lại điều trị"
+    ],
+    [
+     "Khi nào gọi 115",
+     "Lơ mơ, co giật hoặc bất tỉnh, và không cho ăn uống gì",
+     "Nôn liên tục, thở nhanh sâu, lú lẫn, li bì"
+    ]
+   ],
+   "sources": [
+    "kb2-ha-duong-huyet-15-15",
+    "cdc-classic-symptoms",
+    "bytvn-hyperglycemia-complications"
+   ],
+   "next": "Khi nghi ngờ mà có máy đo thì đo ngay, vì chỉ dựa vào cảm giác rất dễ nhầm hai tình trạng này."
+  },
+  {
+   "id": "bang-cac-muc",
+   "all": [
+    [
+     "tien dai thao duong",
+     "tien tieu duong"
+    ]
+   ],
+   "all_table": [
+    [
+     "chi so",
+     "nguong",
+     "cac muc",
+     "muc duong huyet",
+     "duong huyet",
+     "hba1c"
+    ]
+   ],
+   "none": [
+    " an ",
+    "trieu chung",
+    "thuoc",
+    "huyet ap"
+   ],
+   "text": "Ba mức khác nhau ở kết quả xét nghiệm máu, tính cho người lớn không mang thai:",
+   "table": [
+    [
+     "Mức",
+     "HbA1c",
+     "Đường huyết lúc đói",
+     "Sau uống 75 g glucose 2 giờ"
+    ],
+    [
+     "Bình thường",
+     "dưới 5,7%",
+     "dưới 100 mg/dL",
+     "dưới 140 mg/dL"
+    ],
+    [
+     "Tiền đái tháo đường",
+     "5,7–6,4%",
+     "100–125 mg/dL",
+     "140–199 mg/dL"
+    ],
+    [
+     "Đái tháo đường",
+     "từ 6,5%",
+     "từ 126 mg/dL",
+     "từ 200 mg/dL"
+    ]
+   ],
+   "sources": [
+    "kb2-duong-huyet-binh-thuong",
+    "kb2-tieu-chuan-chan-doan-so",
+    "kb2-tien-dai-thao-duong"
+   ],
+   "next": "Một lần đo chưa đủ để kết luận mắc bệnh. Nếu kết quả nằm từ mức tiền đái tháo đường trở lên, bạn nên đi khám để được xét nghiệm lại."
+  },
+  {
+   "id": "bang-bien-chung",
+   "all": [
+    [
+     "bien chung"
+    ]
+   ],
+   "none": [
+    " an ",
+    "cap tinh",
+    " tip ",
+    " type ",
+    "thai"
+   ],
+   "text": "Đường huyết cao kéo dài làm hại mạch máu và dây thần kinh, nên ảnh hưởng nhiều cơ quan:",
+   "table": [
+    [
+     "Biến chứng",
+     "Ảnh hưởng",
+     "Cách phòng"
+    ],
+    [
+     "Tim và mạch máu",
+     "Bệnh tim, đột quỵ",
+     "Giữ đường huyết, huyết áp và mỡ máu ở mức bác sĩ đặt; bỏ thuốc lá, vận động đều"
+    ],
+    [
+     "Thận",
+     "Thận lọc kém, rò đạm ra nước tiểu, giai đoạn đầu không triệu chứng",
+     "Thử nước tiểu và máu ít nhất mỗi năm, ăn bớt muối, không tự dùng thuốc giảm đau kéo dài"
+    ],
+    [
+     "Mắt",
+     "Giảm thị lực, có thể mù",
+     "Khám mắt có giãn đồng tử theo lịch bác sĩ hẹn, kể cả khi mắt vẫn nhìn rõ"
+    ],
+    [
+     "Thần kinh",
+     "Tê, rát, châm chích hoặc mất cảm giác ở bàn chân, bàn tay",
+     "Khám cảm giác bàn chân ít nhất mỗi năm"
+    ],
+    [
+     "Bàn chân",
+     "Vết thương khó phát hiện, dễ nhiễm trùng, loét",
+     "Tự xem bàn chân mỗi ngày, luôn đi giày vừa chân, có vết loét thì đi khám ngay"
+    ],
+    [
+     "Răng miệng",
+     "Bệnh nướu răng",
+     "Khám răng định kỳ"
+    ]
+   ],
+   "sources": [
+    "niddk-chronic-complications",
+    "kb2-tim-mach",
+    "kb2-bien-chung-than",
+    "kb2-bien-chung-mat",
+    "kb2-than-kinh-ban-chan"
+   ],
+   "next": "Nếu đang tê chân, nhìn mờ hoặc có vết thương lâu lành thì bạn nên đi khám sớm, đừng chờ tới lịch hẹn."
+  },
+  {
+   "id": "duong-huyet-doi-binh-thuong",
+   "all": [
+    [
+     "duong huyet",
+     "glucose"
+    ],
+    [
+     "binh thuong"
+    ]
+   ],
+   "none": [
+    "sau an",
+    "sau bua",
+    "2 gio",
+    "hba1c",
+    "a1c"
+   ],
+   "text": "Đường huyết lúc đói bình thường là dưới 100 mg/dL (5,6 mmol/L). Từ 100 đến 125 mg/dL là tiền đái tháo đường, từ 126 mg/dL trở lên là mức chẩn đoán đái tháo đường.",
+   "limit": {
+    "mg/dl": 100,
+    "mmol/l": 5.6
+   },
+   "sources": [
+    "kb2-duong-huyet-binh-thuong",
+    "kb2-tieu-chuan-chan-doan-so",
+    "kb2-tien-dai-thao-duong",
+    "kb2-ai-nen-sang-loc-bytvn"
+   ],
+   "next": "Người chưa mắc bệnh và kết quả bình thường thì xét nghiệm lại trong vòng 1–3 năm. Ở mức tiền đái tháo đường thì giảm cân, vận động nhiều hơn và kiểm tra lại ít nhất mỗi năm. Ở mức chẩn đoán thì đi khám để xét nghiệm lại."
+  },
+  {
+   "id": "hba1c-binh-thuong",
+   "all": [
+    [
+     "hba1c",
+     "a1c"
+    ],
+    [
+     "binh thuong"
+    ]
+   ],
+   "none": [
+    "glucose"
+   ],
+   "text": "HbA1c bình thường là dưới 5,7%. Từ 5,7% đến 6,4% là tiền đái tháo đường, từ 6,5% trở lên là mức chẩn đoán đái tháo đường.",
+   "limit": {
+    "%": 5.7
+   },
+   "sources": [
+    "kb2-hba1c-la-gi",
+    "kb2-duong-huyet-binh-thuong",
+    "kb2-tien-dai-thao-duong",
+    "kb2-ai-nen-sang-loc-bytvn"
+   ],
+   "next": "Người chưa mắc bệnh và kết quả bình thường thì xét nghiệm lại trong vòng 1–3 năm. Ở mức tiền đái tháo đường thì giảm cân, vận động nhiều hơn và kiểm tra lại ít nhất mỗi năm. Ở mức chẩn đoán thì đi khám để xét nghiệm lại."
+  },
+  {
+   "id": "duong-huyet-sau-an-binh-thuong",
+   "all": [
+    [
+     "duong huyet",
+     "glucose"
+    ],
+    [
+     "sau an",
+     "sau bua",
+     "2 gio"
+    ],
+    [
+     "binh thuong"
+    ]
+   ],
+   "none": [
+    "muc tieu"
+   ],
+   "text": "Mốc thường dùng là dưới 140 mg/dL (7,8 mmol/L) sau 2 giờ. Mốc này lấy từ nghiệm pháp uống 75 g glucose ở cơ sở y tế, nên con số bạn tự đo sau bữa ăn chỉ để tham khảo.",
+   "limit": {
+    "mg/dl": 140,
+    "mmol/l": 7.8
+   },
+   "sources": [
+    "kb2-nghiem-phap-ogtt",
+    "kb2-duong-huyet-binh-thuong"
+   ],
+   "next": "Muốn biết chắc mình có bệnh hay không thì đi xét nghiệm đường huyết lúc đói hoặc HbA1c ở cơ sở y tế."
+  },
+  {
+   "id": "nguong-chan-doan",
+   "all": [
+    [
+     "duong huyet",
+     "glucose",
+     "hba1c",
+     "a1c",
+     "chi so"
+    ],
+    [
+     "bao nhieu"
+    ],
+    [
+     "bi tieu duong",
+     "la tieu duong",
+     "mac tieu duong",
+     "bi dai thao duong",
+     "la dai thao duong",
+     "mac benh",
+     "bi benh"
+    ]
+   ],
+   "none": [
+    "binh thuong",
+    "khong bi",
+    "nguoi bi",
+    "nguoi mac",
+    "muc tieu"
+   ],
+   "text": "Đường huyết lúc đói từ 126 mg/dL (7,0 mmol/L) trở lên, hoặc HbA1c từ 6,5% trở lên, là mức chẩn đoán đái tháo đường. Nếu không có triệu chứng rõ thì cần hai kết quả bất thường mới kết luận được.",
+   "sources": [
+    "kb2-tieu-chuan-chan-doan-so"
+   ],
+   "next": "Có khát nhiều, tiểu nhiều, sụt cân thì đi khám sớm. Chưa có triệu chứng mà chỉ số cao thì xét nghiệm lại ở cơ sở y tế."
+  },
+  {
+   "id": "tuoi-tam-soat",
+   "all": [
+    [
+     "bao nhieu tuoi",
+     "may tuoi",
+     "tuoi nao",
+     "do tuoi"
+    ],
+    [
+     "xet nghiem",
+     "tam soat",
+     "sang loc",
+     "kiem tra",
+     "di kham"
+    ]
+   ],
+   "none": [],
+   "text": "Ở Việt Nam thường lấy mốc 45 tuổi, còn quốc tế khuyên bắt đầu từ 35 tuổi. Nếu bạn thừa cân hoặc béo phì (BMI từ 23 trở lên) và có thêm yếu tố nguy cơ như bố mẹ, anh chị em ruột mắc bệnh, tăng huyết áp hay ít vận động, thì nên xét nghiệm ở bất kỳ tuổi nào.",
+   "sources": [
+    "kb2-ai-nen-sang-loc-bytvn",
+    "kb2-ai-nen-sang-loc",
+    "kb2-sang-loc-yeu-to-nguy-co-bytvn"
+   ],
+   "next": "Xét nghiệm đường huyết lúc đói hoặc HbA1c. Kết quả bình thường thì làm lại trong vòng 1–3 năm."
+  },
+  {
+   "id": "huyet-ap-muc-tieu",
+   "all": [
+    [
+     "huyet ap"
+    ],
+    [
+     "muc tieu",
+     "bao nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "ha huyet ap"
+   ],
+   "text": "Ở Việt Nam, huyết áp mục tiêu cho người đái tháo đường là dưới 140/90 mmHg, dưới 130/80 mmHg nếu đã có biến chứng thận hoặc nguy cơ tim mạch cao. Quốc tế đặt mục tiêu dưới 130/80 mmHg nếu đạt được an toàn.",
+   "limit": {
+    "": 140
+   },
+   "sources": [
+    "kb2-muc-tieu-bytvn",
+    "kb2-muc-tieu-ha-ldl-ada"
+   ],
+   "next": "Đo huyết áp ở mỗi lần khám. Giảm muối, vận động đều, uống thuốc đúng đơn nếu đã được kê. Hỏi bác sĩ đang điều trị xem mức nào hợp với mình."
+  },
+  {
+   "id": "ruou-bia",
+   "all": [
+    [
+     "ruou",
+     "bia"
+    ],
+    [
+     "bao nhieu",
+     "may",
+     "don vi",
+     "duoc khong",
+     "uong duoc",
+     "duoc uong",
+     "co nen uong",
+     "co uong"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Nếu có uống thì không quá 1–2 đơn vị mỗi ngày, nữ nên dừng ở 1. Mức này tính theo từng ngày. Một đơn vị chứa 10 g cồn, bằng khoảng 300 ml bia, 120 ml rượu vang hoặc 30 ml rượu mạnh.",
+   "limit": {
+    "": 2
+   },
+   "sources": [
+    "kb2-ruou-bia-bytvn",
+    "kb2-ruou-bia"
+   ],
+   "next": "Rượu có thể làm hạ đường huyết, nhất là khi uống lúc đói hoặc đang dùng thuốc hạ đường huyết. Đừng uống khi bụng đói. Hỏi bác sĩ trước khi uống.",
+   "opening": "Người tiểu đường vẫn uống được một ít. "
+  },
+  {
+   "id": "muc-tieu-sau-an",
+   "all": [
+    [
+     "muc tieu"
+    ],
+    [
+     "sau an",
+     "sau bua"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Người đang điều trị đái tháo đường thường nhắm mức dưới 180 mg/dL (10,0 mmol/L) ở thời điểm 1–2 giờ sau ăn. Bác sĩ có thể đặt mức khác tùy tuổi, bệnh kèm theo và nguy cơ hạ đường huyết.",
+   "limit": {
+    "mg/dl": 180,
+    "mmol/l": 10
+   },
+   "sources": [
+    "bytvn-glycemic-targets",
+    "kb2-muc-tieu-kiem-soat"
+   ],
+   "next": "Đo sau bữa ăn 1–2 giờ và ghi lại để bác sĩ xem. Hay vượt mức thì xem lại lượng tinh bột trong bữa ăn và đi khám."
+  },
+  {
+   "id": "muc-tieu-hba1c",
+   "all": [
+    [
+     "muc tieu"
+    ],
+    [
+     "hba1c",
+     "a1c"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Mục tiêu HbA1c của phần lớn người đái tháo đường là dưới 7%. Người trẻ, mới mắc có thể nhắm thấp hơn, người lớn tuổi hoặc nhiều bệnh kèm theo thì được nới lên 7,5–8%.",
+   "limit": {
+    "%": 7
+   },
+   "sources": [
+    "bytvn-glycemic-targets"
+   ],
+   "next": "HbA1c cho biết đường huyết trung bình 2–3 tháng gần nhất. Chưa đạt thì khám lại để bác sĩ chỉnh điều trị, đừng tự đổi thuốc."
+  },
+  {
+   "id": "muc-tieu-ldl",
+   "all": [
+    [
+     "ldl"
+    ],
+    [
+     "muc tieu",
+     "bao nhieu"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "LDL nên dưới 100 mg/dL (2,6 mmol/L) nếu chưa có biến chứng tim mạch, và dưới 70 mg/dL (1,8 mmol/L) nếu đã có bệnh tim mạch do xơ vữa.",
+   "limit": {
+    "mg/dl": 100
+   },
+   "sources": [
+    "kb2-muc-tieu-bytvn",
+    "kb2-muc-tieu-ha-ldl-ada"
+   ],
+   "next": "LDL cao làm xơ vữa mạch máu, dễ dẫn tới bệnh tim và đột quỵ. Xét nghiệm mỡ máu theo lịch của bác sĩ, giảm mỡ bão hòa, dùng thuốc theo đơn nếu được kê."
+  },
+  {
+   "id": "an-nhieu-duong",
+   "all": [
+    [
+     "an nhieu duong",
+     "an ngot",
+     "do ngot",
+     "nuoc ngot"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong",
+     "bi benh"
+    ],
+    [
+     "la bi",
+     "gay",
+     "co bi",
+     "dan den",
+     "bi tieu duong",
+     "nguyen nhan"
+    ]
+   ],
+   "none": [
+    "nguoi bi",
+    "nguoi mac",
+    "nguoi tieu duong",
+    "toi bi",
+    "da bi"
+   ],
+   "text": "Không hẳn. Ăn nhiều đường không phải là nguyên nhân duy nhất. Tiểu đường típ 2 liên quan nhiều nhất tới thừa cân, béo bụng, ít vận động, tuổi và tiền sử gia đình; còn típ 1 do hệ miễn dịch phá hủy tế bào tụy, không do ăn uống.",
+   "next": "Vẫn nên hạn chế nước ngọt và đồ ngọt, vì ăn nhiều dễ thừa cân. Giữ cân nặng, vận động đều. Có yếu tố nguy cơ thì đi xét nghiệm đường huyết.",
+   "sources": [
+    "kb2-typ1-typ2-khac-nhau"
+   ]
+  },
+  {
+   "id": "moi-mac-benh",
+   "all": [
+    [
+     "vua biet",
+     "moi biet",
+     "vua phat hien",
+     "moi phat hien",
+     "vua duoc chan doan",
+     "moi duoc chan doan",
+     "moi mac",
+     "vua mac"
+    ],
+    [
+     "benh",
+     "tieu duong",
+     "dai thao duong"
+    ],
+    [
+     "bat dau",
+     "lam gi",
+     "lam sao",
+     "tu dau",
+     "the nao"
+    ]
+   ],
+   "none": [
+    "bau",
+    "thai",
+    "con toi"
+   ],
+   "text": "Biết tin này ai cũng thấy nặng nề, và bạn không phải làm hết mọi thứ cùng lúc. Bạn bắt đầu bằng bốn việc: đi khám đúng hẹn và dùng thuốc như bác sĩ dặn; mỗi bữa để nửa đĩa rau, một phần tư đạm, một phần tư tinh bột; đi bộ, tăng dần tới ít nhất 150 phút mỗi tuần; và ghi lại các số đo đường huyết để bác sĩ xem.",
+   "next": "Chọn một việc dễ nhất để làm trước trong tuần này. Nếu buồn chán kéo dài, hãy nói với người thân hoặc bác sĩ, vì tinh thần cũng ảnh hưởng đường huyết.",
+   "sources": [
+    "kb2-dia-an",
+    "kb2-van-dong"
+   ]
+  },
+  {
+   "id": "trai-cay",
+   "all": [
+    [
+     "trai cay",
+     "hoa qua",
+     "an chuoi",
+     "an cam",
+     "an tao",
+     "an xoai",
+     "an nho"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Người tiểu đường vẫn ăn được trái cây. Nên ăn nguyên quả với lượng vừa phải thay vì ép lấy nước. Trái cây tính vào phần tinh bột của bữa ăn, nên ăn trái cây thì bớt cơm hoặc bún đi một chút.",
+   "next": "Chia nhỏ trong ngày, đừng ăn nhiều một lúc. Muốn biết loại nào hợp với mình thì đo đường huyết sau khi ăn và hỏi chuyên gia dinh dưỡng.",
+   "sources": [
+    "kb2-dia-an"
+   ]
+  },
+  {
+   "id": "kieng-an-gi",
+   "all": [
+    [
+     "kieng an",
+     "kieng gi",
+     "khong nen an",
+     "han che an",
+     "tranh an",
+     "khong duoc an",
+     "kieng nhung"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong",
+     "benh nay"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "khuya",
+    "an toi",
+    "buoi toi",
+    "bua sang"
+   ],
+   "text": "Người tiểu đường nên bớt nước ngọt, bánh kẹo, đường thêm vào và đồ chiên rán; cơm trắng, bún, bánh mì trắng thì giảm lượng chứ không cần bỏ hẳn.",
+   "next": "Thay bằng gạo lứt, khoai củ để nguyên, đậu và nhiều rau, uống nước lọc. Mỗi bữa để nửa đĩa là rau. Không cần kiêng khem cực đoan, vì bỏ bữa hoặc nhịn tinh bột khi đang dùng thuốc có thể làm hạ đường huyết.",
+   "sources": [
+    "kb2-tinh-bot-chi-so-duong-huyet"
+   ]
+  },
+  {
+   "id": "nha-co-nguoi-bi",
+   "all": [
+    [
+     "nha toi",
+     "nha em",
+     "nha minh",
+     "gia dinh",
+     "bo me",
+     "ba me",
+     "bo toi",
+     "me toi",
+     "ba toi",
+     "bo em",
+     "me em",
+     "nguoi than",
+     "ong ba"
+    ],
+    [
+     "deu bi",
+     "bi tieu duong",
+     "mac tieu duong",
+     "bi dai thao duong",
+     "mac benh",
+     "bi benh"
+    ],
+    [
+     "toi co nen",
+     "toi co can",
+     "toi nen",
+     "minh co nen",
+     "minh co can",
+     "em co nen",
+     "em co can",
+     "chau co nen",
+     "co phai di"
+    ],
+    [
+     "kiem tra",
+     "xet nghiem",
+     "di kham",
+     "tam soat"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "kham mat",
+    "kham than",
+    "ban chan",
+    "kham tim"
+   ],
+   "text": "Có, bạn nên đi kiểm tra. Có người thân mắc tiểu đường thì nguy cơ của bạn cao hơn, rõ nhất khi đó là bố mẹ, anh chị em ruột hoặc con ruột.",
+   "next": "Xét nghiệm đường huyết lúc đói hoặc HbA1c là đủ để biết. Nếu bạn thừa cân (BMI từ 23 trở lên) thì đi sớm, không cần chờ đến tuổi nào. Kết quả bình thường thì vẫn nên làm lại ít nhất mỗi 3 năm.",
+   "sources": [
+    "kb2-ai-nen-sang-loc",
+    "kb2-sang-loc-yeu-to-nguy-co-bytvn"
+   ]
+  },
+  {
+   "id": "tre-em",
+   "all": [
+    [
+     "con toi",
+     "con em",
+     "con minh",
+     "tre em",
+     "tre con",
+     "tre nho",
+     "chau nha",
+     "be nha"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong"
+    ],
+    [
+     "duoc khong",
+     "co the bi",
+     "co the mac",
+     "co bi",
+     "co mac",
+     "bi khong"
+    ]
+   ],
+   "none": [
+    "bau",
+    "thai",
+    " an ",
+    " uong ",
+    "di truyen",
+    "co lay"
+   ],
+   "text": "Có, trẻ em cũng có thể mắc. Ở trẻ hay gặp nhất là típ 1, khi hệ miễn dịch phá hủy tế bào tụy nên cơ thể gần như không tạo ra insulin. Bệnh thường đến nhanh.",
+   "next": "Để ý xem trẻ có khát nhiều, tiểu nhiều, sụt cân hay mệt không. Có các dấu hiệu này thì đưa trẻ đi khám sớm để đo đường huyết.",
+   "sources": [
+    "kb2-typ1-typ2-khac-nhau"
+   ]
+  },
+  {
+   "id": "di-truyen",
+   "all": [
+    [
+     "di truyen"
+    ],
+    [
+     "tieu duong",
+     "dai thao duong",
+     "benh nay"
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "gen nao"
+   ],
+   "text": "Có phần di truyền, nhưng có người thân mắc bệnh không có nghĩa là bạn chắc chắn sẽ mắc. Với típ 2, nguy cơ còn phụ thuộc nhiều vào cân nặng, vòng bụng, vận động và tuổi. Trừ tuổi ra, những thứ đó thay đổi được.",
+   "next": "Nếu bố mẹ, anh chị em ruột hoặc con ruột của bạn mắc bệnh thì nên xét nghiệm đường huyết lúc đói hoặc HbA1c, nhất là khi bạn thừa cân. Giữ cân nặng và vận động đều giúp giảm nguy cơ.",
+   "sources": [
+    "kb2-typ1-typ2-khac-nhau",
+    "kb2-ai-nen-sang-loc"
+   ]
+  },
+  {
+   "id": "tap-ta",
+   "all": [
+    [
+     "tap ta ",
+     "nang ta ",
+     "cu ta ",
+     "tap gym ",
+     "khang luc "
+    ],
+    [
+     "tieu duong",
+     "dai thao duong",
+     "benh nay"
+    ],
+    [
+     "duoc khong",
+     "duoc ko",
+     "dc ko",
+     "dc khong",
+     "co nen",
+     "nen tap",
+     "co tap",
+     "duoc ha",
+     "duoc a "
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau"
+   ],
+   "text": "Được, và nên tập. Mỗi tuần tập 2–3 buổi kháng lực như nâng tạ hoặc kéo dây thun, xen vào những ngày không liền nhau, cùng với đi bộ ít nhất 150 phút mỗi tuần.",
+   "next": "Nếu đang tiêm insulin hoặc uống thuốc dễ gây hạ đường huyết thì đo đường huyết trước và sau khi tập, mang theo đồ ăn có đường. Có biến chứng ở mắt, bàn chân hoặc tim mạch thì hỏi bác sĩ trước khi tập tạ.",
+   "sources": [
+    "kb2-van-dong",
+    "kb2-van-dong-bytvn"
+   ]
+  },
+  {
+   "id": "bao-lau-do-hba1c",
+   "all": [
+    [
+     "hba1c",
+     "a1c"
+    ],
+    [
+     "bao lau",
+     "may thang",
+     "may lan",
+     "bao nhieu lan",
+     "bao nhieu thang"
+    ],
+    [
+     "xet nghiem",
+     "kiem tra",
+     " do ",
+     " lam ",
+     " thu "
+    ]
+   ],
+   "none": [
+    "thai",
+    "bau",
+    "ket qua",
+    " giam",
+    "nhin"
+   ],
+   "text": "Đang điều trị mà đường huyết ổn định, đã đạt mục tiêu thì xét nghiệm HbA1c ít nhất 2 lần mỗi năm. Vừa thay đổi điều trị hoặc chưa đạt mục tiêu thì làm 3 tháng một lần.",
+   "next": "HbA1c cho biết đường huyết trung bình 2–3 tháng gần nhất, nên mang theo kết quả lần trước để bác sĩ so sánh. Người chưa mắc bệnh và kết quả bình thường thì kiểm tra lại trong vòng 1–3 năm.",
+   "sources": [
+    "bytvn-glycemic-targets",
+    "kb2-ai-nen-sang-loc-bytvn"
+   ]
+  }
+ ]
+}

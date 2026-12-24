@@ -2,7 +2,7 @@
 // Ngày giờ phải ra giống nhau dù TZ máy là gì (npm test chạy được với TZ bất kỳ).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtDec, fmtPct, fmtInt, fmtDateVN, fmtDateTimeVN, publisherFromTitle, splitCitations, safeHref } from '../src/format.ts';
+import { fmtDec, fmtPct, fmtInt, fmtDateVN, fmtDateTimeVN, publisherFromTitle, safeHref } from '../src/format.ts';
 import { groupSources, sourceKind } from '../src/sourceGrouping.ts';
 import { classifyAbout, filterSources, kbDown, missingMetrics, FILTER_OTHER } from '../src/about.ts';
 import { t } from '../src/copy.ts';
@@ -40,11 +40,12 @@ test('publisherFromTitle theo bảng design 2b', () => {
   assert.equal(publisherFromTitle('Bài viết', 'không phải url'), null);
 });
 
-test('splitCitations: [n] trong khoảng thành trích dẫn, ngoài khoảng/0 nguồn giữ text', () => {
-  const p = splitCitations('A [2] B [9] C [0]', 3);
-  assert.deepEqual(p, [{ kind: 'text', text: 'A ' }, { kind: 'cite', n: 2, raw: '[2]' }, { kind: 'text', text: ' B [9] C [0]' }]);
-  assert.deepEqual(splitCitations('A [1]', 0), [{ kind: 'text', text: 'A [1]' }]);
-  assert.deepEqual(splitCitations('', 2), []);
+test('groupSources: quan hệ đồ thị vẫn hiện khi dẫn cùng trang với một tài liệu', () => {
+  const g = groupSources([
+    { title: 'Vòng eo', url: 'https://a', review_status: 'curated' },
+    { title: 'Đồ thị tri thức Neo4j: Béo bụng', url: 'https://a', review_status: 'curated_graph' }
+  ]);
+  assert.deepEqual(g.map(x => x.items.map(i => i.sameAs)), [[undefined], [undefined]]);
 });
 
 test('groupSources: thứ tự nhóm cố định, giữ số [n] gốc, badge cơ quan, trùng URL', () => {
@@ -90,12 +91,11 @@ test('lọc nguồn đã duyệt theo cơ quan, "Khác" = ngoài danh sách chí
 });
 
 test('copy: biến thiếu giữ {x}, số định dạng vi-VN', () => {
-  assert.equal(t('status.done', { n: 5 }), 'Đã trả lời xong, 5 nguồn.');
   assert.equal(t('data.src.count', { n: 1200 }), 'Đang hiện 1.200 tài liệu.');
-  assert.equal(t('status.cite'), 'Đã chuyển tới nguồn [{n}].');
+  assert.equal(t('data.src.count'), 'Đang hiện {n} tài liệu.');
 });
 
-import { pendingLevel, doneStatus } from '../src/chatState.ts';
+import { pendingLevel } from '../src/chatState.ts';
 
 test('C1 ngưỡng chờ: <10 s checking, 10 s slow, 45 s very-slow (biên bao gồm)', () => {
   assert.equal(pendingLevel(0), 'checking');
@@ -104,12 +104,6 @@ test('C1 ngưỡng chờ: <10 s checking, 10 s slow, 45 s very-slow (biên bao g
   assert.equal(pendingLevel(44_999), 'slow');
   assert.equal(pendingLevel(45_000), 'very-slow');
   assert.equal(pendingLevel(600_000), 'very-slow');
-});
-
-test('#chat-status khi xong: bị chặn vì số / có nguồn / không nguồn', () => {
-  assert.equal(doneStatus({ trace: ['Response Agent (Number check: blocked, unsupported: 77)'], sources: [{ title: 'a', url: 'b' }] }), t('status.blockedNum'));
-  assert.equal(doneStatus({ trace: [], sources: [{ title: 'a', url: 'b' }, { title: 'c', url: 'd' }] }), 'Đã trả lời xong, 2 nguồn.');
-  assert.equal(doneStatus({ trace: [], sources: [] }), 'Đã trả lời xong.');
 });
 
 test('TC-SEC.2/3 safeHref: chỉ http(s) mới thành link; javascript:/data:/tương đối/hỏng → null', () => {

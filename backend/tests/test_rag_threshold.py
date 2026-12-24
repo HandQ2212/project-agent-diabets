@@ -53,7 +53,7 @@ def test_none_score_dedupe_and_top_k():
 
 
 def test_out_of_domain_scores_below_default_are_dropped():
-    # điểm cao nhất ngoài miền của bge-m3 trong docs/EMBEDDING_EVAL.md là 0.439
+    # điểm cao nhất ngoài miền của bge-m3 trong docs/luu_tru/EMBEDDING_EVAL.md là 0.439
     assert rag.select_results('phở bò', [row(0.439)], 3, rag.DEFAULT_THRESHOLD) == []
 
 

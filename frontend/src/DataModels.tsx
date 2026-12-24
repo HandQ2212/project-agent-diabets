@@ -292,10 +292,14 @@ function KbSection({ kb }: { kb: KbInfo | null }) {
             ))}
           </dl>
           {!!kb.relations_by_type?.length && (
-            <table className="data-table">
-              <caption>{t('data.kb.relCaption')}</caption>
-              <tbody>{kb.relations_by_type.map(r => <tr key={r.type}><th scope="row">{relLabel(r.type)}</th><td className="num">{fmtInt(r.count)}</td></tr>)}</tbody>
-            </table>
+            <figure>
+              <figcaption className="cell-note">{t('data.kb.relCaption')}</figcaption>
+              <ul className="rel-bars">
+                {kb.relations_by_type.map(r => (
+                  <li key={r.type}><span>{relLabel(r.type)}</span><i style={{ width: `${(100 * r.count) / Math.max(...kb.relations_by_type!.map(x => x.count))}%` }} aria-hidden="true" /><b>{fmtInt(r.count)}</b></li>
+                ))}
+              </ul>
+            </figure>
           )}
           {!!kb.topic_names?.length && (
             <details className="data-help">
@@ -338,7 +342,7 @@ function ReviewedSources({ kb, onStatus }: { kb: KbInfo; onStatus: (s: string) =
           <tbody>
             {shown.map(s => (
               <tr key={s.url + s.title}>
-                <td><span className="src-badge src-badge-curated">{s.publisher ?? t('data.src.other')}</span></td>
+                <td>{s.publisher ?? t('data.src.other')}</td>
                 <td>{safeHref(s.url) ? <a href={safeHref(s.url)!} target="_blank" rel="noreferrer">{s.title}<span className="sr-only"> {t('src.newTab')}</span> <span aria-hidden="true">↗</span></a> : s.title}</td>
                 <td>{s.topic ?? ''}</td>
                 <td>{fmtDateVN(s.date)}</td>

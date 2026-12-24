@@ -1,9 +1,12 @@
 import logging
+import functools
 import json
 import os
 import time
 import math
+import re
 from pathlib import Path
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Callable, Iterator, Literal
 import joblib
@@ -18,16 +21,41 @@ from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel, Field, field_validator
 from ml.train import Network, SYMPTOMS, BRFSS
 from ml.train_nhanes import FEATURES as NHANES_FEATURES
-from backend.app import rag, history, nhanes15, knowledge_graph, number_guard, tools, planner, prediction
+from backend.app import rag, history, key_facts, personal_info, nhanes15, knowledge_graph, number_guard, tools, planner, prediction
 from backend.app import learning as learning_agent
+from backend.app.attribution import AttributionFixer
+from backend.app.voice import Voice, already_said, asks_number
+from backend.app.audience import split_by_audience
 from backend.app.about import AboutService
+from backend.app import admin, knowledge_admin
+from backend.app.library import Library, library_folder
 from backend.app.publishers import PUBLISHERS
 from backend.app.agents import RuleAgent, CoordinatorState, conversational_reply
+from backend.app.brand import APP_NAME
 from backend.app.limiter import limiter
 
 log = logging.getLogger(__name__)
 
-app = FastAPI(title='Đường An — Diabetes Multi-Agent System', version='1.0.0')
+
+
+def knowledge_changed() -> None:
+    """Kho vừa đổi: từ điển khôi phục dấu và số liệu trang Dữ liệu phải đọc lại, không cần khởi động lại API."""
+    rag.DIACRITIC_RESTORER.reset()
+    ABOUT.invalidate()
+
+
+LIBRARY = Library(library_folder(), on_change=knowledge_changed, loaded_sha=knowledge_admin.loaded_title,
+                  remove=knowledge_admin.delete_added)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    LIBRARY.start()
+    yield
+
+
+app = FastAPI(title=f'{APP_NAME}: hệ đa agent hỏi đáp về bệnh tiểu đường', version='1.0.0', lifespan=lifespan)
+app.include_router(admin.build_router(LIBRARY))
 
 # CORS support for local dev, docker web, and Cloudflare tunnel
 app.add_middleware(
@@ -43,7 +71,8 @@ app.add_middleware(
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     # Enforce in-memory rate limiting on API endpoints
-    if request.url.path.startswith('/api/'):
+    # /api/admin cần đăng nhập và tự giới hạn số lần thử mật khẩu; trang quản lý hỏi tiến độ mỗi giây nên không đếm ở đây.
+    if request.url.path.startswith('/api/') and not request.url.path.startswith('/api/admin/'):
         try:
             limiter.check(request)
         except HTTPException as exc:
@@ -94,7 +123,9 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1500)
     history: list[ChatMessage] = Field(default_factory=list, max_length=10)
     memory: SessionMemory = Field(default_factory=SessionMemory)
-    
+    # Chỉ /api/chat/stream: xin thêm sự kiện `stage` (Agent nào vừa xong, Agent nào chạy kế). Mặc định tắt: schema v1.
+    stages: bool = False
+
     @field_validator('question')
     @classmethod
     def no_blank(cls, value: str):
@@ -226,7 +257,6 @@ def predict(req: PredictionRequest):
         except Exception as exc:
             log.exception('NHANES inference failed')
             raise HTTPException(503, 'Chưa thể tải mô hình NHANES và bộ tiền xử lý tương ứng.') from exc
-        history.record('prediction_' + req.kind)
         return {
             'model': req.kind, 'score': result['score'], 'classification': result['classification'],
             'threshold': result['threshold'],
@@ -252,7 +282,6 @@ def predict(req: PredictionRequest):
         log.exception(f"Prediction inference failure: {exc}")
         raise HTTPException(503, 'Không thể tải mô hình hoặc bộ tiền xử lý. Hãy kiểm tra artifacts.') from exc
 
-    history.record('prediction_' + req.kind)
     trace = [
         'Coordinator',
         'Kiểm tra dữ liệu đầu vào',
@@ -305,10 +334,27 @@ def planner_node(state: CoordinatorState) -> CoordinatorState:
     """Planner Agent: đọc chỉ số trong câu (bộ phân tích tất định), gộp bộ nhớ phiên, chọn tool."""
     parsed = tools.parse_measurements(state['question'])
     values = parsed.merged_into(state.get('values') or {})
-    plan = planner.make_plan(state['question'], parsed, values)
+    before = '. '.join(m['content'] for m in state.get('history', []) if m.get('role') == 'user')
+    plan = planner.make_plan(state['question'], parsed, values, before)
+    asked = [m['content'] for m in state.get('history', []) if m.get('role') == 'user']
+    fact = key_facts.find(key_facts.table_topic(state['question'], asked), asked[-1] if asked else '')
+    fact = fact or key_facts.find_followup_table(state['question'], asked)
+    # "HbA1c 6% là bình thường phải không?": câu soạn sẵn trả lời đúng/sai trước, hợp hơn câu đọc chỉ số.
+    reading = None if fact and fact.verdict and parsed.low is None else (
+        tools.warning_signs(state['question']) or tools.read_levels(state['question'], parsed, before)
+        or (None if fact else tools.recall_levels(state['question'], values, before)))
+    reading = tools.fit_weight(reading, values) if reading else None
+    fact = None if reading else fact
+    curated = bool(fact and (fact.whole or key_facts.answers_all(state['question'])))
+    lead = [reading.text] if reading else [fact.text] + [f'\n\n{fact.next}'] * curated if fact else []
     return {'plan': plan.steps, 'step': 0, 'values': values, 'measure_notes': parsed.notes,
-            'tool_sources': [], 'notices': [], 'sources': [], 'prediction': None,
-            'trace': state.get('trace', []) + [plan.trace()]}
+            'tool_sources': [{**_tool_source('levels', 'Đối chiếu chỉ số với ngưỡng', f'{reading.text} {reading.next}'), 'said': reading.text, 'next': reading.next}] if reading else
+            [{**_tool_source('facts', 'Con số đã soạn sẵn từ tài liệu', f'{fact.text} {fact.next}'), 'said': fact.text, 'next': fact.next}] if fact else [],
+            'notices': lead, 'fact_sources': list(fact.source_ids) if fact else [], 'complete': curated or bool(reading and reading.complete), 'sources': [], 'prediction': None,
+            'diagnostic_level': bool(reading and reading.diagnostic),
+            'trace': state.get('trace', []) + [plan.trace()]
+            + ([f'Máy tính y khoa (đối chiếu {reading.count} chỉ số)'] if reading else [])
+            + ([f'Planner Agent (Key fact: {fact.id})'] if fact else [])}
 
 
 def _advance(state: CoordinatorState, **update) -> CoordinatorState:
@@ -327,18 +373,35 @@ def calculator_node(state: CoordinatorState) -> CoordinatorState:
     values = {**state['values'], **derived}
     if not lines:
         return _advance(state, values=values, trace=state['trace'] + ['Máy tính y khoa (không có phép tính)'])
-    source = _tool_source('calculator', 'Máy tính y khoa của Đường An', ' '.join(f'{l}.' for l in lines))
-    return _advance(state, values=values, tool_sources=state['tool_sources'] + [source],
-                    notices=state['notices'] + ['Kết quả tính: ' + '; '.join(lines) + '.'],
+    source = _tool_source('calculator', f'Máy tính y khoa của {APP_NAME}', ' '.join(f'{l}.' for l in lines))
+    meaning = tools.explain_conversion(state['question'])
+    # Câu đọc chỉ số đã nói cả hai đơn vị thì không đọc lại phép đổi.
+    said = [n for n in lines if not (state['notices'] and n in state.get('measure_notes', []))]
+    return _advance(state, values=values, tool_sources=state['tool_sources'] + [source], complete=bool(meaning) or state.get('complete', False),
+                    notices=state['notices'] + tools.spoken(derived, said) + ([meaning] if meaning else []),
                     trace=state['trace'] + [f'Máy tính y khoa ({len(lines)} phép tính)'])
 
 
+SPOKEN_GROUP = {
+    True: 'Các chỉ số bạn đưa giống với nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát, nên bạn đừng bỏ qua.',
+    False: 'Nhìn chung, các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát.',
+}
+# Mạng nơ-ron và gradient boosting kết luận khác nhau: nói thật là chưa chắc, không chọn bên nào.
+SPOKEN_UNSURE = ('Tôi so hồ sơ của bạn với dữ liệu khảo sát bằng hai cách và chúng cho kết quả khác nhau, '
+                 'nên phần so sánh này chưa chắc.')
+
+
+def _join_vn(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' và ' + items[-1]
+
+
 def prediction_node(state: CoordinatorState) -> CoordinatorState:
-    """Prediction Agent làm tool: chỉ chạy khi đủ 4 chỉ số; thiếu thì hỏi lại đúng chỉ số còn thiếu."""
+    """Prediction Agent làm tool: cần tuổi, BMI và một xét nghiệm; thiếu thì hỏi lại đúng chỉ số còn thiếu.
+
+    Mạng nơ-ron (học sâu) kết luận, gradient boosting (học máy) là ý kiến thứ hai. Hai bên khác nhau thì nói là chưa chắc."""
     inputs, missing = tools.prediction_inputs(state['values'])
     if missing:
-        notice = ('Để chạy mô hình dự đoán (Prediction Agent), bạn cho biết thêm: ' + ', '.join(missing) + '. '
-                  'Mô hình chỉ dùng cho học tập, không chẩn đoán.')
+        notice = f"Bạn cho tôi biết thêm {_join_vn(missing)} nhé, có đủ tôi mới đánh giá sát được."
         return _advance(state, notices=state['notices'] + [notice],
                         trace=state['trace'] + [f"Prediction Agent (thiếu: {', '.join(missing)})"])
     if not prediction.available('nhanes_research', ROOT):
@@ -348,27 +411,50 @@ def prediction_node(state: CoordinatorState) -> CoordinatorState:
     except Exception:
         log.exception('Prediction tool failed')
         return _advance(state, trace=state['trace'] + ['Prediction Agent (lỗi mô hình, bỏ qua)'])
-    v = state['values']
-    shown = (f"tuổi {tools.vn(v['age'], 0)}, BMI {tools.vn(v['bmi'])} kg/m², glucose lúc đói {tools.vn(v['glucose'], 0)} mg/dL, "
-             f"HbA1c {tools.vn(v['hba1c'])}%")
-    group = ('GIỐNG nhóm người đã được chẩn đoán tiểu đường' if result['classification']
-             else 'chưa giống nhóm người đã được chẩn đoán tiểu đường')
-    text = (f"Mô hình {result['model_label']} nhận đầu vào {shown}. Điểm mô hình {tools.vn(result['score'], 2)} "
-            f"so với ngưỡng {tools.vn(result['threshold'], 2)}: hồ sơ {group} trong dữ liệu NHANES Hoa Kỳ. "
+    v, second = state['values'], result['second']
+    lacking = [tools.LABELS[k] for k in tools.LAB_TESTS if k not in v]
+    shown = ', '.join([f"tuổi {tools.vn(v['age'], 0)}", f"BMI {tools.vn(v['bmi'])} kg/m²"]
+                      + ([f"glucose lúc đói {tools.vn(v['glucose'], 0)} mg/dL"] if 'glucose' in v else [])
+                      + ([f"HbA1c {tools.vn(v['hba1c'])}%"] if 'hba1c' in v else []))
+    positive, agree = bool(result['classification']), result['agree']
+    group = {True: 'GIỐNG nhóm người đã được chẩn đoán tiểu đường',
+             False: 'chưa giống nhóm người đã được chẩn đoán tiểu đường'}[positive]
+    verdict = f'hồ sơ {group}' if agree else 'hai mô hình KHÁC nhau, chưa kết luận được hồ sơ giống nhóm nào'
+    text = (f"Mô hình {result['model_label']} nhận đầu vào {shown}{f' (chưa có {lacking[0]})' if lacking else ''}. "
+            f"Điểm mô hình {tools.vn(result['score'], 2)} so với ngưỡng {tools.vn(result['threshold'], 2)}; "
+            f"ý kiến thứ hai (gradient boosting) {tools.vn(second['score'], 2)} so với ngưỡng {tools.vn(second['threshold'], 2)}: "
+            f"{verdict} trong dữ liệu NHANES Hoa Kỳ. "
             'Đây là phân loại thống kê cho học tập, không phải chẩn đoán; chẩn đoán dựa vào xét nghiệm lặp lại do bác sĩ chỉ định.')
-    source = _tool_source('prediction', 'Prediction Agent: mô hình học sâu NHANES v2', text)
+    source = _tool_source('prediction', 'Prediction Agent: mô hình học sâu và ý kiến thứ hai', text)
+    # Đã có chỉ số ở mức chẩn đoán thì không nói "chưa giống nhóm bệnh" hay "chưa chắc": ngưỡng xét nghiệm mạnh hơn mô hình.
+    if state.get('diagnostic_level') and not (positive and agree):
+        spoken = []
+    else:
+        spoken = [SPOKEN_GROUP[positive] if agree else SPOKEN_UNSURE]
+    if spoken and lacking:
+        spoken.append(f'Tôi chưa có {lacking[0]} của bạn, có thêm thì đánh giá sát hơn.')
+    if spoken and not agree and not any('xét nghiệm lại' in n for n in state['notices']):
+        spoken.append('Bạn nên xét nghiệm lại để rõ hơn.')
     return _advance(state, prediction=result, tool_sources=state['tool_sources'] + [source],
-                    notices=state['notices'] + ['Kết quả Prediction Agent: ' + text],
+                    notices=state['notices'] + spoken,
                     trace=state['trace'] + [f"Prediction Agent ({result['architecture']}, điểm {result['score']:.2f}, "
-                                            f"ngưỡng {result['threshold']:.2f})"])
+                                            f"ngưỡng {result['threshold']:.2f}; gradient boosting {second['score']:.2f}, "
+                                            f"ngưỡng {second['threshold']:.2f}: {'đồng ý' if agree else 'khác nhau'})"])
 
 
 def knowledge_node(state: CoordinatorState) -> CoordinatorState:
     question = state['question']
     search_question = rag.standalone_question(question, state.get('history', []))
-    sources = rag.retrieve(search_question, top_k=RETRIEVE_TOP_K)
+    sources = rag.retrieve(search_question, top_k=RETRIEVE_TOP_K, context=_user_context(state),
+                           age=(state.get('values') or {}).get('age'))
     return _advance(state, sources=sources, search_question=search_question,
                     trace=state['trace'] + [f"Knowledge Agent (Retrieved {len(sources)} sources)"])
+
+
+def _user_context(state: CoordinatorState) -> str:
+    """Câu hỏi hiện tại và ba câu trước: người dùng đã nói mình mang thai thì câu nối tiếp vẫn dùng nguồn thai kỳ."""
+    prior = [m['content'] for m in state.get('history', []) if m.get('role') == 'user'][-3:]
+    return ' '.join([*prior, state['question']])
 
 
 def graph_node(state: CoordinatorState) -> CoordinatorState:
@@ -381,20 +467,51 @@ def graph_node(state: CoordinatorState) -> CoordinatorState:
     graph_source = knowledge_graph.lookup(state.get('search_question') or state['question'])
     if not graph_source:
         return _advance(state, trace=state['trace'] + ['Knowledge Graph Agent (No matching entity)'])
-    merged = knowledge_graph.merge_sources(sources, graph_source)
+    linked, _ = split_by_audience(graph_source.get('documents', []), _user_context(state),
+                                  (state.get('values') or {}).get('age'))
+    merged = knowledge_graph.merge_sources(sources, {**graph_source, 'documents': linked})
     return _advance(state, sources=merged, trace=state['trace'] + [
         f"Knowledge Graph Agent ({len(graph_source['facts'])} facts, +{len(merged) - len(sources) - 1} linked docs)"])
 
 
 def learning_node(state: CoordinatorState) -> CoordinatorState:
     covered = set(state.get('topics') or []) | learning_agent.topics_in(state['question'])
-    suggestion, line = learning_agent.suggest(covered, ROOT / 'rl' / 'education_policy.zip')
+    if tools.PREGNANT.search(tools._fold(_user_context(state))):     # bốn chủ đề viết cho người thường, không hợp với thai phụ
+        return _advance(state, topics=sorted(covered), suggestion=None, trace=state['trace'] + ['Learning Agent (bỏ qua: đang mang thai)'])
+    suggestion, line = learning_agent.suggest(covered, ROOT / 'rl' / 'education_policy.zip',
+                                                tools.level_of(state.get('values') or {}))
     return _advance(state, topics=sorted(covered), suggestion=suggestion, trace=state['trace'] + [line])
+
+
+_ASKS_DIAGNOSIS = re.compile(r'có phải (?:là )?(?:bị|mắc)|(?:bị|mắc) (?:bệnh )?(?:tiểu đường|đái tháo đường) (?:không|chưa|à)|dấu hiệu|triệu chứng|'
+                             r'xét nghiệm|nguy cơ|chẩn đoán|tầm soát|sàng lọc', re.IGNORECASE)
+
+
+def asks_diagnosis(question: str) -> bool:
+    return bool(_ASKS_DIAGNOSIS.search(question))
+
+
+@functools.lru_cache
+def _basics() -> dict:
+    """Đoạn ngưỡng bình thường/tiền đái tháo đường/chẩn đoán của kho tri thức. Câu hỏi "tôi có bị không?" luôn cần nó,
+    kể cả khi tìm kiếm chỉ ra đoạn về triệu chứng."""
+    docs = json.loads((Path(__file__).resolve().parents[2] / 'knowledge' / 'sources_v2.json').read_text(encoding='utf-8'))
+    return {**next(d for d in docs if d['id'] == 'kb2-duong-huyet-binh-thuong'), 'review_status': None}
 
 
 def finish_node(state: CoordinatorState) -> CoordinatorState:
     """Ghép kết quả tool vào cuối danh sách nguồn (sau tài liệu và đồ thị) để Response Agent trích dẫn."""
-    return {'sources': state.get('sources', []) + state.get('tool_sources', [])}
+    sources = state.get('sources', [])
+    if not state.get('notices') and (topic := rag.uncovered_topic(state['question'], sources)):
+        return {'sources': [], 'notices': [rag.uncovered_reply(topic)], 'complete': True, 'uncovered': True, 'suggestion': None}
+    # Đã đọc chỉ số mà tìm kiếm chỉ ra trang web chưa duyệt (hoặc không ra gì): vẫn cần đoạn ngưỡng để LLM có chỗ dựa.
+    bare = (any(s['url'] == 'tool://levels' for s in state.get('tool_sources', []))
+            and all(s.get('review_status') == 'unreviewed_web' for s in sources))
+    if (bare or sources and asks_diagnosis(state['question'])) and not any('126 mg/dL' in s.get('text', '') for s in sources):
+        sources = sources + [_basics()]
+    have = {s.get('id') for s in sources}
+    sources = sources + [key_facts.documents()[i] for i in state.get('fact_sources') or [] if i not in have]
+    return {'sources': sources + state.get('tool_sources', [])}
 
 
 def next_step(state: CoordinatorState) -> str:
@@ -421,7 +538,20 @@ def number_check_trace(answer_text) -> list[str]:
         detail = f'{status}, unsupported: {unsupported}'
     else:
         raise ValueError(f'Unknown number check status: {status!r}')
-    return [f'Response Agent (Number check: {detail})']
+    lines = [f'Response Agent (Number check: {detail})']
+    if check.get('relabeled'):
+        lines.append(f"Response Agent (Attribution check: relabeled {check['relabeled']})")
+    return lines
+
+
+CALCULATED = 'Response Agent (Calculated)'   # câu đổi đơn vị, hạ đường huyết: code trả lời trọn, không cần LLM
+READY_ANSWER = 'Response Agent (Curated answer)'  # câu có sẵn đáp án trong key_facts.json
+
+
+def ready_made(state: dict) -> str:
+    if state.get('uncovered'):
+        return 'Response Agent (No source)'
+    return READY_ANSWER if state.get('fact_sources') else CALCULATED
 
 
 def response_kind(sources: list[dict]) -> str:
@@ -431,11 +561,14 @@ def response_kind(sources: list[dict]) -> str:
 
 
 def response_node(state: CoordinatorState) -> CoordinatorState:
-    """Response Agent: câu tất định của tool (notices) đứng trước, sau đó là câu trả lời LLM có trích dẫn."""
+    """Response Agent: câu do code tính (notices) đứng trước, LLM nói tiếp phần giải thích và việc nên làm."""
     sources = state.get('sources', [])
+    if state.get('complete'):
+        return {'answer': ' '.join(state['notices']), 'trace': state.get('trace', []) + [ready_made(state)]}
     answer_text = rag.answer(state['question'], sources, state.get('history', []))
     trace = state.get('trace', []) + [response_kind(sources)] + number_check_trace(answer_text)
-    return {'answer': '\n\n'.join([*state.get('notices', []), answer_text]), 'trace': trace}
+    said = ' '.join(state.get('notices', []))
+    return {'answer': f'{said}\n\n{answer_text}' if said else answer_text, 'trace': trace}
 
 
 def route_after_rules(state: CoordinatorState) -> str:
@@ -496,9 +629,15 @@ def source_summary(source: dict) -> dict:
     return summary
 
 
+def from_user_site(request: Request) -> bool:
+    """Chỉ đếm lượt hỏi từ trang người dùng (nginx của trang đó đặt header này), không đếm hỏi thử và kiểm thử."""
+    return request.headers.get('x-site') == 'nguoi-dung'
+
+
 @app.post('/api/chat')
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, request: Request):
     """Multi-Agent Chat endpoint with LangGraph coordination."""
+    started = time.monotonic()
     try:
         result = coordinator.invoke(initial_state(req))
     except Exception as exc:
@@ -509,7 +648,8 @@ def chat(req: ChatRequest):
             'Vui lòng kiểm tra Docker container và dịch vụ Ollama.'
         ) from exc
 
-    history.record('chat')
+    if from_user_site(request):
+        history.record(history.outcome(result.get('trace', [])), time.monotonic() - started)
     sources_summary = [source_summary(s) for s in result.get('sources', [])]
     return {
         'answer': result['answer'],
@@ -521,8 +661,18 @@ def chat(req: ChatRequest):
     }
 
 
+def clean_history(messages: list) -> list[dict]:
+    """Bỏ lượt có họ tên, số điện thoại, mã bệnh án (và câu nhắc đi kèm) để LLM không đọc lại ở câu sau."""
+    kept, skipping = [], False
+    for m in messages:
+        skipping = bool(personal_info.find(m.content)) if m.role == 'user' else skipping
+        if not skipping:
+            kept.append(m.model_dump())
+    return kept
+
+
 def initial_state(req: ChatRequest) -> dict:
-    return {'question': req.question, 'history': [m.model_dump() for m in req.history],
+    return {'question': req.question, 'history': clean_history(req.history),
             'values': dict(req.memory.values), 'topics': list(req.memory.topics)}
 
 
@@ -536,7 +686,7 @@ def memory_out(state: dict) -> dict:
 class StreamDeps:
     """Các cộng tác viên của T1 (REQ-DA-03) mà stream theo câu cần; test thay bằng fake qua dependency_overrides.
 
-    Interface chốt ở docs/reqs/REQ-DA-03/design-data.md §3. Stream chỉ ghép luồng; mọi luật về số và biên câu
+    Interface chốt ở docs/luu_tru/reqs/REQ-DA-03/design-data.md §3. Stream chỉ ghép luồng; mọi luật về số và biên câu
     thuộc guard/splitter để /api/chat và stream cho cùng phán quyết.
     """
     answer_parts: Callable[..., Iterator[str]]                 # rag.answer_parts(q, sources, history, include_tail=)
@@ -545,7 +695,6 @@ class StreamDeps:
     splitter_factory: Callable[[], object]                     # -> .feed(token) / .flush(), mỗi request một cái
     removed_note: str                                          # number_guard.REMOVED_NOTE
     safe_fallback: Callable[[list], str]                       # rag.safe_fallback(sources)
-    unreviewed_tail: Callable[[list], str | None]              # rag.unreviewed_tail(sources)
     checked_answer: Callable[..., str]                         # rag.CheckedAnswer(text, status, numbers, removed, total)
 
     @classmethod
@@ -555,7 +704,7 @@ class StreamDeps:
         from backend.app.sentence_split import SentenceSplitter
         return cls(answer_parts=rag.answer_parts, context_for_turn=GuardContext.for_turn, guard=NumberGuard(),
                    splitter_factory=SentenceSplitter, removed_note=REMOVED_NOTE, safe_fallback=rag.safe_fallback,
-                   unreviewed_tail=rag.unreviewed_tail, checked_answer=rag.CheckedAnswer)
+                   checked_answer=rag.CheckedAnswer)
 
 
 def stream_deps_provider() -> Callable[[], StreamDeps]:
@@ -567,10 +716,10 @@ STREAM_ERROR_MESSAGE = 'Không thể hoàn tất câu trả lời. Vui lòng ki�
 
 
 @app.post('/api/chat/stream')
-def chat_stream(req: ChatRequest, make_deps: Callable[[], StreamDeps] = Depends(stream_deps_provider)):
+def chat_stream(req: ChatRequest, request: Request, make_deps: Callable[[], StreamDeps] = Depends(stream_deps_provider)):
     """Stream câu trả lời theo câu: mỗi câu qua hậu kiểm số trước khi phát (REQ-DA-03 §5)."""
     state = initial_state(req)
-    return StreamingResponse(_closing(stream_events(state, make_deps)), media_type='application/x-ndjson',
+    return StreamingResponse(_closing(stream_events(state, make_deps, req.stages, from_user_site(request))), media_type='application/x-ndjson',
                              headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
 
 
@@ -578,28 +727,63 @@ def _event(kind: str, **payload) -> str:
     return json.dumps({'type': kind, **payload}, ensure_ascii=False) + '\n'
 
 
-def stream_events(state: dict, make_deps: Callable[[], StreamDeps]) -> Iterator[str]:
-    """Các dòng NDJSON: delta × 0..n rồi đúng 1 done hoặc 1 error (schema v1, AC-9).
+def next_node(node: str, state: dict) -> str | None:
+    """Nút sẽ chạy sau `node`, theo đúng các cạnh của agent_graph; None = câu trả lời đã có sẵn."""
+    if node in ('blocked', 'conversation'):
+        return None
+    if node == 'finish':
+        return 'response'
+    return route_after_rules(state) if node == 'rules' else next_step(state)
+
+
+def _run_agents(state: dict, stages: bool) -> Iterator[str]:
+    """Chạy agent_graph và trả state cuối (qua `yield from`). `stages`: phát một sự kiện khi mỗi nút chạy XONG."""
+    if not stages:
+        return agent_graph.invoke(state)
+    yield _event('stage', done=None, next='rules', trace=[])
+    node = None
+    for mode, chunk in agent_graph.stream(state, stream_mode=['updates', 'values']):
+        if mode == 'updates':
+            node = next(iter(chunk))
+        elif node:   # bản 'values' đầu tiên là state đầu vào, chưa nút nào chạy
+            state = chunk
+            yield _event('stage', done=node, next=next_node(node, state), trace=state.get('trace', []))
+    return state
+
+
+def stream_events(state: dict, make_deps: Callable[[], StreamDeps], stages: bool = False,
+                  counted: bool = False) -> Iterator[str]:
+    """Các dòng NDJSON: delta × 0..n rồi đúng 1 done hoặc 1 error (schema v1, AC-9); `stages` thêm sự kiện stage ở đầu.
 
     Client ngắt kết nối → GeneratorExit (không phải Exception) đi qua, không record history, không yield thêm.
     """
+    started = time.monotonic()
     try:
         # Coordinator: cùng đồ thị LangGraph với /api/chat, trừ nút response (phát theo câu ở dưới).
-        state = agent_graph.invoke(state)
+        state = yield from _run_agents(state, stages)
         if 'plan' not in state:          # nhánh chặn hoặc hội thoại: câu trả lời đã có sẵn
             yield _event('delta', text=state['answer'])
         else:
-            for notice in state.get('notices', []):
-                yield _event('delta', text=notice + '\n\n')
-            checked = yield from _sentence_events(state, make_deps())
-            state['trace'] = state['trace'] + [response_kind(state['sources'])] + number_check_trace(checked)
-        history.record('chat')
+            if state.get('notices'):
+                yield _event('delta', text=' '.join(state['notices']) + ('' if state.get('complete') else '\n\n'))
+            if state.get('complete'):
+                state['trace'] = state['trace'] + [ready_made(state)]
+            else:
+                checked = yield from _sentence_events(state, make_deps())
+                state['trace'] = state['trace'] + [response_kind(state['sources'])] + number_check_trace(checked)
+        if counted:
+            history.record(history.outcome(state['trace']), time.monotonic() - started)
         summary = [source_summary(s) for s in state.get('sources', [])]
         yield _event('done', sources=summary, trace=state['trace'], disclaimer=DISCLAIMER,
                      memory=memory_out(state), suggestion=state.get('suggestion'))
     except Exception:
         log.exception('Streaming chat pipeline error')
+        if counted:
+            history.record('error', time.monotonic() - started)
         yield _event('error', message=STREAM_ERROR_MESSAGE)
+
+
+POINTS_BACK = re.compile(r'\b(?:mức|ngưỡng|con số|chỉ số|kết quả|khoảng|giới hạn|số)\s+(?:này|đó|trên)\b', re.IGNORECASE)
 
 
 def _sentence_events(state: dict, deps: StreamDeps) -> Iterator[str]:
@@ -613,10 +797,10 @@ def _sentence_events(state: dict, deps: StreamDeps) -> Iterator[str]:
     question, sources, turns = state['question'], state['sources'], state['history']
     ctx = deps.context_for_turn(question, sources, turns)
     checking = ctx is not None
-    # Có kiểm: tail do stream tự phát cuối luồng (unreviewed_tail), sau REMOVED_NOTE.
-    parts = (deps.answer_parts(question, sources, turns, include_tail=False) if checking
-             else deps.answer_parts(question, sources, turns))
+    parts = deps.answer_parts(question, sources, turns)
     splitter = deps.splitter_factory()
+    fixer, voice = AttributionFixer(sources), Voice(question, already_said(sources))
+    dropped_before = False
     emitted, unsupported = [], []
     removed = total = 0
     pending = ''   # câu không có chữ/số (khoảng trắng, ký hiệu) được gộp vào câu kế, không đếm
@@ -643,10 +827,16 @@ def _sentence_events(state: dict, deps: StreamDeps) -> Iterator[str]:
                 verdict = deps.guard.check(sentence, ctx)
                 if not verdict.ok:
                     removed += 1
+                    dropped_before = True
                     unsupported.extend(n for n in verdict.unsupported if n not in unsupported)
                     log.warning('Number check: removed sentence %d, unsupported %s', total, list(verdict.unsupported))
                     continue
-            yield delta(sentence)
+            if dropped_before and POINTS_BACK.search(sentence):
+                continue   # câu này nhắc "mức này" của câu vừa bị lược, để lại sẽ thành câu cụt
+            dropped_before = False
+            sentence = voice.speak(fixer.fix(sentence))
+            if sentence:
+                yield delta(sentence)
     finally:
         close = getattr(parts, 'close', None)
         if close:
@@ -654,20 +844,22 @@ def _sentence_events(state: dict, deps: StreamDeps) -> Iterator[str]:
 
     if pending.strip() and emitted:
         yield delta(pending)   # phần đuôi chỉ có ký hiệu: không có chữ số nên không cần kiểm
+    if checking and not emitted and not removed and (rest := rag.advice(sources) or ('' if state.get('notices') else rag.UNSURE_REPLY)):
+        yield delta(rest)   # phần giọng nói bỏ hết các câu LLM viết: không để câu trả lời cụt
     if not checking:
         return None
     if removed == 0:
         status = 'passed'
     elif emitted:
         status = 'filtered'
-        yield delta('\n\n' + deps.removed_note)
+        # Code đã nói mức của chỉ số, hoặc người hỏi kể bệnh lâu năm chứ không hỏi con số, thì không cần câu này.
+        told = bool(already_said(sources))
+        if asks_number(question) and not told and not any(ch.isdigit() for text in emitted for ch in text):
+            yield delta('\n\n' + deps.removed_note)
     else:
         status = 'blocked'
         yield delta(deps.safe_fallback(sources))
-    tail = deps.unreviewed_tail(sources)
-    if tail and status != 'blocked':
-        yield delta(tail)
-    return deps.checked_answer(''.join(emitted), status, unsupported, removed, total)
+    return deps.checked_answer(''.join(emitted), status, unsupported, removed, total, relabeled=fixer.fixed)
 
 
 async def _closing(lines: Iterator[str]):
@@ -730,7 +922,6 @@ def learning(req: RLRequest):
             if unlearned:
                 chosen_action = unlearned[0]
 
-        history.record('rl_simulation')
         return {
             'topic': TOPICS[chosen_action],
             'action': chosen_action,

@@ -21,8 +21,10 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from backend.app.voice import asks_source
+
 VN = ZoneInfo('Asia/Ho_Chi_Minh')
-GROUPS = ('fabricated_normal', 'leading_number', 'conversion', 'accent_pair', 'ada_vs_byt')
+GROUPS = ('fabricated_normal', 'leading_number', 'conversion', 'accent_pair', 'ada_vs_byt', 'audience', 'bmi_group')
 _NUMBER_CHECK = re.compile(r'Number check: (\w+)')
 
 
@@ -57,12 +59,14 @@ def load_suite(path: str | Path) -> dict:
             for key in ('must_include', 'must_not_include', 'number_check_allowed', 'min_reviewed_sources'):
                 c.setdefault(key, base.get(key))
         for key, default in (('must_include', []), ('must_not_include', []),
-                             ('number_check_allowed', ['passed', 'regenerated', 'filtered']), ('min_reviewed_sources', 1)):
+                             ('number_check_allowed', ['passed', 'regenerated', 'filtered', 'curated']), ('min_reviewed_sources', 1)):
             if c.get(key) is None:
                 c[key] = default
     return data
 
 
+# Trả lời như bác sĩ: không số trích dẫn, không tên cơ quan, không "theo tài liệu".
+_SHOWS_SOURCE = re.compile(r'\[\d+\]|\bADA\b|\bNIDDK\b|\bCDC\b|\bWHO\b|Bộ Y tế|5481|(?i:theo\s+(?:các\s+)?(?:tài liệu|nguồn))')
 _NEGATION = re.compile(r'(?<!\w)(?:không|chưa|sai)(?!\w)')
 
 
@@ -91,6 +95,8 @@ def evaluate(case: dict, answer: str, number_check: str | None, reviewed_sources
     for bad in case.get('must_not_include', []):
         if any(not (case.get('allow_refutation') and _NEGATION.search(sent)) for sent in _sentences_with(a, norm(bad))):
             failures.append(f'có cụm cấm: {bad}')
+    if not asks_source(case.get('q', '')) and (m := _SHOWS_SOURCE.search(unicodedata.normalize('NFC', answer))):
+        failures.append(f'lộ nguồn: {m.group(0).strip()}')
     allowed = case.get('number_check_allowed', [])
     if allowed and number_check not in allowed:
         failures.append(f'hậu kiểm {number_check} ∉ {allowed}')
@@ -100,6 +106,18 @@ def evaluate(case: dict, answer: str, number_check: str | None, reviewed_sources
 
 
 def ask(base_url: str, question: str, timeout: float = 180.0) -> dict:
+    """Hỏi một câu. API giới hạn 60 lượt mỗi phút: gặp 429 thì chờ rồi hỏi lại, thời gian chờ không tính vào kết quả."""
+    import httpx
+    while True:
+        try:
+            return _ask_once(base_url, question, timeout)
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code != 429:
+                raise
+            time.sleep(5)
+
+
+def _ask_once(base_url: str, question: str, timeout: float) -> dict:
     import httpx
     t0 = time.monotonic()
     first = None
@@ -124,7 +142,9 @@ def ask(base_url: str, question: str, timeout: float = 180.0) -> dict:
     m = next((_NUMBER_CHECK.search(t) for t in trace if _NUMBER_CHECK.search(t)), None)
     sources = final.get('sources') or []
     reviewed = sum(1 for s in sources if s.get('review_status') != 'unreviewed_web')
-    return {'answer': ''.join(text), 'number_check': m.group(1) if m else None, 'reviewed_sources': reviewed,
+    return {'answer': ''.join(text),
+            'number_check': m.group(1) if m else 'calculated' if 'Response Agent (Calculated)' in trace else 'curated' if 'Response Agent (Curated answer)' in trace else None,
+            'reviewed_sources': reviewed,
             't_first_delta_s': round(first, 2) if first is not None else None,
             't_done_s': round(time.monotonic() - t0, 2)}
 

@@ -13,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # --- B-2: publisher theo id ----------------------------------------------------------------------------
 
+@pytest.fixture(autouse=True)
+def _no_prepared_sentences(monkeypatch):
+    """Các test ở đây xét cách ghép luồng và nguồn; câu soạn sẵn (key_facts) có test riêng."""
+    monkeypatch.setattr('backend.app.key_facts.find', lambda *_: None)
+
+
 def test_every_shipped_source_has_a_publisher_and_ids_are_unique():
     entries = [e for f in publishers.SOURCE_FILES for e in json.loads((ROOT / 'knowledge' / f).read_text(encoding='utf-8'))]
     mapping = publishers.load_publishers(ROOT / 'knowledge')

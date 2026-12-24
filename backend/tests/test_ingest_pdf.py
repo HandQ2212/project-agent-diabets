@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from ml.ingest_pdf import (MIN_CHUNK_CHARS, PdfSource, build_records, chunk_page, clean_page_text,
-                           join_split_syllables, known_words, load_config, page_heading)
+                           join_split_syllables, known_words, load_config, page_heading, repair_glyphs)
 
 VOCAB = known_words(['xét nghiệm được chẩn đoán hoặc thai kỳ giữa tháng cuối ho ăn'])
 
@@ -90,6 +90,47 @@ def test_build_records_page_range():
     assert sorted({r['page'] for r in build_records(src, pages, 'x', VOCAB)}) == [2, 3]
 
 
+def layout(*lines):
+    return '\n'.join(lines)
+
+
+TOC = layout('PHẦN 9: HƯỚNG DẪN SỬ DỤNG INSULIN ........ 52', '1. Đại cương ........ 52', '2. Điều trị ........ 53',
+             '2.1. Chế độ ăn ........ 53', 'PHẦN 10: THEO DÕI ........ 56')
+PAGE_54 = layout(
+    '        PHẦN 9: HƯỚNG DẪN SỬ DỤNG INSULIN', '     TRONG THỜI KỲ MANG THAI', '1. Đại cương',
+    'Mục đích của điều trị là phòng tránh các tác động bất lợi cho mẹ và con trong thai kỳ.',
+    '              Bảng 9: Các mục tiêu đường huyết trong thai kỳ', ' Chỉ số                         Mục tiêu',
+    ' - Đường huyết sau ăn 01 giờ     < 140 mg/dL (7,8 mmol/L)', 'a) Đường huyết là chỉ số quan trọng.',
+    '1. Cần theo dõi thường xuyên hơn khi đổi liều, đây là một ý đánh số chứ không phải tiêu đề.')
+
+
+def test_table_chunk_keeps_its_caption_section_and_audience():
+    """Lỗi 22/12/2026: bảng mục tiêu thai kỳ mất tiêu đề nên bị áp cho người 55 tuổi."""
+    records = build_records(SOURCE, [TOC, PAGE_54], 'x', VOCAB)
+    table = next(r for r in records if '< 140 mg/dL' in r['text'])
+    assert table['text'].startswith('Mục: PHẦN 9: HƯỚNG DẪN SỬ DỤNG INSULIN TRONG THỜI KỲ MANG THAI > 1. Đại cương > Bảng 9')
+    assert 'Đối tượng áp dụng: CHỈ phụ nữ mang thai' in table['text']
+    assert '- Đường huyết sau ăn 01 giờ | < 140 mg/dL' in table['text']
+    assert table['audience'] == 'pregnancy' and table['title'].endswith('Bảng 9: Các mục tiêu đường huyết trong thai kỳ')
+
+
+def test_toc_page_is_skipped_and_numbered_items_are_not_headings():
+    records = build_records(SOURCE, [TOC, PAGE_54], 'x', VOCAB)
+    assert {r['page'] for r in records} == {2}
+    assert 'Cần theo dõi thường xuyên hơn' in records[-1]['text'].split('\n', 2)[2]
+
+
+def test_section_path_carries_over_to_the_next_page():
+    records = build_records(SOURCE, [TOC, PAGE_54, 'Nội dung tiếp theo của trang sau, vẫn trong mục cũ. ' * 4], 'x', VOCAB)
+    assert records[-1]['page'] == 3 and records[-1]['audience'] == 'pregnancy' and '> 1. Đại cương' in records[-1]['section']
+
+
+def test_repair_glyphs_only_touches_known_fragments():
+    assert repair_glyphs('trên ngư ng chẩn đoán, dinh dư ng, b ng thuốc') == 'trên ngưỡng chẩn đoán, dinh dưỡng, bằng thuốc'
+    assert repair_glyphs('mô m dưới da; cao 1,6 m và nặng') == 'mô mỡ dưới da; cao 1,6 m và nặng'
+    assert repair_glyphs('tình trạng') == 'tình trạng'
+
+
 def test_load_config_validates(tmp_path):
     good = {'id': 'a-b', 'url': 'https://x/a.pdf', 'title': 't', 'publisher': 'p', 'topic': 'tp',
             'license': 'l', 'date': '2020-01-01'}
@@ -155,3 +196,8 @@ def test_cypher_snapshot_pdf_chunks_are_reproducible_from_pdf():
             assert doc['text'] == expected[doc_id]['text'], doc_id
             assert doc['page'] == expected[doc_id]['page'], doc_id
             assert doc['pdf_sha256'] == source.sha256, doc_id
+
+
+def test_repo_snapshot_labels_the_pregnancy_table():
+    table = [d for d in snapshot_pdf_documents().values() if d['page'] == 54 and '< 140 mg/dL' in d['text']]
+    assert table and all('trong thai kỳ' in d['text'] and 'CHỈ phụ nữ mang thai' in d['text'] for d in table)

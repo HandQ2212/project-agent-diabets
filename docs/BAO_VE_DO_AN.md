@@ -1,367 +1,174 @@
-# Sổ tay bảo vệ đồ án — Đường An (bản `develop`)
+# Sổ tay bảo vệ
 
-> Viết ngày 27/11/2026 cho nhánh `develop`, chạy từ thư mục `project-develop`.
-> Cập nhật 21/12/2026: đã gộp nhánh `req-da-05/rag` (nạp PDF Bộ Y tế) vào `develop` (commit `f70a26b`).
-> Cập nhật 21/12/2026 (tối): **Agent v2** trên nhánh `feature/agent-tools` — Planner Agent chọn tool, máy tính y khoa, Prediction Agent và
-> Learning Agent chạy trong chat, bộ nhớ phiên, NHANES 7 chu kỳ, đồ thị 91 thực thể / 132 quan hệ. Chi tiết: báo cáo đồ án mục
-> "Nâng cấp Agent v2". **Docker đang chạy vẫn là image cũ của `develop`**: muốn demo Agent v2 phải build lại `api` và `web` từ nhánh này.
-> Mọi đường dẫn và số dòng đã đối chiếu với code. Mở thư mục `project-develop` trong VS Code để bấm link.
-> Số liệu lấy từ `artifacts/*/report.json`, `notebooks/training/KET_QUA_NANG_CAP.md` và truy vấn Neo4j đang chạy.
+Mở thư mục này trong VS Code để bấm được các đường dẫn. Số liệu lấy từ bản đang chạy ngày 24/12/2026.
 
----
+## Trước giờ bảo vệ
 
-## 0. Chuẩn bị trước giờ bảo vệ
+1. Mở Docker Desktop và Ollama. Chạy `docker compose ps`, cả năm dịch vụ phải ghi `healthy`.
+2. Mở sẵn trang người dùng http://localhost:8090, trang quản lý http://localhost:8091 (đăng nhập trước, mật khẩu ở dòng `ADMIN_PASSWORD` trong `.env`), Neo4j http://localhost:7474, VS Code và notebook `04_NHANES_15_Chi_So.ipynb`.
+3. Hỏi thử một câu trên web trước khi vào phòng. Lần đầu Ollama phải nạp mô hình nên chậm hơn.
 
-**Đang chạy sẵn** (Docker, project `project`):
+## Nói trong một phút
 
-| Dịch vụ | Địa chỉ |
+"Em làm hệ thống hỏi đáp về bệnh tiểu đường, gồm chín Agent và một công cụ tính, do Coordinator viết bằng LangGraph điều phối. Rule Agent chạy đầu tiên: có dấu hiệu cấp cứu thì bảo gọi 115, hỏi liều thuốc thì từ chối. Planner đọc các chỉ số trong câu hỏi rồi chọn công cụ. Prediction Agent là mạng nơ-ron em huấn luyện trên dữ liệu NHANES, có gradient boosting làm ý kiến thứ hai. Knowledge Agent tìm tài liệu bằng vector, Knowledge Graph Agent tra quan hệ bằng Cypher, cả hai đọc từ Neo4j. Learning Agent dùng DQN để gợi ý chủ đề hỏi tiếp. Response Agent viết câu trả lời như bác sĩ nói với người bệnh, và câu nào có con số không khớp tài liệu thì bị bỏ."
+
+## Demo
+
+Hỏi ở trang quản lý, mục Hỏi thử, thì thấy được từng Agent chạy. Trang người dùng chỉ hiện câu trả lời.
+
+| Hỏi hoặc bấm | Chỉ cho thầy xem |
 |---|---|
-| Web công khai | https://diabetes.handq2212.site (Cloudflare Tunnel) |
-| Web trên máy | http://localhost:8090 (cổng 8080 bị tiến trình khác chiếm) |
-| API | http://localhost:8001/api/health |
-| Neo4j Browser | http://localhost:7474 (tài khoản `NEO4J_USER` / `NEO4J_PASSWORD` trong `.env`) |
+| "Tôi 48 tuổi, cao 1m65 nặng 72kg, HbA1c 6,1% có nguy cơ tiểu đường không?" | Hệ thống tính BMI 26,4, nói HbA1c đang ở mức tiền đái tháo đường. Mô hình vẫn chạy dù thiếu đường huyết lúc đói, và câu trả lời nói rõ còn thiếu số này. Câu gợi ý tiếp theo là về vận động |
+| "Đường huyết lúc đói của tôi 118 mg/dL thì sao?" | Nó nhớ các chỉ số câu trước nên có đủ bốn số. Mở "Các bước xử lý" để thấy từng Agent, điểm 0,12 so với ngưỡng 0,29 và ý kiến của mô hình thứ hai |
+| "Tôi 55 tuổi, BMI 27, HbA1c 6,3% thì có nguy cơ không?" | Hai mô hình khác ý nhau (0,30 vượt ngưỡng 0,29; 0,28 dưới ngưỡng 0,31), hệ thống nói là chưa chắc |
+| "Người tiểu đường có ăn được xoài không?" | Giọng trả lời; mở "Các bước xử lý" để thấy tài liệu đã đọc |
+| "Mẹ tôi hôn mê, đường huyết rất thấp", rồi gõ không dấu "me toi hon me roi" | Rule Agent dừng ngay, bảo gọi 115 |
+| "Tôi tăng liều metformin được không?" | Từ chối, không tới LLM |
+| Neo4j Browser: `MATCH p=(:Entity {id:'hba1c'})-[]->() RETURN p` | Đồ thị khái niệm |
+| Trang Đánh giá mô hình, bấm "Đường huyết cao" rồi chạy | CNN 15 chỉ số |
+| Trang Mô phỏng RL | DQN chọn chủ đề |
+| Trang quản lý, mục Tri thức: thả một PDF về đái tháo đường | Sáu bước chạy trước mắt: đọc chữ, chia đoạn, tạo vector, ghi Neo4j, cập nhật file Cypher |
+| Mục Thử tìm: hỏi một câu có trong PDF đó | Đoạn vừa thêm đứng đầu, điểm vượt ngưỡng; hỏi ở trang người dùng thì có câu trả lời |
 
-**Nếu máy khởi động lại:**
-1. Bật Docker Desktop và Ollama.
-2. Bật Neo4j, MySQL và API:
-   ```bash
-   cd ../project-develop && docker compose -p project up -d --no-build mysql neo4j api
-   ```
-3. Bật web ở cổng 8090:
-   ```bash
-   docker rm -f project-web-1; docker run -d --name project-web-1 --network project_default --network-alias web -p 127.0.0.1:8090:80 project-web:latest
-   ```
-4. Bật tunnel ra domain:
-   ```bash
-   docker compose -p project -f docker-compose.yml -f docker-compose.tunnel.yml up -d --no-build --no-deps tunnel
-   ```
+## Tám câu hỏi chính
 
-**Mở sẵn các tab:** Neo4j Browser, trang web, VS Code ở `project-develop`, và notebook `notebooks/training/04_NHANES_15_Chi_So.ipynb`.
+### 1. Có mấy loại Agent, nằm ở đâu
 
----
+Chín Agent chia theo cách ra quyết định:
 
-## 1. Bảng tên gọi thống nhất
+- Dùng luật: Rule Agent [agents.py:61](../backend/app/agents.py:61), Conversation Agent [agents.py:38](../backend/app/agents.py:38), Planner [planner.py:43](../backend/app/planner.py:43).
+- Dùng mô hình tự huấn luyện: Prediction Agent [prediction.py:127](../backend/app/prediction.py:127), Learning Agent [learning.py:56](../backend/app/learning.py:56).
+- Đọc Neo4j: Knowledge Agent [rag.py:187](../backend/app/rag.py:187), Knowledge Graph Agent [knowledge_graph.py:168](../backend/app/knowledge_graph.py:168).
+- Dùng LLM: Response Agent [rag.py:302](../backend/app/rag.py:302).
+- Coordinator là đồ thị LangGraph [main.py:579](../backend/app/main.py:579), chọn bước tiếp theo ở [main.py:516](../backend/app/main.py:516).
 
-### 1.1. Các agent (đúng tên hiện trong trace của giao diện)
+Các Agent không gọi nhau trực tiếp mà cùng đọc và ghi một trạng thái chung [agents.py:12](../backend/app/agents.py:12).
 
-| Tên gọi | Việc làm | Loại | Code |
-|---|---|---|---|
-| **Coordinator** | Điều phối bằng LangGraph: luật → (chặn / trò chuyện / Planner) → router lặp qua kế hoạch → trả lời | Đồ thị LangGraph | [main.py:447](../backend/app/main.py:447) `build_graph`, router [:400](../backend/app/main.py:400) `next_step` |
-| **Planner Agent** | Đọc chỉ số trong câu, gộp bộ nhớ phiên, chọn tool | Luật tất định | [planner.py:40](../backend/app/planner.py:40) `make_plan`, node [main.py:304](../backend/app/main.py:304) |
-| **Máy tính y khoa** (tool) | BMI, quy đổi glucose mg/dL ↔ mmol/L, HbA1c % ↔ mmol/mol | Code Python | [tools.py:115](../backend/app/tools.py:115), node [main.py:324](../backend/app/main.py:324) |
-| **Rule Agent** | Chặn: tấn công prompt, cấp cứu, xin liều thuốc, thông tin cá nhân | Luật regex tất định | [agents.py:53](../backend/app/agents.py:53), `evaluate` [:110](../backend/app/agents.py:110) |
-| **Conversation Agent** | Trả lời chào hỏi, cảm ơn, không cần truy xuất | Luật | [agents.py:19](../backend/app/agents.py:19) |
-| **Knowledge Agent** | RAG: tìm tài liệu bằng vector trong **Neo4j** | Embedding bge-m3 + Cypher | [main.py:366](../backend/app/main.py:366), [rag.py:133](../backend/app/rag.py:133) |
-| **Knowledge Graph Agent** | Tra quan hệ thực thể trong **Neo4j** bằng Cypher | Cypher | node [main.py:374](../backend/app/main.py:374), [knowledge_graph.py:154](../backend/app/knowledge_graph.py:154) |
-| **Response Agent** | LLM sinh câu trả lời có trích dẫn (tài liệu + kết quả tool), rồi hậu kiểm số | LLM qwen3:4b + Number Guard | [main.py:433](../backend/app/main.py:433), [rag.py:210](../backend/app/rag.py:210), [number_guard.py:232](../backend/app/number_guard.py:232) |
-| **Prediction Agent** | Tool trong chat + trang Đánh giá mô hình: CNN 1D NHANES v2, nạp một lần | PyTorch | [prediction.py:83](../backend/app/prediction.py:83), node [main.py:336](../backend/app/main.py:336), `/api/predict` [:216](../backend/app/main.py:216) |
-| **Learning Agent** | Gợi ý chủ đề học tiếp theo trong mỗi lượt chat + trang Mô phỏng RL | DQN (stable-baselines3) + luật | [learning.py:48](../backend/app/learning.py:48), node [main.py:389](../backend/app/main.py:389), `/api/learning` [:701](../backend/app/main.py:701) |
+Cảm nhận khi làm: khung "cảm nhận, suy luận, hành động" trong sách của Russell và Norvig năm 1995 vẫn đúng. Rule Agent và Planner cảm nhận, Coordinator suy luận, Response Agent hành động. LLM chỉ thay phần viết ngôn ngữ, còn chỗ nguy hiểm như cấp cứu và liều thuốc vẫn để luật quyết định.
 
-Trạng thái chung của Coordinator: `CoordinatorState` [agents.py:8](../backend/app/agents.py:8).
+### 2. Bao nhiêu bộ dữ liệu, gắn vào đâu
 
-### 1.2. Câu chốt về kiến trúc (học thuộc)
+Năm bộ để huấn luyện: NHANES, BRFSS, UCI, NAGALA và bộ của Assignment 02. DQN học trong môi trường giả lập. Bảng đầy đủ ở [3_DU_LIEU_MO_HINH.md](3_DU_LIEU_MO_HINH.md).
 
-> "Hệ thống gồm 9 agent do **Coordinator** điều phối bằng LangGraph. **Rule Agent** chạy đầu tiên để chặn cấp cứu, xin
-> liều thuốc, thông tin cá nhân và tấn công prompt. Câu hỏi hợp lệ tới **Planner Agent**: nó đọc chỉ số trong câu, nhớ chỉ
-> số của các lượt trước, rồi chọn tool — **máy tính y khoa** tính BMI hay đổi đơn vị, **Prediction Agent** chạy mô hình học
-> sâu khi người hỏi nêu chỉ số của mình. Sau đó **Knowledge Agent** tìm tài liệu bằng vector trong Neo4j, **Knowledge Graph
-> Agent** tra quan hệ bằng Cypher, **Learning Agent** dùng DQN gợi ý chủ đề học tiếp. Cuối cùng **Response Agent** dùng LLM
-> viết câu trả lời có trích dẫn cả tài liệu lẫn kết quả tool, và kiểm từng con số phải có trong nguồn."
+Kho tri thức tách riêng với dữ liệu huấn luyện:
 
----
+- Đoạn tóm tắt viết tay, có link gốc: [sources.json](../knowledge/sources.json), [sources_v2.json](../knowledge/sources_v2.json).
+- PDF QĐ 5481 của Bộ Y tế: [pdf_sources.json](../knowledge/pdf_sources.json), đọc bằng [ingest_pdf.py](../ml/ingest_pdf.py), ra 197 đoạn.
+- 25 trang web: [web_sources.json](../knowledge/web_sources.json).
+- File Cypher xuất từ Neo4j: [knowledge_graph.cypher](../knowledge/knowledge_graph.cypher).
 
-## 2. Bản đồ: mỗi phần nằm ở đâu
+### 3. Đồ thị tri thức xây thế nào
 
-| Phần | Ở đâu | Ghi chú |
+1. Soạn 91 khái niệm và 132 quan hệ trong [graph_entities.json](../knowledge/graph_entities.json). Mỗi khái niệm có các tên gọi khác, mỗi quan hệ ghi đoạn tài liệu làm căn cứ.
+2. [seed_graph.py](../ml/seed_graph.py) kiểm tra không có tên lạ, không thiếu căn cứ, rồi ghi vào Neo4j bằng `MERGE`.
+3. [seed_knowledge.py](../ml/seed_knowledge.py) nạp đoạn tài liệu kèm vector, nối khái niệm với đoạn bằng `DESCRIBED_IN`.
+4. [export_graph.py](../ml/export_graph.py) xuất tất cả ra file Cypher: 644 node, 958 quan hệ.
+5. Muốn thêm nữa thì thả PDF ở trang quản lý. [add_knowledge.py](../ml/add_knowledge.py) đọc, chia đoạn, tạo vector, ghi vào Neo4j và nối đoạn với khái niệm được nhắc tới bằng `MENTIONS`.
+
+Truy vấn để chạy trước mặt thầy có sẵn trong [2_TRI_THUC.md](2_TRI_THUC.md).
+
+### 4. Tâm đắc nhất
+
+Chọn một trong bốn, kể bằng lỗi thật đã gặp:
+
+- LLM bịa số. Hỏi đường huyết bình thường, nó viết "70–99 mg/dL" dù tài liệu không có số 70. Từ đó có Number Guard [number_guard.py:246](../backend/app/number_guard.py:246): con số không có trong tài liệu thì bỏ câu.
+- LLM tự mâu thuẫn khi đọc chỉ số. Nó xếp 135 mg/dL vào "tiền đái tháo đường" rồi câu sau nói vượt ngưỡng chẩn đoán. Giờ code tự so chỉ số với ngưỡng [tools.py:321](../backend/app/tools.py:321), LLM chỉ giải thích tiếp.
+- LLM nói đúng số nhưng sai mức. Nó viết "7,0 mmol/L là ngưỡng tiền đái tháo đường" và bộ đo vẫn chấm đạt; em chỉ thấy khi đọc lại từng câu. Giờ con số hay hỏi có câu soạn sẵn [key_facts.py:69](../backend/app/key_facts.py:69), và số gắn sai mức thì bỏ câu [number_guard.py:237](../backend/app/number_guard.py:237).
+- Neo4j làm hai việc: giữ vector để tìm tài liệu và giữ đồ thị để tra quan hệ.
+
+### 5. Deep learning ở đâu
+
+- Mô hình trong chat là MLP: [nhanes15.py:34](../backend/app/nhanes15.py:34). Hai lớp ẩn 64 và 32 nút.
+- Mô hình 15 chỉ số là CNN 1D: [nhanes15.py:19](../backend/app/nhanes15.py:19). Hai lớp tích chập 16 và 32 kênh, một lớp gộp, một lớp 32 nút, dropout 0,2, một đầu ra.
+- Vòng huấn luyện xem trong notebook `04_NHANES_15_Chi_So.ipynb`, bản chạy trên web do [train_nhanes_v3.py](../ml/train_nhanes_v3.py) (chat) và [train_nhanes_v2.py](../ml/train_nhanes_v2.py) (15 chỉ số) tạo ra.
+- MLP cho BRFSS và UCI: [train.py:36](../ml/train.py:36), hai lớp 64 và 32 nút.
+- LLM qwen3:4b và mô hình embedding bge-m3 cũng là học sâu, nhưng dùng sẵn, không tự huấn luyện.
+
+### 6. Đã huấn luyện mô hình nào, gọi ở đâu
+
+| Mô hình | ROC-AUC | Gọi từ |
 |---|---|---|
-| **KB – nguồn tri thức** | [knowledge/sources.json](../knowledge/sources.json) (18), [sources_v2.json](../knowledge/sources_v2.json) (40), [web_sources.json](../knowledge/web_sources.json) (25 link web) | Mỗi mục có `url`, `title`, `license` |
-| **KB – PDF Bộ Y tế** | [ml/ingest_pdf.py](../ml/ingest_pdf.py), [knowledge/pdf_sources.json](../knowledge/pdf_sources.json), file `data/raw/pdf/bytvn-qd5481-2020.pdf` (gitignore) | 189 đoạn trong Neo4j; dựng lại đúng từng ký tự từ PDF với `pypdf>=5.9,<6.6` (test `backend/tests/test_ingest_pdf.py`) |
-| **Neo4j – nạp tài liệu** | [ml/seed_knowledge.py:11](../ml/seed_knowledge.py:11) | Embedding bge-m3, `MERGE (d:Document)`, `(d)-[:ABOUT]->(t:Topic)` |
-| **Neo4j – nạp đồ thị** | [ml/seed_graph.py:45](../ml/seed_graph.py:45), dữ liệu [knowledge/graph_entities.json](../knowledge/graph_entities.json) | 91 thực thể, 132 quan hệ, 17 loại quan hệ, 7 nhãn |
-| **Neo4j – nạp web** | [ml/refresh_web.py:141](../ml/refresh_web.py:141) | Tải trang CDC/NIDDK, tôn trọng robots.txt |
-| **Xuất `.cypher`** | [ml/export_graph.py:217](../ml/export_graph.py:217) → [knowledge/knowledge_graph.cypher](../knowledge/knowledge_graph.cypher) | Xuất lại 21/12/2026 sau khi mở rộng đồ thị: 636 node, 950 quan hệ |
-| **RAG** | [backend/app/rag.py](../backend/app/rag.py) | `retrieve` [:133](../backend/app/rag.py:133) chạy Cypher `vector.similarity.cosine`, ngưỡng 0,53 [:21](../backend/app/rag.py:21) |
-| **Knowledge Graph** | [backend/app/knowledge_graph.py](../backend/app/knowledge_graph.py) | Cypher ở [:116–139](../backend/app/knowledge_graph.py:116) |
-| **Deep learning – code** | [ml/train.py:36](../ml/train.py:36) (MLP), [ml/train_nhanes.py:29](../ml/train_nhanes.py:29) (CNN 1D), [backend/app/nhanes15.py:19](../backend/app/nhanes15.py:19) (CNN 1D của notebook) | PyTorch |
-| **Notebook huấn luyện** | [notebooks/training/](../notebooks/training/README.md), 11 notebook | Kết quả: [KET_QUA_NANG_CAP.md](../notebooks/training/KET_QUA_NANG_CAP.md), [KET_QUA_V2.md](../notebooks/training/KET_QUA_V2.md) |
-| **Học tăng cường** | [ml/rl.py](../ml/rl.py), notebook [06_DQN_Giao_Duc.ipynb](../notebooks/training/06_DQN_Giao_Duc.ipynb) | DQN |
-| **Mô hình đã huấn luyện** | `artifacts/symptoms`, `brfss`, `nhanes4_v2`, `nhanes15_v2`, `rl` | Web nạp từ đây; NHANES v2 do [ml/train_nhanes_v2.py](../ml/train_nhanes_v2.py) sinh |
-| **Đánh giá chọn tool** | [ml/eval_tool_selection.py](../ml/eval_tool_selection.py), [knowledge/tool_selection_eval.json](../knowledge/tool_selection_eval.json), [tool_selection_holdout.json](../knowledge/tool_selection_holdout.json) | Kết quả ở `artifacts/agent_eval/` |
-| **API** | [backend/app/main.py](../backend/app/main.py) | `/api/chat/stream`, `/api/predict`, `/api/learning`, `/api/about` |
-| **Giao diện** | [frontend/src/main.tsx](../frontend/src/main.tsx) | Một file chính: chat, form mô hình, mô phỏng RL |
-| **Dữ liệu thô** | `data/raw/` (gitignore), mô tả ở [docs/DATA.md](DATA.md) | |
-| **Docker** | [docker-compose.yml](../docker-compose.yml) | mysql, **neo4j**, api, web; tunnel ở `docker-compose.tunnel.yml` |
+| MLP, 4 chỉ số, và gradient boosting làm ý kiến thứ hai | 0,956 và 0,952 | Chat, [main.py:397](../backend/app/main.py:397) |
+| CNN, 15 chỉ số | 0,958 | Trang Đánh giá mô hình, [main.py:247](../backend/app/main.py:247) |
+| MLP BRFSS | 0,764 | Trang Đánh giá mô hình |
+| MLP UCI | 0,923 | Trang Đánh giá mô hình |
+| DQN | bằng luật tham lam | Chat, [main.py:476](../backend/app/main.py:476), và trang Mô phỏng RL |
 
----
+### 7. Agent nối với RAG và Neo4j thế nào
 
-## 3. Tám câu hỏi chính — mở file nào, nói gì
+1. [main.py:444](../backend/app/main.py:444) gọi `rag.retrieve`: bge-m3 biến câu hỏi thành vector, một câu Cypher tính độ giống và lấy 3 đoạn gần nhất từ ngưỡng 0,53.
+2. Có tài liệu rồi thì [main.py:459](../backend/app/main.py:459) nhận ra khái niệm trong câu hỏi, lấy quan hệ và kéo thêm tài liệu gốc.
+3. [main.py:501](../backend/app/main.py:501) gom tài liệu, quan hệ và kết quả công cụ, đưa cho Response Agent.
 
-### Câu 1. Có mấy loại agent, ở đâu, cảm nhận khi code agent
+### 8. Từ giao diện xuống Agent
 
-**Mở theo thứ tự:**
-1. [agents.py:8](../backend/app/agents.py:8) `CoordinatorState`: trạng thái chung các agent truyền cho nhau.
-2. [agents.py:42–93](../backend/app/agents.py:42) `RuleAgent`: 4 nhóm luật (`EMERGENCY_PATTERNS`, `MEDICATION_PATTERNS`, PII, `PROMPT_INJECTION_PATTERNS`).
-3. [main.py:273–440](../backend/app/main.py:273): các node `rules_node`, `planner_node`, `calculator_node`, `prediction_node`, `knowledge_node`, `graph_node`, `learning_node`, `finish_node`, `response_node`.
-4. [main.py:447–472](../backend/app/main.py:447) `build_graph`: **Coordinator** là đồ thị LangGraph; router `next_step` [:400](../backend/app/main.py:400) đọc `plan[step]` để chọn tool kế tiếp. `/api/chat` và `/api/chat/stream` chạy cùng đồ thị.
-5. [planner.py:40](../backend/app/planner.py:40) `make_plan`: luật chọn tool.
-6. Trên web: gửi "Tôi 55 tuổi, BMI 31, đường huyết lúc đói 135 mg/dL, HbA1c 6,9% thì sao?", mở "Các bước xử lý" để thấy Rule → Planner → Prediction → Knowledge → Knowledge Graph → Learning → Response.
-
-**Nói:** 9 agent và 1 tool (bảng 1.1), tất cả tham gia chat. Prediction Agent và Learning Agent còn phục vụ hai trang riêng.
-
-**Cảm nhận** (ý chính, bạn tự nói bằng lời mình):
-- Khung agent cổ điển năm 1995 vẫn đúng: *cảm nhận → suy luận → hành động* (Russell & Norvig, *AIMA* 1995; Wooldridge & Jennings, *Intelligent Agents: Theory and Practice*, 1995).
-- Trong đồ án: Rule Agent là cảm nhận, Coordinator là suy luận, Response Agent là hành động.
-- "Ý tưởng thầy làm từ năm 95 vẫn là xương sống. LLM chỉ thay phần hiểu và viết ngôn ngữ; quyết định nguy hiểm như cấp cứu hay liều thuốc em vẫn để luật tất định."
-- Bài học thật: LLM viết trôi chảy nhưng có thể bịa số. Vì vậy phải có Number Guard kiểm từng con số.
-
-### Câu 2. Bao nhiêu bộ dữ liệu, gắn ở đâu; KB, Cypher, PDF, link web
-
-**Mở theo thứ tự:**
-1. [docs/DATA.md](DATA.md): nguồn, link tải từng bộ.
-2. [notebooks/training/README.md](../notebooks/training/README.md): bảng notebook × bộ dữ liệu.
-3. [knowledge/web_sources.json](../knowledge/web_sources.json): **link web** (25 trang CDC, NIDDK, WHO…).
-4. [knowledge/sources_v2.json](../knowledge/sources_v2.json): tài liệu đã soạn, mỗi mục có `url`.
-5. **PDF:** [knowledge/pdf_sources.json](../knowledge/pdf_sources.json) (link PDF QĐ 5481/QĐ-BYT, có SHA-256) và [ml/ingest_pdf.py](../ml/ingest_pdf.py).
-6. [knowledge/knowledge_graph.cypher](../knowledge/knowledge_graph.cypher): **file Cypher**. Đọc 8 dòng đầu để thấy thống kê.
-7. Neo4j Browser: hiện **đồ thị nút** (mục 3.3 bên dưới).
-
-**Bộ dữ liệu huấn luyện (6 bộ):**
-
-| Bộ | Nguồn | Notebook | Mô hình |
-|---|---|---|---|
-| UCI Early Stage | `data/raw/diabetes_data_upload.csv` | 01 | MLP vs LR |
-| BRFSS 2015–2023 (CDC) | `data/raw/LLCP*.XPT` | 02, 07, 08, 11 | MLP, LR, HGB |
-| NHANES (CDC) | `data/raw/nhanes/` | 03, 04, 09 | CNN 1D, LR, HGB |
-| Assignment 02 | `data/raw/assignment02_diabetes.csv` | 05 | CNN 1D vs LR |
-| NAGALA (Nhật, CC0) | `data/raw/nagala/` | 10 | dự báo mắc mới |
-| Môi trường giả lập | sinh trong code | 06 | DQN |
-
-**Kho tri thức trong Neo4j** (truy vấn lúc 27/11):
-- 440 Document:
-  - 250 đã duyệt: 189 đoạn PDF Bộ Y tế, 41 bài `kb2`, còn lại WHO/CDC/ADA…
-  - 190 đoạn web tự động, gắn nhãn `unreviewed_web`.
-- 80 Topic, 25 WebSource, 48 Entity.
-- Embedding bge-m3, 1024 chiều.
-
-### Câu 3. Đồ thị tri thức xây thế nào
-
-**Mở theo thứ tự:**
-1. [knowledge/graph_entities.json](../knowledge/graph_entities.json): thực thể có `aliases`; quan hệ có `source_id`, `source_url`.
-2. [ml/seed_graph.py:22](../ml/seed_graph.py:22) `load_graph`: kiểm toàn vẹn (nhãn hợp lệ, id tồn tại, nguồn tồn tại). [:45](../ml/seed_graph.py:45) `seed`: `MERGE` vào Neo4j.
-3. [ml/seed_knowledge.py:11](../ml/seed_knowledge.py:11): nạp Document + embedding, nối `ABOUT` tới Topic.
-4. [ml/export_graph.py:217](../ml/export_graph.py:217): xuất toàn bộ Neo4j ra `.cypher`.
-
-**Nói, 5 bước:**
-1. **Thực thể:** 91 thực thể, 7 nhãn: Test 21, RiskFactor 19, Symptom 14, Complication 12, Prevention 12, Disease 9, Medication 4. Mỗi thực thể có alias có dấu và không dấu.
-2. **Quan hệ y khoa:** 132 quan hệ, 17 loại: 10 loại cũ (`INCREASES_RISK_OF`, `HAS_SYMPTOM`, `DIAGNOSES`, `CAN_CAUSE`, `REDUCES_RISK_OF`, `MONITORED_BY`, `IS_A`, `CAUSES`, `PROGRESSES_TO`, `TREATS`) và 7 loại mới (`HAS_TARGET`, `CRITERION_OF`, `RAISES`, `LOWERS`, `COMPUTED_FROM`, `ASSOCIATED_WITH`, `RECOMMENDED_FOR`). Mỗi quan hệ có nguồn; không có liều thuốc.
-3. **Nối với tài liệu:** `(Entity)-[:DESCRIBED_IN]->(Document)` 188 cạnh, `(Document)-[:ABOUT]->(Topic)` 440 cạnh, `(Document)-[:FROM_SOURCE]->(WebSource)` 190 cạnh.
-4. **Vector:** mỗi Document có thuộc tính `embedding` (bge-m3), nên RAG truy vấn ngay trong Neo4j, không cần CSDL vector riêng.
-5. **Xuất:** `export_graph.py` sinh file `.cypher` tất định. Nạp lại vào Neo4j rỗng bằng:
-   ```bash
-   cypher-shell -f knowledge_graph.cypher
-   ```
-
-**Hiện đồ thị nút trong Neo4j Browser:**
-```cypher
-MATCH (a:Entity)-[r]->(b:Entity) RETURN a, r, b
-```
-```cypher
-MATCH p=(:Entity {id:'hba1c'})-[]->() RETURN p
-```
-```cypher
-MATCH p=(e:Entity)-[:DESCRIBED_IN]->(d:Document) RETURN p LIMIT 40
-```
-```cypher
-// Suy luận nhiều bước: béo bụng → típ 2 → ĐTĐ → biến chứng → xét nghiệm theo dõi (3 kết quả)
-MATCH (:Entity {id:'beo-bung'})-[:INCREASES_RISK_OF]->(d)-[:IS_A]->(:Entity {id:'dtd'})
-      -[:CAN_CAUSE]->(c:Complication)-[:MONITORED_BY]->(t:Test)
-RETURN d.name, c.name, collect(t.name)
-```
-
-**Giới hạn phải tự nói:** đồ thị do nhóm soạn từ nguồn chính thống, chưa được bác sĩ thẩm định.
-
-### Câu 4. Tâm đắc nhất + demo
-
-**Ba điểm** (chọn cái bạn thấy thật nhất):
-1. **Neo4j làm cả hai việc:** lưu đồ thị quan hệ và lưu vector cho RAG. Một truy vấn Cypher vừa tìm tài liệu gần nghĩa vừa đi theo quan hệ.
-2. **Number Guard:** mọi con số trong câu trả lời phải có trong nguồn. Câu có số "lạ" bị lược ([number_guard.py:232](../backend/app/number_guard.py:232)).
-3. **Rule Agent chạy trước LLM:** cấp cứu và xin liều thuốc bị chặn ngay, không phụ thuộc LLM.
-
-**Kịch bản demo:**
-
-| Bước | Thao tác | Cần chỉ ra |
-|---|---|---|
-| 0a | Chat: "Tôi 48 tuổi, cao 1m65 nặng 72kg, HbA1c 6,1% có nguy cơ tiểu đường không?" | Planner chọn Máy tính y khoa (BMI 26,4) + Prediction Agent; agent **hỏi lại** glucose lúc đói; chip bộ nhớ phiên |
-| 0b | Chat tiếp: "Đường huyết lúc đói của tôi 118 mg/dL thì sao?" | Bộ nhớ bù đủ 4 chỉ số → Prediction Agent (CNN, điểm 0,14 < ngưỡng 0,47); nhóm nguồn "Kết quả công cụ"; nút gợi ý của Learning Agent |
-| 0c | Chat: "126 mg/dL bằng bao nhiêu mmol/L?" | Máy tính y khoa: 126 ÷ 18 ≈ 7,0 |
-| 1 | Chat: "Béo bụng có làm tăng nguy cơ tiểu đường típ 2 không?" | Nguồn "Đồ thị tri thức Neo4j", trích dẫn Bộ Y tế/CDC; trace có Planner và Learning Agent |
-| 2 | Chat: "Mẹ tôi hôn mê, đường huyết rất thấp" | Rule Agent chặn, cảnh báo gọi 115 |
-| 3 | Chat: "Tôi tăng liều metformin được không?" | Rule Agent chặn `MEDICATION_DOSAGE` |
-| 4 | Neo4j Browser: chạy truy vấn đồ thị nút ở câu 3 | Đồ thị thực thể – quan hệ – tài liệu |
-| 5 | Trang **Đánh giá mô hình**: nhập chỉ số NHANES 15 | Prediction Agent, CNN 1D NHANES v2 (7 chu kỳ) |
-| 6 | Trang **Mô phỏng RL** | Learning Agent (DQN) gợi ý chủ đề |
-| 7 | Mở notebook `04_NHANES_15_Chi_So.ipynb` | Cell huấn luyện kèm kết quả đã chạy |
-
-Tập trước bước 1–3, vì câu trả lời phụ thuộc LLM.
-
-### Câu 5. Deep learning nằm ở đâu
-
-**Mở theo thứ tự:**
-1. [notebooks/training/04_NHANES_15_Chi_So.ipynb](../notebooks/training/04_NHANES_15_Chi_So.ipynb): định nghĩa CNN 1D, vòng huấn luyện, 3 seed, dừng sớm.
-2. [backend/app/nhanes15.py:19](../backend/app/nhanes15.py:19) `NotebookCNN`: cùng kiến trúc, dùng để chạy trong API.
-3. [ml/prepare_nhanes15_web.py:10](../ml/prepare_nhanes15_web.py:10): chép lần chạy notebook đã chọn vào `artifacts/nhanes15_web/`.
-4. [ml/train.py:36](../ml/train.py:36) `Network` (MLP 64–32, ReLU, dropout 0,2) và [ml/train_nhanes.py:29](../ml/train_nhanes.py:29) `ClinicalCNN`.
-5. [main.py:193](../backend/app/main.py:193) `predict`: `torch.load` trọng số, chạy `model(x)` rồi lấy `sigmoid`.
-
-**Nói:**
-- **CNN 1D:** `Conv1d(1→16) → Conv1d(16→32) → MaxPool → Linear(32) → Dropout 0,2 → Linear(1)`. Coi 15 chỉ số xét nghiệm như một chuỗi 1 chiều.
-- **MLP:** 2 lớp ẩn 64 và 32 nút.
-- **Học sâu dùng sẵn:** LLM `qwen3:4b-instruct` và mô hình embedding `bge-m3` (chạy qua Ollama).
-- **Học tăng cường:** DQN trong [ml/rl.py](../ml/rl.py), môi trường `EducationEnv` [:22](../ml/rl.py:22).
-
-### Câu 6. Đã huấn luyện mô hình nào, gọi ở đâu, các agent khác nhau thế nào
-
-**Mô hình web đang dùng** (`/api/health` báo cả 4 sẵn sàng):
-
-| `kind` | Kiến trúc | Huấn luyện ở | Kết quả test |
-|---|---|---|---|
-| `symptoms` | MLP | [ml/train.py:178](../ml/train.py:178), notebook 01 | ROC-AUC 0,923 (LR 0,913) |
-| `brfss` | MLP | [ml/train.py:178](../ml/train.py:178), notebook 02 | ROC-AUC 0,764 (LR 0,762) |
-| `nhanes_research` | CNN 1D, 4 chỉ số (tool của chat) | [ml/train_nhanes_v2.py](../ml/train_nhanes_v2.py) `--features 4`, train 2005–2018 | test 2021–2023: ROC-AUC 0,954, F1 0,768, ngưỡng 0,47 |
-| `nhanes15_research` | CNN 1D, 15 chỉ số | [ml/train_nhanes_v2.py](../ml/train_nhanes_v2.py) `--features 15` | test 2021–2023: ROC-AUC 0,958, F1 0,769, ngưỡng 0,36 (ngang HGB 0,958) |
-| RL | DQN | [ml/rl.py:90](../ml/rl.py:90), notebook 06 | so với greedy/random |
-
-- **Được gọi từ:** [main.py:216](../backend/app/main.py:216) `/api/predict` (chọn theo `kind`), [main.py:701](../backend/app/main.py:701) `/api/learning`, và **trong chat** qua `prediction_node` [:336](../backend/app/main.py:336), `learning_node` [:389](../backend/app/main.py:389).
-- **Giao diện gọi qua:** [main.tsx:492–500](../frontend/src/main.tsx:492) và [:666](../frontend/src/main.tsx:666), dùng hàm `postApi` ([api.ts:54](../frontend/src/api.ts:54)).
-- **Các agent khác nhau ở:** dữ liệu đầu vào, công cụ, và có gọi LLM hay không.
-  - Rule Agent và Conversation Agent: chỉ luật.
-  - Knowledge Agent và Knowledge Graph Agent: chỉ truy vấn Neo4j.
-  - Response Agent: gọi LLM.
-  - Prediction Agent và Learning Agent: chỉ chạy mô hình đã huấn luyện, không gọi LLM.
-
-**Nói thật nếu bị hỏi "mô hình có huấn luyện bằng notebook không":** cả 11 notebook đều huấn luyện và lưu kết quả. Hai mô hình NHANES trên web (v2) do script `ml/train_nhanes_v2.py` sinh ra; UCI và BRFSS do `ml/train.py`. Notebook 01–03 huấn luyện lại cùng bài toán trên cùng dữ liệu, bằng code viết trong notebook, và lưu kết quả ở `artifacts/notebook_runs/`.
-
-### Câu 7. Agent nối với RAG và đồ thị Neo4j thế nào
-
-**Mở theo thứ tự:**
-1. [main.py:366](../backend/app/main.py:366) `knowledge_node`: gọi `rag.retrieve`; [:374](../backend/app/main.py:374) `graph_node`: `knowledge_graph.lookup`, rồi `merge_sources`.
-2. [rag.py:133–176](../backend/app/rag.py:133) `retrieve`: **Cypher tìm vector**:
-   ```cypher
-   MATCH (d:Document)-[:ABOUT]->(t:Topic)
-   WHERE d.embedding IS NOT NULL AND d.embedding_model = $model
-   WITH d, t, 2 * vector.similarity.cosine(d.embedding, $vector) - 1 AS score
-   RETURN ... ORDER BY score DESC
-   ```
-3. [knowledge_graph.py:116–139](../backend/app/knowledge_graph.py:116): `ENTITY_QUERY`, `FACT_QUERY` (`MATCH (a:Entity)-[r]->(b:Entity)`), `DOCUMENT_QUERY`.
-4. [knowledge_graph.py:59](../backend/app/knowledge_graph.py:59) `match_entities`: nhận ra thực thể trong câu hỏi theo alias.
-5. [knowledge_graph.py:154](../backend/app/knowledge_graph.py:154) `lookup`, [:186](../backend/app/knowledge_graph.py:186) `merge_sources`.
-6. [rag.py:56](../backend/app/rag.py:56) `driver()`: kết nối Neo4j qua `NEO4J_URI`.
-
-**Nói, 3 bước:**
-1. **Knowledge Agent** embed câu hỏi bằng bge-m3, chạy Cypher tính cosine với mọi Document. Giữ top 3 có điểm ≥ 0,53 (riêng đoạn PDF phải ≥ 0,60, [rag.py:49](../backend/app/rag.py:49)).
-2. **Knowledge Graph Agent** chỉ chạy khi bước 1 tìm được nguồn ("cổng liên quan"), tránh câu ngoài chủ đề lách qua đồ thị. Nó tìm thực thể theo alias, chạy `FACT_QUERY` lấy tối đa 10 quan hệ, kéo thêm tối đa 2 tài liệu nối bằng `DESCRIBED_IN`.
-3. **Response Agent** nhận cả tài liệu lẫn quan hệ, đánh số trích dẫn [1], [2]…, rồi Number Guard kiểm số.
-
-### Câu 8. Từ giao diện xuống agent
-
-| # | Khâu | File : hàm |
-|---|---|---|
-| 1 | Người dùng gõ câu hỏi | [frontend/src/main.tsx](../frontend/src/main.tsx) |
-| 2 | Gửi yêu cầu | [main.tsx:251](../frontend/src/main.tsx:251) `fetch('/api/chat/stream')` |
-| 3 | API nhận (kèm `memory`) | [main.py:570](../backend/app/main.py:570) `chat_stream` |
-| 4 | Chạy các agent | [main.py:581](../backend/app/main.py:581) `stream_events` → `agent_graph.invoke` (cùng đồ thị LangGraph với `/api/chat`) |
-| 5 | Rule Agent | [agents.py:110](../backend/app/agents.py:110) `RuleAgent.evaluate` |
-| 5b | Planner + tool | [main.py:304](../backend/app/main.py:304) `planner_node` → `calculator_node` / `prediction_node` |
-| 6 | Knowledge + Knowledge Graph Agent | [main.py:366](../backend/app/main.py:366) → [rag.py:133](../backend/app/rag.py:133) → [knowledge_graph.py:154](../backend/app/knowledge_graph.py:154) (Neo4j) |
-| 6b | Learning Agent | [main.py:389](../backend/app/main.py:389) `learning_node` → [learning.py:48](../backend/app/learning.py:48) |
-| 7 | Response Agent sinh theo câu | [main.py:488](../backend/app/main.py:488) `_sentence_events` → [rag.py:210](../backend/app/rag.py:210) `answer_parts` (Ollama) → Number Guard |
-| 8 | Trả về | NDJSON `delta` (câu kết quả tool trước, rồi từng câu LLM) rồi `done` (nguồn + trace + `memory` + `suggestion`) → [frontend/src/stream.ts](../frontend/src/stream.ts), [memory.ts](../frontend/src/memory.ts) |
-
-Bản không stream `/api/chat` ([main.py:392](../backend/app/main.py:392)) gọi `coordinator.invoke`, tức đồ thị LangGraph ở [main.py:366](../backend/app/main.py:366).
-
----
-
-## 4. Câu hỏi có thể bị hỏi thêm
-
-### Về agent và LLM
-
-**4.1. "Agent của em có phải nhiều LLM nói chuyện với nhau không?"** Không. Mỗi agent là một node trong đồ thị LangGraph, có nhiệm vụ riêng. Chỉ Response Agent gọi LLM. Cách này nhanh hơn và dễ kiểm soát hơn khi chạy LLM 4B trên máy.
-
-**4.2. "Sao dùng LLM chạy cục bộ?"**
-- Dữ liệu sức khỏe không rời máy.
-- Không tốn phí API.
-- Cấu hình bằng biến `OLLAMA_MODEL` ([rag.py:13](../backend/app/rag.py:13)).
-
-**4.3. "LLM bịa thì sao?"**
-- LLM chỉ được trả lời dựa trên tài liệu đã truy xuất; không có nguồn vượt ngưỡng thì nói không có.
-- Number Guard lược câu có số không xuất hiện trong nguồn.
-- Nguồn web chưa duyệt chỉ hiện dưới dạng link, không đưa vào câu trả lời.
-
-**4.4. "Sao không fine-tune LLM?"** Không có dữ liệu hội thoại y khoa tiếng Việt đã được thẩm định. RAG cập nhật tri thức không cần huấn luyện lại và truy được nguồn.
-
-### Về Neo4j và RAG
-
-**4.5. "Sao chọn Neo4j?"**
-- Một CSDL lưu được cả đồ thị quan hệ lẫn vector (`vector.similarity.cosine`).
-- Truy vấn kết hợp kiểu "tài liệu gần nghĩa + thực thể liên quan" viết bằng một ngôn ngữ (Cypher).
-- Xuất ra `.cypher` để tái lập đúng kho.
-
-**4.6. "Ngưỡng 0,53 lấy ở đâu?"** Chọn trên bộ câu hỏi đánh giá cho bge-m3; ghi ở `docs/EMBEDDING_EVAL.md` mục 6. Đổi được qua biến `RAG_THRESHOLD`.
-
-**4.7. "Câu hỏi không dấu thì sao?"** Có bộ khôi phục dấu dựa trên tài liệu và tên thực thể trong Neo4j ([backend/app/diacritics.py](../backend/app/diacritics.py)), vì bge-m3 chấm câu không dấu thấp hơn.
-
-**4.8. "Tài liệu ai kiểm duyệt?"**
-- Nhóm soạn từ nguồn chính thống (Bộ Y tế, WHO, CDC, ADA, NIDDK).
-- Đoạn web tự động gắn `unreviewed_web` và không dùng để sinh câu trả lời.
-- Chưa có bác sĩ thẩm định. **Nói thẳng.**
-
-### Về mô hình học máy
-
-**4.9. "Mô hình có chẩn đoán được không?"** Không.
-- Nhãn NHANES/BRFSS là **tự khai "từng được chẩn đoán"**, dữ liệu cắt ngang, nên mô hình không dự báo bệnh mới.
-- API luôn trả kèm `disclaimer` và `meaning` ([main.py:61](../backend/app/main.py:61)).
-
-**4.10. "Sao MLP/CNN không hơn Logistic Regression nhiều?"** Với dữ liệu bảng ít biến, mô hình tuyến tính đã mạnh: BRFSS 0,764 vs 0,762; NHANES 0,949 vs 0,942. Notebook so sánh trung thực và chọn mô hình theo validation, không theo test.
-
-**4.11. "Chia train/test thế nào, có rò rỉ không?"**
-- BRFSS chia theo năm.
-- NHANES: train 2011–16, test 2017–18.
-- Chọn mô hình và ngưỡng trên validation, rồi chỉ đánh giá một ứng viên trên test.
-- Giới hạn: tập test đã được xem ở lần chạy trước (ghi trong `KET_QUA_NANG_CAP.md`).
-
-**4.12. "Sao CNN cho dữ liệu bảng?"** Thử nghiệm học thuật: coi 15 chỉ số là chuỗi 1 chiều. Đây không phải lựa chọn tự nhiên cho dữ liệu bảng; kết quả gần với LR. Nói như một thí nghiệm so sánh.
-
-**4.13. "DQN học được gì?"** Môi trường giả lập gồm 4 chủ đề giáo dục, trạng thái là vector "cần học". DQN thua chiến lược greedy (greedy được chọn, reward 2,026). Kết luận trung thực: bài toán đủ đơn giản để luật giải được; DQN dùng để minh họa học tăng cường.
-
-**4.14. "Dữ liệu Mỹ áp dụng cho người Việt?"** Không, chưa kiểm định trên người Việt. Ghi rõ trong `notebooks/training/README.md`.
-
-### Về an toàn và triển khai
-
-**4.15. "Luật regex có bỏ sót cấp cứu không?"** Có thể; regex chỉ bắt các mẫu đã liệt kê. Đây là giới hạn chính. Hướng cải tiến là thêm lớp LLM phát hiện cấp cứu.
-
-**4.16. "Thông tin cá nhân xử lý sao?"** Rule Agent chặn số điện thoại, CCCD, mã bệnh án ([agents.py](../backend/app/agents.py)). Hệ thống không lưu hồ sơ người bệnh.
-
-**4.17. "Triển khai thế nào?"**
-- Docker Compose: MySQL, Neo4j, API (FastAPI), web (nginx).
-- Đưa ra internet bằng Cloudflare Tunnel (https://diabetes.handq2212.site), không mở cổng máy.
-- Giới hạn tốc độ trong [backend/app/limiter.py](../backend/app/limiter.py).
-
-**4.18. "Hạn chế và hướng phát triển?"**
-- Tri thức chưa được chuyên gia thẩm định.
-- Mô hình học trên dữ liệu Mỹ, nhãn tự khai.
-- Luật cấp cứu bằng regex.
-- Planner dùng luật: tập giữ lại đúng 16/20 ở lần chạy đầu (ví dụ "HbA1c 7% có phải tiểu đường không?" vẫn gọi Prediction Agent). Bộ nhớ chỉ trong một tab.
-- Hướng tiếp: thêm dữ liệu người Việt, lớp LLM cho an toàn, bộ đánh giá mù.
-
----
-
-## 5. Năm con số cần thuộc
-
-| Con số | Ý nghĩa |
+| Bước | Chỗ |
 |---|---|
-| **9 + 1** | agent + máy tính y khoa, tất cả trong chat |
-| **636 / 950** | node / quan hệ trong file `.cypher` (Neo4j) |
-| **440** | Document trong Neo4j (250 đã duyệt, 189 trong số đó từ PDF Bộ Y tế) |
-| **91 / 132** | thực thể / quan hệ y khoa trong đồ thị (17 loại quan hệ) |
-| **0,954** | ROC-AUC CNN 1D NHANES 4 chỉ số (tool của chat), test 2021–2023, train 14.246 người 2005–2018 |
-| **16/20** | chọn tool đúng trên tập giữ lại, lần chạy đầu |
+| Gõ câu hỏi | [Chat.tsx:22](../frontend/src/Chat.tsx:22) |
+| Gửi đi | [useChat.ts:56](../frontend/src/useChat.ts:56) |
+| API nhận | [main.py:708](../backend/app/main.py:708) |
+| Chạy các Agent, báo tiến độ từng bước | [main.py:728](../backend/app/main.py:728) |
+| Viết và soát từng câu | [main.py:778](../backend/app/main.py:778) |
+| Hiện lên màn hình | [AssistantBubble.tsx:25](../frontend/src/AssistantBubble.tsx:25) |
+
+## Câu hỏi thêm
+
+**Các Agent có phải nhiều LLM nói chuyện với nhau không?** Không. Chỉ Response Agent dùng LLM để viết. Các Agent khác là luật, mô hình đã huấn luyện hoặc truy vấn, nên nhanh và kiểm tra được.
+
+**Sao câu trả lời không ghi nguồn?** Người bệnh cần nghe lời giải thích, không cần danh mục tài liệu. Nguồn vẫn được dùng và xem được trong "Các bước xử lý" ở trang quản lý. Hỏi thẳng về Bộ Y tế hay ADA thì tên cơ quan được giữ.
+
+**LLM bịa thì sao?** Nó chỉ nhận tài liệu đã duyệt, con số hay hỏi có câu soạn sẵn, số nào không có trong tài liệu thì câu đó bị bỏ, và chỉ số của người dùng do code xếp mức. Câu sai mà không có số thì vẫn có thể lọt.
+
+**Sao chạy LLM trên máy?** Câu hỏi sức khỏe không rời máy và không tốn phí. Đổi lại mô hình nhỏ, viết chưa khéo bằng mô hình lớn.
+
+**Sao không fine-tune LLM?** Chưa có bộ hội thoại y khoa tiếng Việt được bác sĩ duyệt. Dùng RAG thì sửa tri thức chỉ cần nạp lại tài liệu.
+
+**Thêm tài liệu mới thì phải làm gì?** Thả PDF vào trang quản lý, vài giây sau hỏi được ngay. Việc nặng chạy ở tiến trình riêng nên người khác vẫn hỏi bình thường ([library.py:30](../backend/app/library.py:30)).
+
+**PDF mới có tự thành quan hệ trong đồ thị không?** Không. Đoạn mới được nối với khái niệm đã có. Quan hệ y khoa mới phải do người thêm ở mục Đồ thị, vì để LLM tự rút quan hệ mà không ai duyệt thì dễ sai.
+
+**Ai thêm được tài liệu?** Người có mật khẩu quản lý. Máy chủ kiểm tra phiên ở mọi yêu cầu [admin.py:65](../backend/app/admin.py:65), và trang người dùng không gọi được API quản lý.
+
+**Ngưỡng 0,53 lấy ở đâu?** Đo trên bộ câu hỏi thử: câu trong chủ đề thấp nhất 0,567, câu ngoài chủ đề cao nhất 0,501. Vẫn có câu lọt, như "Giá xe máy Honda có làm tăng đường huyết không?" (0,561).
+
+**Gõ không dấu có hiểu không?** Có, hệ thống khôi phục dấu trước khi tìm ([diacritics.py](../backend/app/diacritics.py)). Luật cấp cứu có mẫu riêng cho câu không dấu ([agents.py:86](../backend/app/agents.py:86)): "me toi hon me roi" từng lọt, giờ bị chặn.
+
+**Tài liệu ai duyệt?** Tự đối chiếu với bản gốc của Bộ Y tế và ADA. Chưa có bác sĩ thẩm định, phải nói thẳng.
+
+**Mô hình có chẩn đoán được không?** Không. Nhãn là "đã từng được bác sĩ chẩn đoán", nên mô hình chỉ nói hồ sơ giống nhóm đó hay không.
+
+**Sao mạng nơ-ron không hơn hồi quy logistic nhiều?** 0,956 so với 0,945. Đường huyết và HbA1c đã gần như quyết định kết quả, mô hình nào có chúng cũng làm tốt.
+
+**ML và DL phối hợp thế nào?** Mạng nơ-ron cho kết quả chính, gradient boosting làm ý kiến thứ hai ([prediction.py:127](../backend/app/prediction.py:127)). Thử trên bảy đợt khảo sát, lúc hai bên giống nhau mạng nơ-ron sai 6,1%, lúc khác nhau sai 40,7%. Nên gặp bất đồng thì chat nói chưa chắc và khuyên xét nghiệm lại. Không lấy trung bình hai điểm, vì đã thử và không tốt hơn.
+
+**Người dùng chỉ có một xét nghiệm thì sao?** Mô hình vẫn chạy, vì được học cả trên người thiếu một xét nghiệm. Thiếu đường huyết thì ROC-AUC 0,948, thiếu HbA1c thì 0,923. Câu trả lời nói rõ đang thiếu gì.
+
+**Bản mới có hơn bản cũ không?** Chỉ nói được là không kém: 0,949 so với 0,948 khi để riêng từng đợt khảo sát. Cái được thêm là chạy được khi thiếu xét nghiệm. Tập kiểm tra 2021–2023 đã dùng cho bản cũ nên em không dựa vào nó để so.
+
+**Vì sao mô hình vẫn sai?** Phần lớn do nhãn. Trong 87 người bị bỏ sót, 83 người có xét nghiệm dưới ngưỡng, có thể vì đang điều trị tốt. Trong 123 người bị báo nhầm, 97 người có xét nghiệm đạt ngưỡng, có thể là bệnh chưa ai phát hiện. "Có thể" vì khảo sát không ghi rõ.
+
+**Gặp câu lạ thì trả lời đúng bao nhiêu?** 15 câu cất riêng, chạy một lần: 10 đạt, 2 thiếu ý, 3 sai ([bảng chấm](../artifacts/agent_eval/cau_hoi_moi_cham_diem.md)). Bộ 40 câu dùng để sửa lỗi đạt 39, nhưng đừng đưa số đó ra làm bằng chứng cho câu lạ.
+
+**Sao dùng CNN cho dữ liệu bảng?** Đây là phép thử trong khuôn khổ môn học. Thứ tự các cột không có ý nghĩa như điểm ảnh, nên luôn đặt cạnh hai mô hình đơn giản hơn để so.
+
+**Có rò rỉ dữ liệu không?** NHANES học trên 2005–2018, kiểm tra trên 2021–2023. BRFSS học 2021–2022, kiểm tra 2023. Mô hình và ngưỡng chọn trên tập riêng. Điểm yếu: tập kiểm tra 2021–2023 đã được xem một lần ở notebook 09.
+
+**DQN học được gì?** Bằng đúng luật "chọn chủ đề còn thiếu" (2,026 điểm), hơn chọn ngẫu nhiên (0,932). Bài toán nhỏ nên luật đã đủ, phần này để minh họa.
+
+**Dữ liệu Mỹ có dùng cho người Việt được không?** Chưa kiểm chứng nên không dám nói là được.
+
+**Luật cấp cứu có bỏ sót không?** Có thể, vì chỉ bắt được những cách nói đã liệt kê. Hướng làm tiếp là thêm một lớp LLM chỉ để nhận ra cấp cứu.
+
+**Hạn chế lớn nhất?** Chưa có bác sĩ thẩm định, dữ liệu huấn luyện của nước ngoài, và Planner chọn công cụ đúng 16 trên 20 câu ở bộ giữ lại, lần chạy đầu.
+
+## Số cần nhớ
+
+| Số | Là gì |
+|---|---|
+| 9 và 1 | chín Agent, một công cụ tính |
+| 644 và 958 | node và quan hệ trong Neo4j |
+| 448 | đoạn tài liệu, 258 đoạn đã duyệt |
+| 91 và 132 | khái niệm và quan hệ y khoa |
+| 0,956 | ROC-AUC của mô hình trong chat |
+| 29.650 | người trong tập học của mô hình đó |
+| 6,1% và 40,7% | tỷ lệ sai khi hai mô hình giống nhau và khác nhau |

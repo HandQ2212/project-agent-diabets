@@ -39,6 +39,13 @@ RL_REPORT = {'episodes_per_seed': 200, 'evaluation_seeds': [1000, 2000, 3000, 40
                          'optimal_oracle': {'mean_return': 2.026, 'std_return': 0.042}}}
 
 
+def _r4(value):
+    """So ở 4 chữ số: API trả 6 chữ số để web làm tròn một lần."""
+    if isinstance(value, dict):
+        return {k: _r4(v) for k, v in value.items()}
+    return [_r4(v) for v in value] if isinstance(value, list) else round(value, 4) if isinstance(value, float) else value
+
+
 def write_artifacts(root: Path, reports: dict):
     for directory, report in reports.items():
         (root / directory).mkdir(parents=True, exist_ok=True)
@@ -49,18 +56,18 @@ def spec(kind):
     return next(s for s in about.MODEL_SPECS if s['kind'] == kind)
 
 
-@pytest.mark.parametrize('kind,folder', [('nhanes_research', 'nhanes4_v2'), ('nhanes15_research', 'nhanes15_v2')])
+@pytest.mark.parametrize('kind,folder', [('nhanes_research', 'nhanes4_v3'), ('nhanes15_research', 'nhanes15_v2')])
 def test_nhanes_v2_metrics_use_the_selected_threshold_of_predict(tmp_path, kind, folder):
     write_artifacts(tmp_path, {folder: V2_REPORT})
     info = about.model_info(spec(kind), tmp_path, available=True)
     assert info['threshold'] == 0.47 and info['architecture'] == 'CNN 1D'
-    assert info['metrics_test'] == {'roc_auc': 0.9536, 'f1_pos': 0.7678, 'recall_pos': 0.7529, 'precision_pos': 0.7833,
+    assert _r4(info['metrics_test']) == {'roc_auc': 0.9536, 'f1_pos': 0.7678, 'recall_pos': 0.7529, 'precision_pos': 0.7833,
                                     'accuracy': 0.937, 'brier': 0.0483, 'confusion_matrix': [[2630, 91], [108, 329]],
                                     'auc_ci95': [0.9422, 0.9636]}
     assert (info['dataset']['n_train'], info['dataset']['n_validation'], info['dataset']['n_test']) == (14246, 3584, 3158)
-    assert info['dataset']['positive_rate_test'] == 0.1384
+    assert info['dataset']['positive_rate_test'] == 0.138379
     assert info['dataset']['cycles'] == ['2005–2018 (huấn luyện, 7 chu kỳ)', '2021–2023 (kiểm tra)']
-    assert info['baseline'] == {'name': 'Hồi quy logistic', 'split': 'test', 'roc_auc': 0.9424, 'f1_pos': 0.71}
+    assert _r4(info['baseline']) == {'name': 'Hồi quy logistic', 'split': 'test', 'roc_auc': 0.9424, 'f1_pos': 0.71}
     assert info['selection_rule'].startswith('Mô hình học sâu')
 
 
@@ -69,10 +76,10 @@ def test_mlp_metrics_are_the_positive_class_at_threshold_half(tmp_path, kind):
     write_artifacts(tmp_path, {kind: MLP_REPORT})
     info = about.model_info(spec(kind), tmp_path, available=False)
     assert info['available'] is False and info['threshold'] == 0.5
-    assert info['metrics_test'] == {'roc_auc': 0.9232, 'f1_pos': 0.8333, 'recall_pos': 0.7143, 'precision_pos': 1.0,
+    assert _r4(info['metrics_test']) == {'roc_auc': 0.9232, 'f1_pos': 0.8333, 'recall_pos': 0.7143, 'precision_pos': 1.0,
                                     'accuracy': 0.8039, 'brier': 0.1327, 'confusion_matrix': [[16, 0], [10, 25]],
                                     'auc_ci95': None}
-    assert info['dataset']['positive_rate_test'] == 0.6863 and info['dataset']['n_train'] == 160
+    assert info['dataset']['positive_rate_test'] == 0.686275 and info['dataset']['n_train'] == 160
 
 
 def test_missing_report_keeps_description_with_null_metrics(tmp_path):
@@ -110,7 +117,7 @@ def test_real_artifacts_match_the_design_table():
     """Số trên trang /about phải ra đúng từ artifacts thật (NHANES: report v2 21/12/2026)."""
     got = {m['kind']: m['metrics_test'] for m in
            (about.model_info(s, ROOT / 'artifacts', True) for s in about.MODEL_SPECS)}
-    expected = {'nhanes15_research': (0.958, 0.768, 0.817, 0.726), 'nhanes_research': (0.954, 0.768, 0.753, 0.783),
+    expected = {'nhanes15_research': (0.958, 0.768, 0.817, 0.726), 'nhanes_research': (0.956, 0.769, 0.801, 0.740),
                 'brfss': (0.764, 0.382, 0.757, 0.256), 'symptoms': (0.923, 0.833, 0.714, 1.0)}
     for kind, values in expected.items():
         m = got[kind]

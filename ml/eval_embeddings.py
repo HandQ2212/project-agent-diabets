@@ -1,4 +1,4 @@
-"""Đánh giá offline các mô hình embedding (Ollama) cho retrieval tiếng Việt của Đường An.
+"""Đánh giá offline các mô hình embedding (Ollama) cho retrieval tiếng Việt của Project Diabetes.
 
 Không đụng Neo4j/Docker. Corpus = knowledge/sources.json + sources_v2.json (embed `text`,
 giống ml/seed_knowledge.py). Câu hỏi: knowledge/eval_questions.json.

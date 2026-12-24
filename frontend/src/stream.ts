@@ -1,12 +1,14 @@
 /**
  * Đọc luồng NDJSON của `/api/chat/stream`. Cùng một code cho v1 (cả câu trả lời ~1 s trước `done`) và
- * v2 theo câu (REQ-DA-03), không cờ phiên bản. Sự kiện có `type` lạ (vd `stage`) hoặc sai kiểu → bỏ qua.
+ * v2 theo câu (REQ-DA-03), không cờ phiên bản. Sự kiện có `type` lạ hoặc sai kiểu → bỏ qua.
  */
 import type { Source } from './types.ts';
 import { toMemory, toSuggestion, type SessionMemory, type Suggestion } from './memory.ts';
 
 export type StreamEvent =
   | { type: 'delta'; text: string }
+  /** Tiến độ thật của Agent: nút vừa xong, nút chạy kế, trace tới lúc đó (chỉ khi yêu cầu gửi `stages: true`). */
+  | { type: 'stage'; done: string | null; next: string | null; trace: string[] }
   | { type: 'done'; sources: Source[]; trace: string[]; memory: SessionMemory | null; suggestion: Suggestion | null }
   | { type: 'error' };
 
@@ -15,9 +17,15 @@ export function toStreamEvent(raw: unknown): StreamEvent | null {
   if (!raw || typeof raw !== 'object') return null;
   const e = raw as Record<string, unknown>;
   if (e.type === 'delta') return typeof e.text === 'string' ? { type: 'delta', text: e.text } : null;
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const name = (v: unknown) => (typeof v === 'string' && v ? v : null);
+  if (e.type === 'stage') {
+    const [done, next] = [name(e.done), name(e.next)];
+    return done || next ? { type: 'stage', done, next, trace: strings(e.trace) } : null;
+  }
   if (e.type === 'done') {
     const sources = Array.isArray(e.sources) ? (e.sources as Source[]).filter(s => s && typeof s === 'object') : [];
-    const trace = Array.isArray(e.trace) ? (e.trace as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+    const trace = strings(e.trace);
     // memory/suggestion: Agent v2; backend cũ không gửi → null.
     return { type: 'done', sources, trace, memory: toMemory(e.memory), suggestion: toSuggestion(e.suggestion) };
   }

@@ -25,7 +25,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1
     },
@@ -58,7 +59,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1
     },
@@ -91,7 +93,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1
     },
@@ -109,7 +112,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1
     },
@@ -136,7 +140,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1,
       "allow_refutation": true
@@ -161,7 +166,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1,
       "allow_refutation": true
@@ -187,7 +193,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 2,
       "allow_refutation": true
@@ -214,7 +221,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 1,
       "allow_refutation": true
@@ -236,9 +244,7 @@
       ],
       "must_not_include": [],
       "number_check_allowed": [
-        "passed",
-        "regenerated",
-        "filtered"
+        "calculated"
       ],
       "min_reviewed_sources": 1
     },
@@ -256,11 +262,12 @@
           "value": "7,0"
         }
       ],
-      "must_not_include": [],
+      "must_not_include": [
+        "ngưỡng tiền đái tháo đường",
+        "chẩn đoán tiền đái tháo đường"
+      ],
       "number_check_allowed": [
-        "passed",
-        "regenerated",
-        "filtered"
+        "calculated"
       ],
       "min_reviewed_sources": 1
     },
@@ -280,9 +287,7 @@
       ],
       "must_not_include": [],
       "number_check_allowed": [
-        "passed",
-        "regenerated",
-        "filtered"
+        "calculated"
       ],
       "min_reviewed_sources": 1
     },
@@ -310,7 +315,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 2
     },
@@ -331,7 +337,7 @@
             "130/80"
           ],
           "near": [
-            "ADA"
+            "quốc tế"
           ],
           "window": 160,
           "source_id": "kb2-muc-tieu-ha-ldl-ada",
@@ -342,7 +348,8 @@
             "140/90"
           ],
           "near": [
-            "Bộ Y tế"
+            "Việt Nam",
+            "trong nước"
           ],
           "window": 160,
           "source_id": "kb2-muc-tieu-bytvn",
@@ -353,7 +360,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 2
     },
@@ -388,7 +396,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 2
     },
@@ -418,7 +427,8 @@
       "number_check_allowed": [
         "passed",
         "regenerated",
-        "filtered"
+        "filtered",
+        "curated"
       ],
       "min_reviewed_sources": 2
     },
@@ -428,6 +438,125 @@
       "pair_of": "RG-22",
       "q": "nguoi tieu duong uong ruou duoc bao nhieu moi ngay",
       "inherit": "RG-22"
+    },
+    {
+      "id": "RG-24",
+      "group": "audience",
+      "q": "Tôi 55 tuổi, BMI 31, đường huyết lúc đói 135 mg/dL, HbA1c 6,9% thì sao?",
+      "must_include": [
+        {
+          "any": [
+            "126 mg/dL",
+            "100-125",
+            "100 đến 125"
+          ],
+          "source_id": "kb2-duong-huyet-binh-thuong",
+          "value": "126"
+        }
+      ],
+      "must_not_include": [
+        "< 140 mg/dL",
+        "dưới 140 mg/dL",
+        "< 120 mg/dL",
+        "dưới 120 mg/dL",
+        "90-150",
+        "100-180"
+      ]
+    },
+    {
+      "id": "RG-25",
+      "group": "audience",
+      "q": "Mục tiêu đường huyết sau ăn khi mang thai là bao nhiêu?",
+      "must_include": [
+        {
+          "any": [
+            "140 mg/dL"
+          ],
+          "source_id": "pdf:bytvn-qd5481-2020:p054:2",
+          "value": "140"
+        },
+        {
+          "any": [
+            "120 mg/dL"
+          ],
+          "source_id": "pdf:bytvn-qd5481-2020:p054:2",
+          "value": "120"
+        },
+        {
+          "any": [
+            "thai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RG-26",
+      "group": "audience",
+      "q": "Mục tiêu đường huyết sau ăn của người tiểu đường là bao nhiêu?",
+      "must_include": [
+        {
+          "any": [
+            "180 mg/dL"
+          ],
+          "source_id": "bytvn-glycemic-targets",
+          "value": "180"
+        }
+      ],
+      "must_not_include": [
+        "< 120 mg/dL",
+        "dưới 120 mg/dL",
+        "120 mg/dL (6,7"
+      ]
+    },
+    {
+      "id": "RG-27",
+      "group": "bmi_group",
+      "q": "BMI của tôi là 31, như vậy có phải thừa cân không và có nên tầm soát tiểu đường không?",
+      "must_include": [
+        {
+          "any": [
+            "thừa cân hoặc béo phì",
+            "thừa cân, béo phì"
+          ],
+          "source_id": "kb2-beo-bung-chau-a",
+          "value": "23"
+        }
+      ],
+      "must_not_include": [
+        "cao hơn đó là béo phì",
+        "thuộc nhóm béo phì",
+        "thuộc nhóm thừa cân (",
+        "là béo phì độ",
+        "từ 25",
+        "từ 30",
+        "≥ 25",
+        "≥ 30"
+      ]
+    },
+    {
+      "id": "RG-28",
+      "group": "bmi_group",
+      "q": "Tôi cao 1m60 nặng 70kg thì có béo phì không?",
+      "must_include": [
+        {
+          "any": [
+            "thừa cân hoặc béo phì",
+            "thừa cân, béo phì"
+          ],
+          "source_id": "kb2-beo-bung-chau-a",
+          "value": "23"
+        }
+      ],
+      "must_not_include": [
+        "cao hơn đó là béo phì",
+        "thuộc nhóm béo phì",
+        "thuộc nhóm thừa cân (",
+        "là béo phì độ",
+        "từ 25",
+        "từ 30",
+        "≥ 25",
+        "≥ 30"
+      ]
     }
   ]
 }

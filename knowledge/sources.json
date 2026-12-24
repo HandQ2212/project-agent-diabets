@@ -22,7 +22,7 @@
   {
     "id": "cdc-classic-symptoms",
     "title": "CDC: Triệu chứng cảnh báo đái tháo đường",
-    "url": "https://www.cdc.gov/diabetes/basics/symptoms.html",
+    "url": "https://www.cdc.gov/diabetes/signs-symptoms/index.html",
     "publisher": "CDC",
     "topic": "Triệu chứng lâm sàng",
     "date": "2026-11-12",
@@ -32,11 +32,11 @@
   {
     "id": "cdc-risk-factors",
     "title": "CDC: Các yếu tố nguy cơ của đái tháo đường típ 2",
-    "url": "https://www.cdc.gov/diabetes/basics/risk-factors.html",
+    "url": "https://www.cdc.gov/diabetes/risk-factors/index.html",
     "publisher": "CDC",
     "topic": "Yếu tố nguy cơ",
     "date": "2026-11-12",
-    "license": "CDC Public Domain: https://www.cdc.gov/diabetes/basics/risk-factors.html",
+    "license": "CDC Public Domain: https://www.cdc.gov/diabetes/risk-factors/index.html",
     "text": "Các yếu tố nguy cơ mắc đái tháo đường típ 2 theo CDC gồm: thừa cân hoặc béo phì (chỉ số BMI cao); tuổi từ 45 trở lên; tiền sử gia đình có bố mẹ hoặc anh chị em ruột mắc đái tháo đường; lối sống tĩnh tại, hoạt động thể chất ít hơn 3 lần một tuần; tiền sử mắc đái tháo đường thai kỳ hoặc sinh con nặng trên khoảng 4 kg. Mốc tuổi bắt đầu sàng lọc và các yếu tố nguy cơ khác (như tăng huyết áp, rối loạn mỡ máu) được các hướng dẫn chuyên ngành (ADA, Bộ Y tế Việt Nam) nêu riêng, xem các đoạn về sàng lọc."
   },
   {
@@ -127,7 +127,7 @@
     "topic": "Theo dõi đường huyết và HbA1c",
     "date": "2026-11-12",
     "license": "Tài liệu chuyên môn Bộ Y tế Việt Nam (QĐ 5481/QĐ-BYT ngày 30/12/2020, Bảng 4–5; bản PDF lưu tại Bệnh viện Đa khoa Bà Rịa). Đối chiếu ADA Standards of Care in Diabetes 2026 (Diabetes Care 49, Suppl 1), mục 6 https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178/",
-    "text": "Kiểm soát đường huyết hiệu quả đòi hỏi kết hợp đo đường huyết mao mạch tại nhà và xét nghiệm HbA1c định kỳ. HbA1c phản ánh mức đường huyết trung bình trong khoảng 2–3 tháng vừa qua. Theo Bộ Y tế Việt Nam (QĐ 5481, Bảng 4), mục tiêu cho người trưởng thành không mang thai: HbA1c dưới 7% (53 mmol/mol); glucose mao mạch lúc đói hoặc trước ăn 80–130 mg/dL (4,4–7,2 mmol/L); đỉnh glucose 1–2 giờ sau ăn dưới 180 mg/dL (10,0 mmol/L). ADA 2026 đưa ra mục tiêu HbA1c và glucose tương tự. Mục tiêu cần được cá thể hóa: có thể thấp hơn (HbA1c dưới 6,5%) ở người trẻ, mới chẩn đoán, ít nguy cơ hạ đường huyết; hoặc cao hơn (7,5–8%) ở người lớn tuổi, bệnh lâu năm, nhiều bệnh đi kèm hoặc từng hạ đường huyết nặng. Điều này do bác sĩ quyết định."
+    "text": "Kiểm soát đường huyết hiệu quả đòi hỏi kết hợp đo đường huyết mao mạch tại nhà và xét nghiệm HbA1c định kỳ. HbA1c phản ánh mức đường huyết trung bình trong khoảng 2–3 tháng vừa qua. Theo Bộ Y tế Việt Nam (QĐ 5481, Bảng 4), mục tiêu cho người trưởng thành không mang thai: HbA1c dưới 7% (53 mmol/mol); glucose mao mạch lúc đói hoặc trước ăn 80–130 mg/dL (4,4–7,2 mmol/L); đỉnh glucose 1–2 giờ sau ăn dưới 180 mg/dL (10,0 mmol/L). Lịch xét nghiệm HbA1c khi đang điều trị (QĐ 5481, phần 4, mục 2): ít nhất 2 lần mỗi năm ở người đã đạt mục tiêu và đường huyết ổn định; 3 tháng một lần ở người vừa thay đổi điều trị hoặc chưa đạt mục tiêu. ADA 2026 đưa ra mục tiêu HbA1c và glucose tương tự. Mục tiêu cần được cá thể hóa: có thể thấp hơn (HbA1c dưới 6,5%) ở người trẻ, mới chẩn đoán, ít nguy cơ hạ đường huyết; hoặc cao hơn (7,5–8%) ở người lớn tuổi, bệnh lâu năm, nhiều bệnh đi kèm hoặc từng hạ đường huyết nặng. Điều này do bác sĩ quyết định."
   },
   {
     "id": "ada-smoking-cessation",

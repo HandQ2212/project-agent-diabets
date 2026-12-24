@@ -6,7 +6,8 @@ vào mô hình không đúng lúc. Rule Agent đã chạy trước Planner nên 
 
 Tool:
 - calculator : tính BMI từ cân nặng/chiều cao, quy đổi đơn vị glucose và HbA1c
-- prediction : Prediction Agent — mô hình học sâu NHANES v2 (tuổi, BMI, glucose lúc đói, HbA1c)
+- prediction : Prediction Agent — mô hình học sâu NHANES (tuổi, BMI và ít nhất một trong hai: glucose lúc đói, HbA1c),
+               gradient boosting làm ý kiến thứ hai
 - knowledge  : Knowledge Agent — tìm đoạn tài liệu gần nghĩa (vector trong Neo4j)
 - graph      : Knowledge Graph Agent — quan hệ có cấu trúc bằng Cypher
 - learning   : Learning Agent — DQN gợi ý chủ đề nên tìm hiểu tiếp
@@ -14,7 +15,7 @@ Tool:
 import re
 from dataclasses import dataclass, field
 
-from backend.app.tools import CONVERT_WORDS, Measurements, _fold
+from backend.app.tools import CONVERT_WORDS, PREGNANT, Measurements, _fold, known_patient
 
 TOOLS = ('calculator', 'prediction', 'knowledge', 'graph', 'learning')
 TOOL_NAMES = {'calculator': 'Máy tính y khoa', 'prediction': 'Prediction Agent', 'knowledge': 'Knowledge Agent',
@@ -32,13 +33,18 @@ class Plan:
     reasons: dict[str, str] = field(default_factory=dict)
 
     def trace(self) -> str:
+        if not self.steps:
+            return 'Planner Agent (hạ đường huyết: trả lời ngay)'
         # Cùng dạng "Tên (chi tiết)" với các Agent khác để frontend/src/trace.ts tách được.
         return 'Planner Agent (' + ' → '.join(
             f"{TOOL_NAMES[s]}" + (f" [{self.reasons[s]}]" if s in self.reasons else '') for s in self.steps) + ')'
 
 
-def make_plan(question: str, parsed: Measurements, values: dict[str, float]) -> Plan:
-    """`parsed`: chỉ số trong câu hiện tại; `values`: đã gộp bộ nhớ phiên + câu hiện tại."""
+def make_plan(question: str, parsed: Measurements, values: dict[str, float], before: str = '') -> Plan:
+    """`parsed`: chỉ số trong câu hiện tại; `values`: đã gộp bộ nhớ phiên + câu hiện tại;
+    `before`: các câu người dùng nói trước đó."""
+    if parsed.low is not None:
+        return Plan([])
     q = _fold(question)
     steps, reasons = [], {}
     asks_conversion = any(w in q for w in CONVERT_WORDS) and re.search(r'\d\s*(mg/dl|mmol|%)', q)
@@ -48,7 +54,9 @@ def make_plan(question: str, parsed: Measurements, values: dict[str, float]) -> 
         reasons['calculator'] = 'tính BMI' if needs_bmi and not asks_conversion else 'quy đổi đơn vị'
     stated = [k for k in MODEL_INPUTS if k in parsed.values] + (['bmi'] if needs_bmi else [])
     asks_about_own_values = any(w in q for w in RISK_WORDS)
-    if stated and {'glucose', 'hba1c'} & values.keys() and (asks_about_own_values or len(set(stated)) >= 3):
+    # Mô hình học trên người lớn không phân biệt thai kỳ, và so "đã mắc bệnh chưa" với người đã mắc thì vô nghĩa.
+    fits_model = not PREGNANT.search(f'{_fold(before)} {q}') and not known_patient(question) and not known_patient(before)
+    if fits_model and stated and {'glucose', 'hba1c'} & values.keys() and (asks_about_own_values or len(set(stated)) >= 3):
         steps.append('prediction')
         reasons['prediction'] = 'có chỉ số ' + ', '.join(sorted({'age': 'tuổi', 'bmi': 'BMI', 'glucose': 'glucose',
                                                                    'hba1c': 'HbA1c'}[k] for k in set(stated)))

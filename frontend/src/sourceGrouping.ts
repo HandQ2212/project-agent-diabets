@@ -1,4 +1,4 @@
-/** Chia nguồn của một câu trả lời thành 3 nhóm (design 2b, quy tắc nhóm C5). Hàm thuần. */
+/** Chia nguồn của một câu trả lời thành các nhóm. Hàm thuần. */
 import type { Source } from './types.ts';
 import { publisherFromTitle } from './format.ts';
 
@@ -12,7 +12,7 @@ export type SourceItem = {
   title: string;
   /** Nhãn badge: cơ quan ban hành (nhóm đã duyệt) hoặc null (dùng badge mặc định của nhóm). */
   publisher: string | null;
-  /** Chỉ số 1-based của nguồn trước đó có cùng URL. */
+  /** Chỉ số 1-based của nguồn trước đó cùng nhóm và cùng URL. */
   sameAs?: number;
 };
 
@@ -33,8 +33,9 @@ export function groupSources(sources: Source[] | undefined): SourceGroup[] {
   const buckets: Record<SourceGroupKind, SourceItem[]> = { reviewed: [], graph: [], tool: [], web: [] };
   (sources ?? []).forEach((s, i) => {
     const kind = sourceKind(s);
-    const first = s.url ? firstByUrl.get(s.url) : undefined;
-    if (s.url && first === undefined) firstByUrl.set(s.url, i + 1);
+    const key = `${kind} ${s.url}`; // quan hệ đồ thị dẫn cùng trang với một tài liệu vẫn phải hiện
+    const first = s.url ? firstByUrl.get(key) : undefined;
+    if (s.url && first === undefined) firstByUrl.set(key, i + 1);
     buckets[kind].push({
       n: i + 1,
       source: s,

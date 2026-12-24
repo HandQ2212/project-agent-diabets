@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { toMemory, toSuggestion, memoryChips } from '../src/memory.ts';
 import { toStreamEvent } from '../src/stream.ts';
 import { groupSources } from '../src/sourceGrouping.ts';
+import { predictionOf } from '../src/agents.ts';
 import { groupTrace, answerOutcome } from '../src/trace.ts';
 
 test('toMemory giữ khóa đã biết, bỏ khóa lạ / giá trị không phải số / chủ đề ngoài 0..3', () => {
@@ -61,6 +62,17 @@ test('trace Agent v2: mỗi Agent một bước có nhãn tiếng Việt và tr�
   assert.match(g[1].details[0], /^Máy tính y khoa \[tính BMI\] → Prediction Agent/);
   assert.equal(g[3].details[0], 'Thiếu chỉ số: BMI (hoặc cân nặng và chiều cao), glucose lúc đói – đã hỏi lại bạn');
   assert.equal(answerOutcome(TRACE).kind, 'verified');
+});
+
+test('trace Prediction Agent có ý kiến thứ hai: đọc cả hai điểm, bất đồng thì cảnh báo', () => {
+  const line = (end: string) => `Prediction Agent (MLP, điểm 0.30, ngưỡng 0.29; gradient boosting 0.28, ngưỡng 0.31: ${end})`;
+  assert.deepEqual(predictionOf([line('khác nhau')]),
+    { model: 'MLP', score: 0.3, threshold: 0.29, second: { score: 0.28, threshold: 0.31, agree: false } });
+  assert.equal(predictionOf([line('đồng ý')])?.second?.agree, true);
+  const [differ] = groupTrace([line('khác nhau')]);
+  assert.equal(differ.status, 'warn');
+  assert.match(differ.details[0], /0,30 \/ ngưỡng 0,29.*0,28 \/ ngưỡng 0,31, khác kết luận/);
+  assert.equal(groupTrace([line('đồng ý')])[0].status, 'ok');
 });
 
 test('trace Prediction Agent chạy được hiển thị điểm và ngưỡng kiểu Việt Nam', () => {

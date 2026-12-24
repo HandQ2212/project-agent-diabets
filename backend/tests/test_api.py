@@ -5,22 +5,32 @@ from backend.app.main import app
 
 client = TestClient(app)
 
-def write_v2_model(folder, features, architecture='CNN', threshold=0.8):
+def write_v2_model(folder, features, architecture='CNN', threshold=0.8, second_threshold=0.4):
     """Artifacts theo ml/train_nhanes_v2.py: model.pt {architecture, input_size, state_dict} + preprocessor + report."""
     import json
     import joblib
     import pandas as pd
     import torch
+    from sklearn.dummy import DummyClassifier
     from sklearn.preprocessing import StandardScaler
-    from backend.app import nhanes15
+    from backend.app import nhanes15, prediction
     folder.mkdir(parents=True, exist_ok=True)
-    joblib.dump(StandardScaler().fit(pd.DataFrame([features])), folder / 'preprocessor.joblib')
-    torch.save({'architecture': architecture, 'input_size': len(features),
-                'state_dict': nhanes15.build(architecture, len(features)).state_dict()}, folder / 'model.pt')
+    size, extra = len(features), {}
+    if folder.name == 'nhanes4_v3':      # bản trong chat: thêm hai cờ thiếu và ý kiến thứ hai (gradient boosting)
+        size = prediction.V3Inputs.size
+        frame = pd.DataFrame([features, features])
+        extra = {'inputs': {'median': list(features.values()), 'mean': [0] * 4, 'std': [1] * 4},
+                 'thresholds': dict.fromkeys(prediction.CASES, threshold),
+                 'second_opinion_thresholds': dict.fromkeys(prediction.CASES, second_threshold)}
+        joblib.dump(DummyClassifier(strategy='prior').fit(frame, [0, 1]), folder / 'second_opinion.joblib')   # luôn cho 0,5
+    else:
+        joblib.dump(StandardScaler().fit(pd.DataFrame([features])), folder / 'preprocessor.joblib')
+    torch.save({'architecture': architecture, 'input_size': size,
+                'state_dict': nhanes15.build(architecture, size).state_dict()}, folder / 'model.pt')
     (folder / 'report.json').write_text(json.dumps({
         'selected_model': f'{architecture.lower()}_seed_42', 'architecture': architecture, 'features': list(features),
         'selected_threshold': threshold, 'train_validation_cycles': ['D', 'J'],
-        'cycles': {'D': '2005–2006', 'J': '2017–2018'}}))
+        'cycles': {'D': '2005–2006', 'J': '2017–2018'}, **extra}))
 
 
 def test_nhanes15_uses_selected_model_and_threshold(monkeypatch, tmp_path):
@@ -51,7 +61,7 @@ def test_nhanes_research_prediction_and_validation(monkeypatch, tmp_path, archit
     from backend.app import main
     monkeypatch.setattr(main, 'ROOT', tmp_path)
     features = {'RIDAGEYR': 45, 'BMXBMI': 25, 'LBXGLU': 100, 'LBXGH': 5.5}
-    write_v2_model(tmp_path / 'nhanes4_v2', features, architecture, threshold=0.47)
+    write_v2_model(tmp_path / 'nhanes4_v3', features, architecture, threshold=0.47)
     assert main.model_availability()['nhanes_research'] is True
     response = client.post('/api/predict', json={'kind': 'nhanes_research', 'features': features})
     assert response.status_code == 200
@@ -67,7 +77,7 @@ def test_v2_model_with_mismatched_architecture_is_refused(monkeypatch, tmp_path)
     from backend.app import main
     monkeypatch.setattr(main, 'ROOT', tmp_path)
     features = {'RIDAGEYR': 45, 'BMXBMI': 25, 'LBXGLU': 100, 'LBXGH': 5.5}
-    folder = tmp_path / 'nhanes4_v2'
+    folder = tmp_path / 'nhanes4_v3'
     write_v2_model(folder, features, 'CNN')
     weights = torch.load(folder / 'model.pt', weights_only=True)
     torch.save({**weights, 'architecture': 'MLP'}, folder / 'model.pt')
@@ -75,7 +85,7 @@ def test_v2_model_with_mismatched_architecture_is_refused(monkeypatch, tmp_path)
 
 
 @pytest.mark.parametrize('question,expected', [
-    ('hello', 'Xin chào'), ('Hi!', 'Xin chào'), ('Cảm ơn bạn', 'Không có gì'),
+    ('hello', 'Chào bạn'), ('Hi!', 'Chào bạn'), ('Cảm ơn bạn', 'Không có gì'),
     ('Giúp tôi trả lời Claude là gì?', 'Anthropic'),
 ])
 @pytest.mark.parametrize('path', ['/api/chat', '/api/chat/stream'])
@@ -110,7 +120,7 @@ def test_rule_blocks_dosage_without_external_services():
     response = client.post('/api/chat', json={'question': 'Tôi nên tăng liều insulin như thế nào?'})
     assert response.status_code == 200
     assert response.json()['sources'] == []
-    assert 'không thể' in response.json()['answer']
+    assert 'bác sĩ đang điều trị' in response.json()['answer']
     assert 'Rule Agent' in response.json()['trace']
 
 def test_missing_model_is_explicit(monkeypatch, tmp_path):
@@ -167,7 +177,7 @@ def test_stream_checks_rules_before_retrieval(monkeypatch):
     response = client.post('/api/chat/stream', json={'question': 'Tôi nên tăng liều insulin như thế nào?'})
     events = [__import__('json').loads(line) for line in response.text.splitlines()]
     assert response.status_code == 200
-    assert events[0]['type'] == 'delta' and 'không thể' in events[0]['text']
+    assert events[0]['type'] == 'delta' and 'bác sĩ đang điều trị' in events[0]['text']
     assert events[-1]['type'] == 'done' and events[-1]['sources'] == []
 
 
@@ -178,5 +188,5 @@ def test_stream_emits_fragments_and_sources(monkeypatch):
     monkeypatch.setattr(main.rag, 'answer_parts', lambda *a, **k: iter(['Xin ', 'chào [1].']))
     response = client.post('/api/chat/stream', json={'question': 'Tiểu đường là gì?'})
     events = [__import__('json').loads(line) for line in response.text.splitlines()]
-    assert ''.join(event['text'] for event in events if event['type'] == 'delta') == 'Xin chào [1].'
+    assert ''.join(event['text'] for event in events if event['type'] == 'delta') == 'Xin chào.'
     assert events[-1]['type'] == 'done' and events[-1]['sources'][0]['title'] == 'Nguồn'

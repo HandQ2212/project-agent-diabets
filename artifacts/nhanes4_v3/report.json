@@ -1,0 +1,554 @@
+{
+  "experiment": "nhanes4_v3",
+  "created_utc": "2026-12-24T10:26:03+00:00",
+  "purpose": "Prediction Agent trong chat: so hồ sơ với người \"đã được chẩn đoán tiểu đường\" (DIQ010); chạy được khi thiếu một xét nghiệm.",
+  "features": [
+    "RIDAGEYR",
+    "BMXBMI",
+    "LBXGLU",
+    "LBXGH"
+  ],
+  "inputs": {
+    "median": [
+      47.0,
+      27.77,
+      100.0,
+      5.5
+    ],
+    "mean": [
+      47.569679595278245,
+      28.887425632377738,
+      108.29525077052395,
+      5.710958811613775
+    ],
+    "std": [
+      18.74201036471725,
+      6.990664745098631,
+      35.65999085845107,
+      1.0605624928024933
+    ]
+  },
+  "cycles": {
+    "D": "2005–2006",
+    "E": "2007–2008",
+    "F": "2009–2010",
+    "G": "2011–2012",
+    "H": "2013–2014",
+    "I": "2015–2016",
+    "J": "2017–2018",
+    "L": "2021–2023"
+  },
+  "train_validation_cycles": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+  ],
+  "test_cycle": "L",
+  "sizes": {
+    "train": {
+      "n": 29650,
+      "positive": 3644
+    },
+    "train_both_tests": {
+      "n": 14246,
+      "positive": 1779
+    },
+    "validation": {
+      "n": 3584,
+      "positive": 491
+    },
+    "test": {
+      "n": 3158,
+      "positive": 437
+    }
+  },
+  "training_config": {
+    "max_epochs": 100,
+    "min_epochs": 10,
+    "patience": 15,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "loss": "BCEWithLogits (không pos_weight, để điểm số gần xác suất hơn)",
+    "early_stopping": "ROC-AUC validation gộp ba tình huống",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "architectures": [
+      "MLP",
+      "CNN"
+    ],
+    "mask_fraction": 0.3
+  },
+  "selection_rule": "mô hình học sâu có ROC-AUC validation trung bình ba tình huống cao nhất; ngưỡng = F1 lớn nhất trên validation, riêng từng tình huống",
+  "selected_model": "mlp_seed_44",
+  "architecture": "MLP",
+  "selected_threshold": 0.29,
+  "thresholds": {
+    "full": 0.29,
+    "no_glucose": 0.29,
+    "no_hba1c": 0.32
+  },
+  "second_opinion_thresholds": {
+    "full": 0.45,
+    "no_glucose": 0.31,
+    "no_hba1c": 0.27
+  },
+  "neural_runs": [
+    {
+      "architecture": "MLP",
+      "seed": 42,
+      "best_epoch": 43,
+      "val_auc": {
+        "full": 0.9455593505603285,
+        "no_glucose": 0.9378752889877477,
+        "no_hba1c": 0.9211938395812633
+      },
+      "val_auc_mean": 0.9348761597097798
+    },
+    {
+      "architecture": "MLP",
+      "seed": 43,
+      "best_epoch": 48,
+      "val_auc": {
+        "full": 0.9454493854133535,
+        "no_glucose": 0.9375710740302489,
+        "no_hba1c": 0.9213973080268629
+      },
+      "val_auc_mean": 0.9348059224901552
+    },
+    {
+      "architecture": "MLP",
+      "seed": 44,
+      "best_epoch": 34,
+      "val_auc": {
+        "full": 0.9460782280203047,
+        "no_glucose": 0.9383849478126484,
+        "no_hba1c": 0.9214671062638651
+      },
+      "val_auc_mean": 0.9353100940322726
+    },
+    {
+      "architecture": "MLP",
+      "seed": 45,
+      "best_epoch": 28,
+      "val_auc": {
+        "full": 0.9444425787682983,
+        "no_glucose": 0.9383217343149863,
+        "no_hba1c": 0.9210295503347351
+      },
+      "val_auc_mean": 0.9345979544726731
+    },
+    {
+      "architecture": "MLP",
+      "seed": 46,
+      "best_epoch": 33,
+      "val_auc": {
+        "full": 0.9449851612898977,
+        "no_glucose": 0.9379832787129205,
+        "no_hba1c": 0.9210674125859389
+      },
+      "val_auc_mean": 0.9346786175295857
+    },
+    {
+      "architecture": "CNN",
+      "seed": 42,
+      "best_epoch": 43,
+      "val_auc": {
+        "full": 0.9455428887119788,
+        "no_glucose": 0.9381156319736506,
+        "no_hba1c": 0.9205600584198075
+      },
+      "val_auc_mean": 0.934739526368479
+    },
+    {
+      "architecture": "CNN",
+      "seed": 43,
+      "best_epoch": 32,
+      "val_auc": {
+        "full": 0.9445992955645854,
+        "no_glucose": 0.9379233575849282,
+        "no_hba1c": 0.9209047695242459
+      },
+      "val_auc_mean": 0.9344758075579199
+    },
+    {
+      "architecture": "CNN",
+      "seed": 44,
+      "best_epoch": 24,
+      "val_auc": {
+        "full": 0.9461065423994659,
+        "no_glucose": 0.9384231393008192,
+        "no_hba1c": 0.9213531902732864
+      },
+      "val_auc_mean": 0.9352942906578572
+    },
+    {
+      "architecture": "CNN",
+      "seed": 45,
+      "best_epoch": 13,
+      "val_auc": {
+        "full": 0.9454316066171363,
+        "no_glucose": 0.9376033392530139,
+        "no_hba1c": 0.9205538029174346
+      },
+      "val_auc_mean": 0.934529582929195
+    },
+    {
+      "architecture": "CNN",
+      "seed": 46,
+      "best_epoch": 16,
+      "val_auc": {
+        "full": 0.945671949603039,
+        "no_glucose": 0.9374887647885015,
+        "no_hba1c": 0.9210562185290613
+      },
+      "val_auc_mean": 0.9347389776402006
+    }
+  ],
+  "test_selected": {
+    "roc_auc": 0.9557135492487031,
+    "pr_auc": 0.8305906878822359,
+    "precision": 0.7399577167019028,
+    "recall": 0.8009153318077803,
+    "f1": 0.7692307692307693,
+    "accuracy": 0.9335022165927802,
+    "brier": 0.04791092127561569,
+    "confusion_matrix": [
+      [
+        2598,
+        123
+      ],
+      [
+        87,
+        350
+      ]
+    ],
+    "roc_auc_bootstrap_95": [
+      0.9447380825631984,
+      0.9654029764262532
+    ]
+  },
+  "test_baselines": {
+    "logistic_regression": {
+      "roc_auc": 0.9450229043199052,
+      "pr_auc": 0.7669997796411538,
+      "precision": 0.6724470134874759,
+      "recall": 0.7986270022883295,
+      "f1": 0.7301255230125523,
+      "accuracy": 0.9183027232425586,
+      "brier": 0.055737998336553574,
+      "confusion_matrix": [
+        [
+          2551,
+          170
+        ],
+        [
+          88,
+          349
+        ]
+      ],
+      "roc_auc_bootstrap_95": [
+        0.9333785574861848,
+        0.9559883001689545
+      ]
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.9522104119413629,
+      "pr_auc": 0.8188948514708376,
+      "precision": 0.8112244897959183,
+      "recall": 0.7276887871853547,
+      "f1": 0.767189384800965,
+      "accuracy": 0.9388853704876504,
+      "brier": 0.04890990008441099,
+      "confusion_matrix": [
+        [
+          2647,
+          74
+        ],
+        [
+          119,
+          318
+        ]
+      ],
+      "roc_auc_bootstrap_95": [
+        0.9405561834935835,
+        0.9623107040166449
+      ]
+    }
+  },
+  "test_by_case": {
+    "full": {
+      "network": {
+        "roc_auc": 0.9557135492487031,
+        "pr_auc": 0.8305906878822359,
+        "precision": 0.7399577167019028,
+        "recall": 0.8009153318077803,
+        "f1": 0.7692307692307693,
+        "accuracy": 0.9335022165927802,
+        "brier": 0.04791092127561569,
+        "confusion_matrix": [
+          [
+            2598,
+            123
+          ],
+          [
+            87,
+            350
+          ]
+        ],
+        "roc_auc_bootstrap_95": [
+          0.9447380825631984,
+          0.9654029764262532
+        ]
+      },
+      "boosting": {
+        "roc_auc": 0.9522104119413629,
+        "pr_auc": 0.8188948514708376,
+        "precision": 0.8112244897959183,
+        "recall": 0.7276887871853547,
+        "f1": 0.767189384800965,
+        "accuracy": 0.9388853704876504,
+        "brier": 0.04890990008441099,
+        "confusion_matrix": [
+          [
+            2647,
+            74
+          ],
+          [
+            119,
+            318
+          ]
+        ],
+        "roc_auc_bootstrap_95": [
+          0.9405561834935835,
+          0.9623107040166449
+        ]
+      },
+      "agreement": {
+        "agree_n": 3077,
+        "agree_wrong": 161,
+        "differ_n": 81,
+        "differ_wrong": 49
+      }
+    },
+    "no_glucose": {
+      "network": {
+        "roc_auc": 0.9481463353508647,
+        "pr_auc": 0.8102216437791862,
+        "precision": 0.7104722792607803,
+        "recall": 0.7917620137299771,
+        "f1": 0.7489177489177489,
+        "accuracy": 0.9265357821405953,
+        "brier": 0.050319552421569824,
+        "confusion_matrix": [
+          [
+            2580,
+            141
+          ],
+          [
+            91,
+            346
+          ]
+        ],
+        "roc_auc_bootstrap_95": [
+          0.9363290707834733,
+          0.9593240387291991
+        ]
+      },
+      "boosting": {
+        "roc_auc": 0.946669980161083,
+        "pr_auc": 0.8070091635393808,
+        "precision": 0.7477678571428571,
+        "recall": 0.7665903890160183,
+        "f1": 0.7570621468926554,
+        "accuracy": 0.9319189360354655,
+        "brier": 0.05124866355836246,
+        "confusion_matrix": [
+          [
+            2608,
+            113
+          ],
+          [
+            102,
+            335
+          ]
+        ],
+        "roc_auc_bootstrap_95": [
+          0.9345825795974525,
+          0.9575097743880338
+        ]
+      },
+      "agreement": {
+        "agree_n": 3119,
+        "agree_wrong": 204,
+        "differ_n": 39,
+        "differ_wrong": 28
+      }
+    },
+    "no_hba1c": {
+      "network": {
+        "roc_auc": 0.9228599157161395,
+        "pr_auc": 0.7340186924969959,
+        "precision": 0.7094430992736077,
+        "recall": 0.6704805491990846,
+        "f1": 0.6894117647058824,
+        "accuracy": 0.9164027865737808,
+        "brier": 0.06327089667320251,
+        "confusion_matrix": [
+          [
+            2601,
+            120
+          ],
+          [
+            144,
+            293
+          ]
+        ],
+        "roc_auc_bootstrap_95": [
+          0.9087505161566493,
+          0.936093783245324
+        ]
+      },
+      "boosting": {
+        "roc_auc": 0.9158561640667511,
+        "pr_auc": 0.70850641689653,
+        "precision": 0.631578947368421,
+        "recall": 0.6864988558352403,
+        "f1": 0.6578947368421053,
+        "accuracy": 0.9012032932235592,
+        "brier": 0.06447928195693314,
+        "confusion_matrix": [
+          [
+            2546,
+            175
+          ],
+          [
+            137,
+            300
+          ]
+        ],
+        "roc_auc_bootstrap_95": [
+          0.9006880757091426,
+          0.9300103777972327
+        ]
+      },
+      "agreement": {
+        "agree_n": 3074,
+        "agree_wrong": 246,
+        "differ_n": 84,
+        "differ_wrong": 18
+      }
+    }
+  },
+  "label_analysis_test": {
+    "lab_rule": {
+      "roc_auc": 0.8609602237702016,
+      "pr_auc": 0.5834348153809192,
+      "precision": 0.7154989384288747,
+      "recall": 0.7711670480549199,
+      "f1": 0.7422907488986784,
+      "accuracy": 0.9259024699176694,
+      "brier": 0.0740975300823306,
+      "confusion_matrix": [
+        [
+          2587,
+          134
+        ],
+        [
+          100,
+          337
+        ]
+      ]
+    },
+    "missed": 87,
+    "missed_below_lab_cutoffs": 83,
+    "false_alarm": 123,
+    "false_alarm_meeting_lab_cutoffs": 97
+  },
+  "test_by_race": {
+    "Người gốc Mexico": {
+      "n": 240,
+      "positive": 39,
+      "roc_auc": 0.9205255772419951
+    },
+    "Người gốc Tây Ban Nha khác": {
+      "n": 329,
+      "positive": 52,
+      "roc_auc": 0.9772285476256595
+    },
+    "Da trắng": {
+      "n": 1882,
+      "positive": 229,
+      "roc_auc": 0.9536478600506687
+    },
+    "Da đen": {
+      "n": 346,
+      "positive": 61,
+      "roc_auc": 0.9431118780557952
+    },
+    "Gốc Á": {
+      "n": 167,
+      "positive": 24,
+      "roc_auc": 0.9737762237762237
+    },
+    "Khác": {
+      "n": 194,
+      "positive": 32,
+      "roc_auc": 0.9888117283950617
+    }
+  },
+  "cross_cycle": {
+    "v2_auc": 0.9476644395847459,
+    "full": {
+      "net_auc": 0.9487111075216544,
+      "boost_auc": 0.9463291562699876,
+      "agree_n": 17621,
+      "agree_wrong": 1077,
+      "differ_n": 209,
+      "differ_wrong": 85,
+      "error_when_agree": 0.0611202542420975,
+      "error_when_differ": 0.40669856459330145
+    },
+    "no_glucose": {
+      "net_auc": 0.9400732542882574,
+      "boost_auc": 0.9387620080917952,
+      "agree_n": 17627,
+      "agree_wrong": 1124,
+      "differ_n": 203,
+      "differ_wrong": 91,
+      "error_when_agree": 0.06376581380836217,
+      "error_when_differ": 0.4482758620689655
+    },
+    "no_hba1c": {
+      "net_auc": 0.9245058883896663,
+      "boost_auc": 0.9216670235211412,
+      "agree_n": 17465,
+      "agree_wrong": 1359,
+      "differ_n": 365,
+      "differ_wrong": 173,
+      "error_when_agree": 0.07781276839393071,
+      "error_when_differ": 0.473972602739726
+    },
+    "accept_v3": true
+  },
+  "libraries": {
+    "python": "3.15.2",
+    "torch": "2.15.0",
+    "sklearn": "1.9.1"
+  },
+  "limitations": [
+    "Nhãn tự khai (DIQ010), dữ liệu cắt ngang: phân loại tình trạng đã được chẩn đoán, không dự báo mắc mới.",
+    "Phần lớn người bị bỏ sót có xét nghiệm dưới ngưỡng chẩn đoán; phần lớn người báo nhầm có xét nghiệm đạt ngưỡng (label_analysis_test).",
+    "Tập kiểm tra 2021–2023 đã được dùng để báo cáo v2, nên không còn là lần nhìn đầu tiên; so v2 với v3 dựa vào cross_cycle.",
+    "Dữ liệu người Mỹ; nhóm gốc Á trong tập kiểm tra nhỏ; chưa kiểm định trên người Việt Nam."
+  ]
+}

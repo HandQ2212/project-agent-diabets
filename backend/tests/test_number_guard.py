@@ -80,7 +80,7 @@ def test_guard_blocks_after_second_violation(monkeypatch):
     monkeypatch.setattr(rag, 'answer_parts', parts)
     result = rag.guard_answer('q', SOURCES)
     assert result.check['status'] == 'blocked' and len(calls) == 2
-    assert '70' not in result and '[1] Nguồn ADA' in result
+    assert '70' not in result and result == rag.SAFE_REPLY
 
 
 def test_guard_skips_when_only_unreviewed_web_sources(monkeypatch):
@@ -97,7 +97,7 @@ def test_chat_endpoint_adds_number_check_trace(monkeypatch):
     monkeypatch.setattr(main.knowledge_graph, 'lookup', lambda *a, **k: None)
     parts, _ = _fake_parts(['Bình thường 70–99 mg/dL [1].'])
     monkeypatch.setattr(rag, 'answer_parts', parts)
-    body = client.post('/api/chat', json={'question': 'Đường huyết đói bình thường?'}).json()
+    body = client.post('/api/chat', json={'question': 'Vì sao đường huyết đói bình thường lại quan trọng?'}).json()
     assert '70' not in body['answer']
     assert any(t.startswith('Response Agent (Number check: blocked') for t in body['trace'])
 
@@ -109,7 +109,7 @@ def test_stream_never_sends_unchecked_numbers(monkeypatch):
     monkeypatch.setattr(main.knowledge_graph, 'lookup', lambda *a, **k: None)
     parts, _ = _fake_parts(['Bình thường 70–99 mg/dL [1].'])
     monkeypatch.setattr(rag, 'answer_parts', parts)
-    response = client.post('/api/chat/stream', json={'question': 'Đường huyết đói bình thường?'})
+    response = client.post('/api/chat/stream', json={'question': 'Vì sao đường huyết đói bình thường lại quan trọng?'})
     events = [json.loads(line) for line in response.text.splitlines()]
     text = ''.join(e['text'] for e in events if e['type'] == 'delta')
     assert '70' not in text and any('Number check: blocked' in t for t in events[-1]['trace'])
@@ -200,7 +200,7 @@ def test_ut11_ac6_chat_and_stream_give_the_same_verdict(monkeypatch):
     monkeypatch.setattr(main.knowledge_graph, 'lookup', lambda *a, **k: None)
     parts, _ = _fake_parts(['250 mg/dL ÷ 18 ≈ 13,9 mmol/L [1]. '])
     monkeypatch.setattr(rag, 'answer_parts', parts)
-    q = {'question': 'Đường huyết tôi 250 mg/dL đổi ra mmol/L?'}
+    q = {'question': 'Đường huyết 250 mg/dL có cao không?'}
     chat = client.post('/api/chat', json=q).json()
     events = [json.loads(line) for line in client.post('/api/chat/stream', json=q).text.splitlines()]
     assert any('Number check: passed' in t for t in chat['trace'])

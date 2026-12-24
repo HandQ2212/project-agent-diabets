@@ -25,6 +25,8 @@ export type Answer = {
   classification?: number;
   threshold?: number;
   topic?: string;
+  /** Trang Mô phỏng RL: số thứ tự chủ đề DQN chọn, -1 khi đã học hết. */
+  action?: number;
   disclaimer?: string;
   meaning?: string;
   model?: string;

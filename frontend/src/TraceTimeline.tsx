@@ -1,42 +1,34 @@
-/** SCR-1.C6: các bước xử lý đã gộp theo agent (design 2c). */
-import React, { forwardRef } from 'react';
+/** Mục "Các bước xử lý" dưới câu trả lời: các Agent đã chạy, điểm mô hình, tài liệu đã đọc. Đóng sẵn. */
+import React from 'react';
+import type { ChatTurn } from './types';
 import { t } from './copy.ts';
-import { groupTrace, type AnswerOutcome, type StepStatus } from './trace.ts';
-import { outcomeCounts } from './AnswerOutcome';
+import { answerOutcome } from './trace.ts';
+import { predictionOf } from './agents.ts';
+import { AgentSteps } from './AgentSteps';
+import { ScoreScale } from './ScoreScale';
+import { SourceGroups } from './SourceGroups';
 
-const ICONS: Record<StepStatus, string> = { ok: '✓', skip: '–', warn: '!', blocked: '✕', none: '' };
-
-/** Lớp màu theo agent – dùng chung với `.pstep-*` của SCR-4. */
-export function agentClass(name: string): string {
-  const pairs: [RegExp, string][] = [
-    [/rule/i, 'rule'], [/graph/i, 'graph'], [/knowledge/i, 'know'], [/predict/i, 'pred'],
-    [/learning/i, 'learn'], [/response/i, 'resp'], [/conversation/i, 'conv'], [/coordinator/i, 'coord']
-  ];
-  return pairs.find(([re]) => re.test(name))?.[1] ?? 'other';
-}
-
-type Props = { trace: string[]; outcome: AnswerOutcome; defaultOpen: boolean; onGoData: (anchor: string) => void };
-
-export const TraceTimeline = forwardRef<HTMLDetailsElement, Props>(function TraceTimeline({ trace, outcome, defaultOpen, onGoData }, ref) {
-  const steps = groupTrace(trace);
-  const summary = [t('trace.summary', { steps: steps.length }), ...outcomeCounts(outcome)].join(' · ');
+export function TraceTimeline({ turn, onGoData }: { turn: ChatTurn; onGoData: (anchor: string) => void }) {
+  const trace = turn.trace ?? [];
+  const prediction = predictionOf(trace);
   return (
-    <details className="chat-trace" open={defaultOpen} ref={ref}>
-      <summary>{summary}</summary>
-      <p className="trace-intro">{t('trace.intro')}</p>
-      <ol className="timeline" aria-label={t('trace.listLabel')}>
-        {steps.map((s, i) => (
-          <li key={i} className={`tstep pstep-${agentClass(s.name)} tstep-${s.status}`}>
-            {ICONS[s.status] && <span className="tstep-icon" aria-hidden="true">{ICONS[s.status]}</span>}
-            <span className="tstep-body">
-              <strong>{s.label}</strong>
-              {s.subtitle && <small className="tstep-sub">{s.subtitle}</small>}
-              {s.details.map((d, j) => <span key={j} className="tstep-detail">{d}</span>)}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <button type="button" className="linkbutton trace-more" onClick={() => onGoData('data-assistant')}>{t('trace.more')} →</button>
+    <details className="chat-trace">
+      <summary>{t('trace.summary')}</summary>
+      <AgentSteps trace={trace} />
+      {prediction && (
+        <figure className="chat-score">
+          <figcaption>Điểm của {prediction.model} trên dữ liệu khảo sát NHANES, không phải chẩn đoán</figcaption>
+          <ScoreScale score={prediction.score} threshold={prediction.threshold} />
+          {prediction.second && (
+            <>
+              <figcaption>Ý kiến thứ hai từ gradient boosting: {prediction.second.agree ? 'cùng kết luận' : 'khác kết luận, nên câu trả lời nói là chưa chắc'}</figcaption>
+              <ScoreScale score={prediction.second.score} threshold={prediction.second.threshold} />
+            </>
+          )}
+        </figure>
+      )}
+      {answerOutcome(trace).kind !== 'links-only' && <SourceGroups sources={turn.sources ?? []} />}
+      <button type="button" className="linkbutton trace-more" onClick={() => onGoData('data-assistant')}>{t('trace.more')}</button>
     </details>
   );
-});
+}

@@ -34,13 +34,6 @@ export type TraceGroup = {
   details: string[];
 };
 
-/**
- * Bản sao NGUYÊN VĂN `REMOVED_NOTE` của backend.
- * Nguồn: backend/app/number_guard.py (nhánh req-da-03/t1-t3, dòng 27). Backend đổi chữ thì cập nhật ở đây;
- * không khớp thì UI giữ nguyên thân câu trả lời (design 3a-1).
- */
-export const REMOVED_NOTE_V2 = 'Một phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; vui lòng xem nguồn bên dưới.';
-
 const LINE = /^(.*?)\s*\((.*)\)\s*$/;
 
 export function parseLine(line: string): { name: string; detail: string } {
@@ -123,6 +116,9 @@ const DETAILS: [RegExp, (m: RegExpMatchArray) => Translated][] = [
   [/^No matching entity$/i, () => ({ text: t('trace.d.noEntity'), status: 'skip' })],
   [/^Skipped:\s*no relevant source$/i, () => ({ text: t('trace.d.graphSkipped'), status: 'skip' })],
   [/^Cited Generation$/i, () => ({ text: t('trace.d.cited'), status: 'ok' })],
+  [/^Curated answer$/i, () => ({ text: 'Trả lời bằng câu soạn sẵn từ tài liệu', status: 'ok' })],
+  [/^Calculated$/i, () => ({ text: 'Trả lời bằng kết quả tính', status: 'ok' })],
+  [/^Key fact: .+$/i, () => ({ text: 'Dùng con số đã soạn sẵn từ tài liệu', status: 'ok' })],
   [/^No source$/i, () => ({ text: t('trace.d.nosource'), status: 'ok' })],
   [/^Links to unreviewed sources$/i, () => ({ text: t('trace.d.linksOnly'), status: 'ok' })],
   [/^Safety Directive$/i, () => ({ text: t('trace.d.safety'), status: 'ok' })],
@@ -138,10 +134,20 @@ const DETAILS: [RegExp, (m: RegExpMatchArray) => Translated][] = [
   [/^Number check: blocked(?:, unsupported: ?(.*))?$/i, m => ({
     text: t('trace.d.num.blocked', { nums: joinNums(splitNums(m[1])) }), status: 'blocked'
   })],
+  [/^Attribution check: relabeled (\d+)$/i, m => ({ text: t('trace.d.relabeled', { n: Number(m[1]) }), status: 'warn' })],
   // Agent v2
   [/^(\d+) phép tính$/i, m => ({ text: `${m[1]} phép tính`, status: 'ok' })],
+  [/^đối chiếu (\d+) chỉ số$/i, m => ({ text: `So ${m[1]} chỉ số với ngưỡng`, status: 'ok' })],
   [/^không có phép tính$/i, () => ({ text: 'Không cần tính', status: 'skip' })],
   [/^thiếu: (.*)$/i, m => ({ text: `Thiếu chỉ số: ${m[1]} – đã hỏi lại bạn`, status: 'warn' })],
+  [/^(CNN|MLP), điểm ([\d.]+), ngưỡng ([\d.]+); gradient boosting ([\d.]+), ngưỡng ([\d.]+): (đồng ý|khác nhau)$/i, m => {
+    const vn = (x: string) => x.replace('.', ',');
+    return {
+      text: `Mô hình ${m[1] === 'CNN' ? 'CNN 1D' : m[1]}: điểm ${vn(m[2])} / ngưỡng ${vn(m[3])}. Ý kiến thứ hai (gradient boosting): `
+        + `${vn(m[4])} / ngưỡng ${vn(m[5])}, ${m[6] === 'đồng ý' ? 'cùng kết luận' : 'khác kết luận nên chat báo là chưa chắc'}`,
+      status: m[6] === 'đồng ý' ? 'ok' : 'warn'
+    };
+  }],
   [/^(CNN|MLP), điểm ([\d.]+), ngưỡng ([\d.]+)$/i, m => ({
     text: `Mô hình ${m[1] === 'CNN' ? 'CNN 1D' : m[1]}: điểm ${m[2].replace('.', ',')} / ngưỡng ${m[3].replace('.', ',')}`, status: 'ok'
   })],
@@ -195,6 +201,7 @@ export function groupTrace(trace: string[] | undefined, opts: { keepCoordinator?
       groups.push(g);
     }
     if (!detail) continue;
+    if (/^Safety Directive$/i.test(detail)) g.subtitle = 'Response Agent · câu soạn sẵn'; // nhánh chặn không gọi LLM
     const tr = translateDetail(detail);
     g.details.push(tr.text);
     if (AGENTS[name]) {
@@ -211,14 +218,4 @@ export function formatTrace(trace: string[]): TraceStep[] {
   return groupTrace(trace, { keepCoordinator: true }).map(g => ({
     name: g.name, detail: g.details.join(' · '), blocked: g.status === 'blocked'
   }));
-}
-
-/**
- * Bỏ đoạn REMOVED_NOTE khỏi thân khi outcome là number-filtered và khớp nguyên văn (design 3a-1).
- * Không khớp → trả nguyên văn (chấp nhận lặp ý, không mất thông tin).
- */
-export function stripRemovedNote(text: string, outcome: AnswerOutcome): string {
-  if (outcome.kind !== 'number-filtered' || !text.includes(REMOVED_NOTE_V2)) return text;
-  const i = text.indexOf(REMOVED_NOTE_V2);
-  return text.slice(0, i).replace(/\s+$/, '') + text.slice(i + REMOVED_NOTE_V2.length);
 }

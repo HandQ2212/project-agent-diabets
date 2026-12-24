@@ -22,6 +22,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from backend.app.brand import APP_NAME
+
 VN = ZoneInfo('Asia/Ho_Chi_Minh')
 # Nhãn -> property làm khoá MERGE. Đã kiểm trên DB 13/11/2026: khoá không null, không trùng; Document/Entity/Topic
 # có UNIQUENESS constraint trên đúng khoá này, WebSource thì không (khoá vẫn duy nhất, được kiểm khi xuất).
@@ -183,7 +185,7 @@ def render(nodes: list[Node], rels: list[Rel], schema: list[SchemaItem], exporte
     label_counts = Counter(':'.join(sorted(n.labels)) for n in nodes)
     type_counts = Counter(r.type for r in rels)
     header = [
-        '// Neo4j knowledge graph snapshot (Đường An), tạo bởi ml/export_graph.py.',
+        f'// Neo4j knowledge graph snapshot ({APP_NAME}), tạo bởi ml/export_graph.py.',
         f"// Xuất lúc: {exported_at.astimezone(VN).isoformat(timespec='seconds')}"
         + (f' · Neo4j {server_version}' if server_version else ''),
         f'// Node: {len(nodes)}; quan hệ: {len(rels)}.',

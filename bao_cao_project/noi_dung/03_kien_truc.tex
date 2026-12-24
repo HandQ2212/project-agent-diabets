@@ -1,0 +1,77 @@
+\section{Kiến trúc tổng quan}
+\subsection{Đường đi của một câu hỏi}
+\begin{figure}[H]\centering
+\caption{Đường đi của một câu hỏi. Ô xám dùng luật, ô vàng nhạt dùng mô hình, ô vàng đậm đọc Neo4j. Nét đứt: chỉ chạy khi Planner chọn}\label{fig:luong}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[box/.style={draw=nlMuc,rounded corners=2pt,align=center,minimum width=2.6cm,minimum height=1cm,fill=white}, luat/.style={box,fill=nlXam}, may/.style={box,fill=nlNhat}, kho/.style={box,fill=nlVang}, arrow/.style={-{Latex},thick,draw=nlMuc}, lab/.style={font=\footnotesize,midway}]
+\node[box] (start) {Câu hỏi\\và chỉ số đã nói};
+\node[luat,right=1.0cm of start] (rule) {Rule Agent};
+\node[box,above=0.9cm of rule] (blk) {Gọi 115 hoặc\\từ chối};
+\node[luat,below=0.9cm of rule] (conv) {Conversation\\Agent};
+\node[luat,right=1.4cm of rule] (plan) {Planner Agent};
+\node[box,right=1.9cm of plan] (router) {Coordinator\\bước kế tiếp};
+\node[luat,above right=0.9cm and 1.4cm of router] (calc) {Máy tính y khoa};
+\node[may,right=1.4cm of router] (pred) {Prediction Agent\\hai mô hình};
+\node[kho,below right=0.9cm and 1.4cm of router] (know) {Knowledge Agent\\vector};
+\node[kho,below=0.8cm of know] (graph) {Knowledge Graph\\Agent, Cypher};
+\node[may,below=0.8cm of graph] (learn) {Learning Agent\\DQN};
+\node[may,left=3.2cm of learn] (resp) {Response Agent\\LLM và soát số};
+\node[box,left=1.4cm of resp] (out) {Câu trả lời};
+\draw[arrow] (start)--(rule);
+\draw[arrow] (rule)--node[lab,right]{chặn}(blk);
+\draw[arrow] (rule)--node[lab,right]{chào hỏi}(conv);
+\draw[arrow] (rule)--node[lab,above]{qua}(plan);
+\draw[arrow] (plan)--node[lab,above]{kế hoạch}(router);
+\draw[arrow,dashed] (router)--(calc);
+\draw[arrow,dashed] (router)--(pred);
+\draw[arrow] (router)--(know);
+\draw[arrow] (know)--(graph);
+\draw[arrow] (graph)--(learn);
+\draw[arrow] (learn)--(resp);
+\draw[arrow] (resp)--(out);
+\end{tikzpicture}}
+\end{figure}
+
+Lấy câu ``Tôi 45 tuổi, cao 1m65 nặng 72kg, HbA1c 6,2\%, đường huyết đói 118 có nguy cơ không?'':
+\begin{enumerate}
+\item Rule Agent đọc trước tiên. Câu này không có dấu hiệu cấp cứu và không hỏi liều thuốc nên được đi tiếp.
+\item Planner Agent đọc ra năm chỉ số, thấy chữ ``nguy cơ'', và lập kế hoạch: tính BMI, chạy mô hình, tìm tài liệu, tra đồ thị, gợi ý chủ đề.
+\item Máy tính y khoa tính BMI 26,4 và so từng chỉ số với ngưỡng chẩn đoán.
+\item Prediction Agent chạy mạng nơ-ron với bốn chỉ số: tuổi, BMI, đường huyết, HbA1c, rồi hỏi gradient boosting làm ý kiến thứ hai.
+\item Knowledge Agent tìm ba đoạn tài liệu gần nhất. Knowledge Graph Agent lấy thêm quan hệ và tài liệu liên quan.
+\item Learning Agent chọn chủ đề nên hỏi tiếp.
+\item Response Agent nói phần đã tính chắc trước, rồi LLM viết phần giải thích và lời khuyên. Mỗi câu được soát rồi mới gửi ra màn hình.
+\end{enumerate}
+
+\subsection{Các dịch vụ}
+\begin{table}[H]\centering
+\caption{Các dịch vụ khi chạy}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}Y@{}}\toprule
+\textbf{Dịch vụ} & \textbf{Công nghệ} & \textbf{Vai trò}\\\midrule
+web & React, nginx & Trang người dùng: Trang chủ và Hỏi đáp\\
+admin & React, nginx & Trang quản lý, địa chỉ riêng, cần mật khẩu\\
+api & FastAPI, LangGraph, PyTorch & Các Agent và mô hình dự đoán\\
+neo4j & Neo4j 5 & Tài liệu kèm vector, đồ thị tri thức\\
+mysql & MySQL 8 & Số lượt hỏi theo ngày, không lưu nội dung\\
+Ollama & qwen3:4b-instruct, bge-m3 & Chạy thẳng trên máy để dùng được GPU\\\bottomrule
+\end{tabularx}\end{table}
+Năm dịch vụ đầu chạy trong Docker Compose, có kiểm tra sức khỏe và tự bật lại khi mở máy. Các cổng chỉ mở cho chính máy đó. Muốn cho người khác xem thì bật Cloudflare Tunnel, không phải mở cổng; đường này chỉ dẫn tới trang người dùng.
+
+\subsection{API}
+\begin{table}[H]\centering
+\caption{Các đường dẫn API}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}Y@{}}\toprule
+\textbf{Đường dẫn} & \textbf{Việc}\\\midrule
+\texttt{POST /api/chat/stream} & Hỏi đáp, gửi về từng câu và tiến độ của từng Agent\\
+\texttt{POST /api/chat} & Hỏi đáp, gửi về một lần\\
+\texttt{POST /api/predict} & Chạy một trong bốn mô hình phân loại\\
+\texttt{POST /api/learning} & Hỏi DQN chủ đề kế tiếp\\
+\texttt{GET /api/about}, \texttt{/api/health} & Thống kê kho tri thức, tình trạng dịch vụ\\
+\texttt{/api/admin/*} & Thêm và xoá tài liệu, sửa đồ thị, thử tìm, thống kê; cần đăng nhập\\\bottomrule
+\end{tabularx}\end{table}
+Hai đường hỏi đáp chạy cùng một đồ thị LangGraph. Câu hỏi dài tối đa 1.500 ký tự, gửi kèm tối đa 10 tin nhắn trước. Mỗi địa chỉ được gọi tối đa 60 lần một phút. Trang người dùng chỉ chuyển tiếp hai đường hỏi đáp và \texttt{/api/health}; các đường còn lại chỉ gọi được qua trang quản lý.
+
+\subsection{Trí nhớ}
+Trình duyệt giữ các chỉ số người dùng đã nói và chủ đề đã hỏi, gửi lại ở mỗi lượt. Nhờ vậy câu đầu nói ``HbA1c 6,1\%'', câu sau hỏi ``đường huyết 118 thì sao?'' là mô hình đủ chỉ số để chạy. Đóng tab là mất. Máy chủ không lưu câu hỏi hay chỉ số của ai.

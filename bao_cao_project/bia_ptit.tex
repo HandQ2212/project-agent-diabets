@@ -1,0 +1,20 @@
+% Bìa theo mẫu báo cáo môn Quản lý dự án phần mềm: khung, logo, cỡ chữ và vị trí lấy từ file Word mẫu.
+% Dùng: \biaptit{TÊN BÀI}. Cần fontspec (Times New Roman), graphicx, tikz. File này giống nhau ở tiểu luận và project.
+\newcommand{\biachu}[2]{\fontsize{#1}{\dimexpr#1*6/5\relax}\selectfont\bfseries #2}
+\newcommand{\biaptit}[1]{%
+\begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,every node/.style={inner sep=0pt,outer sep=0pt},
+  shift={(current page.north)}]
+\node[anchor=north] at (0,-18.96) {\includegraphics[width=180.1mm,height=259.1mm]{bia_khung.png}};
+\node[anchor=base] at (0,-33.5) {\biachu{16pt}{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}};
+\node[anchor=base] at (0,-41) {\biachu{16pt}{KHOA CÔNG NGHỆ THÔNG TIN 1}};
+\draw[line width=0.5pt] (-23,-46) -- (23,-46);
+\node[anchor=north] at (0,-60) {\includegraphics[width=36mm]{bia_logo.png}};
+\node[anchor=base] at (0,-122) {\biachu{18pt}{#1}};
+\node[anchor=base] at (0,-134) {\biachu{16pt}{Môn học: Phát triển các hệ thống thông minh}};
+\node[anchor=base] at (0,-146) {\biachu{16pt}{Giảng viên hướng dẫn: PGS.TS. Trần Đình Quế}};
+\foreach \nhan/\giatri [count=\i from 0] in {Lớp/D23CTPM01, Nhóm học phần/CT01, Sinh viên thực hiện/Nguyễn Nam Hải, Mã sinh viên/B23DCCN277} {
+  \node[anchor=base west] at (-50,-164-8*\i) {\biachu{14pt}{\nhan:}};
+  \node[anchor=base west] at (8,-164-8*\i) {\fontsize{14pt}{17pt}\selectfont\giatri};
+}
+\node[anchor=base] at (0,-267) {\biachu{16pt}{Hà Nội - 2026}};
+\end{tikzpicture}}

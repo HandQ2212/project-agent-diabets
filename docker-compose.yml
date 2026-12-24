@@ -1,3 +1,11 @@
+# Bản chạy thật: mã nguồn nằm trong image (sửa code thì build lại). Lúc phát triển, thêm docker-compose.dev.yml.
+# `name` cố định để chạy từ thư mục nào cũng dùng đúng volume project_neo4j_data, không tạo ra Neo4j trống.
+name: project
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   mysql:
     image: mysql:8.4
@@ -8,6 +16,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 15
+    restart: unless-stopped
+    logging: *logging
   neo4j:
     image: neo4j:5-community
     environment:
@@ -19,6 +29,10 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
+    # Đủ thời gian ghi dữ liệu xuống đĩa trước khi dừng (mặc định 10 giây là bị giết ngang).
+    stop_grace_period: 2m
+    restart: unless-stopped
+    logging: *logging
   api:
     build: .
     env_file: .env
@@ -26,16 +40,28 @@ services:
       - ./artifacts:/app/artifacts
       - ./data:/app/data
       - ./knowledge:/app/knowledge
-      - ./ml:/app/ml
-      - ./backend:/app/backend
     depends_on:
       mysql: {condition: service_healthy}
       neo4j: {condition: service_healthy}
     ports: ["127.0.0.1:${API_HOST_PORT:-8001}:8000"]
+    restart: unless-stopped
+    logging: *logging
+  # Trang người dùng: Trang chủ và Hỏi đáp.
   web:
-    build: ./frontend
-    depends_on: [api]
-    ports: ["127.0.0.1:8080:80"]
+    build: {context: ./frontend, args: {SITE: user}}
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:${WEB_HOST_PORT:-8090}:80"]
+    restart: unless-stopped
+    logging: *logging
+  # Trang quản lý: thêm tri thức, sửa đồ thị, thử tìm, thống kê. Cần ADMIN_PASSWORD trong .env.
+  admin:
+    build: {context: ./frontend, args: {SITE: admin}}
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:${ADMIN_HOST_PORT:-8091}:80"]
+    restart: unless-stopped
+    logging: *logging
   knowledge-refresh:
     image: project-api
     profiles: ["ingest"]
@@ -43,8 +69,6 @@ services:
     env_file: .env
     volumes:
       - ./knowledge:/app/knowledge:ro
-      - ./ml:/app/ml:ro
-      - ./backend:/app/backend:ro
     depends_on:
       api: {condition: service_started}
       neo4j: {condition: service_healthy}

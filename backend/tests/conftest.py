@@ -19,4 +19,4 @@ def no_live_dqn(monkeypatch, request):
     if request.module.__name__.endswith('test_agent_tools'):
         return
     from backend.app import learning
-    monkeypatch.setattr(learning, 'suggest', lambda covered, path: (None, LEARNING_TRACE))
+    monkeypatch.setattr(learning, 'suggest', lambda covered, path, level='': (None, LEARNING_TRACE))

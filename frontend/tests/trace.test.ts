@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  answerOutcome, groupTrace, isBlockedTrace, needsEmergencyCall, formatTrace, stripRemovedNote, REMOVED_NOTE_V2, splitNums
+  answerOutcome, groupTrace, isBlockedTrace, needsEmergencyCall, formatTrace, splitNums
 } from '../src/trace.ts';
 import { t, joinNums } from '../src/copy.ts';
 
@@ -123,7 +123,6 @@ test('T11 filtered không có unsupported → number-filtered, unsupported [], c
     assert.deepEqual(o.unsupported, [], line);
     assert.equal(groupTrace(tr).at(-1)!.details[1], 'Đối chiếu số liệu: lược 2/2 câu có số không có trong nguồn', line);
   }
-  assert.equal(t('outcome.filtered.noNums', { k: 2, n: 2 }), 'Đã lược 2/2 câu có số liệu nguồn không xác nhận. Phần còn lại khớp với nguồn.');
 });
 
 // --- Edge case bổ sung ---
@@ -166,18 +165,6 @@ test('SCR-4 formatTrace giữ Coordinator và bản dịch RL cũ', () => {
   const s = formatTrace(['Coordinator', 'Learning Agent (DQN Policy)']);
   assert.deepEqual(s.map(x => x.name), ['Coordinator', 'Learning Agent']);
   assert.equal(s[1].detail, 'Chính sách DQN chọn chủ đề');
-});
-
-test('REMOVED_NOTE: bỏ khi filtered và khớp nguyên văn; giữ tail web phía sau', () => {
-  const filtered = answerOutcome(['Response Agent (Number check: filtered 1/3 sentences, unsupported: 70–99)']);
-  const tail = '\n\nCác nguồn web tự động khác được hiển thị bên dưới.';
-  assert.equal(stripRemovedNote('Câu A. Câu B.\n\n' + REMOVED_NOTE_V2 + tail, filtered), 'Câu A. Câu B.' + tail);
-  assert.equal(stripRemovedNote('Câu A.\n\n' + REMOVED_NOTE_V2, filtered), 'Câu A.');
-  // Không khớp nguyên văn → giữ nguyên.
-  assert.equal(stripRemovedNote('Câu A.\n\nMột phần nội dung đã lược.', filtered), 'Câu A.\n\nMột phần nội dung đã lược.');
-  // Không phải filtered → giữ nguyên.
-  const verified = answerOutcome(T1);
-  assert.equal(stripRemovedNote('X\n\n' + REMOVED_NOTE_V2, verified), 'X\n\n' + REMOVED_NOTE_V2);
 });
 
 test('TC-BUG2.6 category không phân biệt hoa thường: "emergency" vẫn hiện Gọi 115', () => {

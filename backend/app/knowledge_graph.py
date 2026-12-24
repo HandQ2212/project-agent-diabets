@@ -91,11 +91,18 @@ def match_entities(question: str, entities: Iterable[dict]) -> list[dict]:
     return specific
 
 
+def _agency(url: str | None) -> str:
+    from backend.app.attribution import HOSTS
+    return next((name for host, name in HOSTS if host in (url or '')), '')
+
+
 def format_fact(fact: dict) -> str:
     """Một dòng mô tả bộ ba, ví dụ: 'HbA1c dùng để chẩn đoán Đái tháo đường (ngưỡng: ≥ 6,5%)'."""
     verb = RELATION_TEXT.get(fact['type'], fact['type'].lower())
     line = f"{fact['from_name']} {verb} {fact['to_name']}"
     extras = [f"ngưỡng: {fact['threshold']}" if fact.get('threshold') else '', fact.get('note') or '']
+    if fact.get('threshold') and _agency(fact.get('source_url')):   # ngưỡng luôn đi kèm cơ quan ban hành
+        extras.append(f"nguồn {_agency(fact['source_url'])}")
     extras = [e for e in extras if e]
     return line + (f" ({'; '.join(extras)})" if extras else '') + '.'
 
