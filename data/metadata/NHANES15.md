@@ -45,4 +45,4 @@ Kiểm tra SHA-256 của từng tệp với manifest trước khi coi dữ liệ
 
 ## Nguồn Việt Nam
 
-WHO STEPS Việt Nam 2021 được ưu tiên cho các bước sau, nhưng đường tải microdata trả trang rỗng trong môi trường này. Không gọi dữ liệu, notebook hoặc mô hình hiện tại là WHO/Vietnam. Khi có quyền truy cập và tệp thật, cần xem điều khoản, codebook, trọng số khảo sát và định nghĩa nhãn, thiết kế notebook riêng và kiểm định trước khi cân nhắc thay đổi website. Xem `docs/DATASET_CANDIDATES_VIETNAM.md`.
+WHO STEPS Việt Nam 2021 được ưu tiên cho các bước sau, nhưng đường tải microdata trả trang rỗng trong môi trường này. Không gọi dữ liệu, notebook hoặc mô hình hiện tại là WHO/Vietnam. Khi có quyền truy cập và tệp thật, cần xem điều khoản, codebook, trọng số khảo sát và định nghĩa nhãn, thiết kế notebook riêng và kiểm định trước khi cân nhắc thay đổi website. Xem `docs/luu_tru/DATASET_CANDIDATES_VIETNAM.md`.

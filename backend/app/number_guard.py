@@ -24,8 +24,7 @@ _LIST_MARK = re.compile(r'(?m)^\s*(?:[-*•]\s*)?\d{1,2}[.)]\s+')
 EXEMPT = {0.0, 1.0, 2.0}
 KNOWN_FACTORS = (18.0, 38.7, 88.6)  # glucose mg/dL↔mmol/L, cholesterol, triglyceride
 
-REMOVED_NOTE = ('Một phần nội dung có con số chưa được nguồn xác nhận nên đã được lược bỏ; '
-                'vui lòng xem nguồn bên dưới.')
+REMOVED_NOTE = 'Có một con số tôi chưa chắc nên không nêu ra. Bạn hỏi bác sĩ đang điều trị khi cần mức cụ thể nhé.'
 
 
 def normalize(raw: str) -> float:
@@ -229,6 +228,21 @@ def _range_derived(r: RangeMention, ctx: GuardContext, present: frozenset[float]
     return False
 
 
+_PRE = re.compile(r'tiền\s+(?:đái\s+tháo\s+đường|tiểu\s+đường)', re.IGNORECASE)
+_DIAGNOSTIC = re.compile(r'(?<![\d,.])(?:126|200)\s*mg|(?<![\d,.])(?:7[,.]0|11[,.]1)\s*mmol|(?<![\d,.])6[,.]5\s*%', re.IGNORECASE)
+_PRE_RANGE = re.compile(r'(?<![\d,.])(?:100|125|140|199|5[,.]6|6[,.]9|7[,.]8|11[,.]0|5[,.]7|6[,.]4)(?!\d)')
+_CLAUSE = re.compile(r'[;.](?=\s|$)|,(?=\s)|\bcòn\b|\bvà\b')
+
+
+def wrong_level(text: str) -> str | None:
+    """Con số đúng nhưng gắn sai mức: "7,0 mmol/L là ngưỡng tiền đái tháo đường". So số không bắt được lỗi này."""
+    for clause in _CLAUSE.split(text):
+        hit = _DIAGNOSTIC.search(clause)
+        if hit and _PRE.search(clause) and not _PRE_RANGE.search(clause) and not re.search(r'\bdưới\b', clause):
+            return f'{hit.group(0)} (gắn sai mức)'
+    return None
+
+
 class NumberGuard:
     """Áp bảng quyết định R0–R6 (design-data §4.3). Thuần, tất định."""
 
@@ -243,6 +257,8 @@ class NumberGuard:
             raw = self._violation(m, range_by_low, ctx, present)
             if raw is not None and raw not in bad:
                 bad.append(raw)
+        if wrong := wrong_level(text):
+            bad.append(wrong)
         return GuardVerdict(not bad, tuple(bad))
 
     @staticmethod

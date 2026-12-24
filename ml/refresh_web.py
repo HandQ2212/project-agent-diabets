@@ -16,12 +16,13 @@ from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
 import httpx
+from backend.app.brand import BOT_NAME
 from backend.app.rag import driver, embed, EMBED
 
 log = logging.getLogger(__name__)
 ALLOWED_HOSTS = {'www.cdc.gov', 'www.niddk.nih.gov'}
 MAX_BYTES = 2_000_000
-USER_AGENT = 'DuongAnAcademicBot/1.0 (educational project)'
+USER_AGENT = f'{BOT_NAME}/1.0 (educational project)'
 
 # Phân tích HTML để lấy các khối văn bản bên trong phần nội dung chính của trang.
 class MainText(HTMLParser):

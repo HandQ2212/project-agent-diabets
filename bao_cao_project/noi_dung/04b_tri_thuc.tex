@@ -1,0 +1,105 @@
+\subsection{Kho tri thức, Neo4j và RAG}
+\subsubsection{Trong kho có gì}
+\begin{table}[H]\centering
+\caption{644 node trong Neo4j}
+\small
+\begin{tabularx}{\linewidth}{@{}lrY@{}}\toprule
+\textbf{Loại node} & \textbf{Số} & \textbf{Nội dung}\\\midrule
+Document & 448 & 197 đoạn từ PDF hướng dẫn của Bộ Y tế, 61 đoạn tóm tắt viết tay, 190 đoạn lấy tự động từ web CDC và NIDDK\\
+Entity & 91 & Khái niệm: xét nghiệm 21, yếu tố nguy cơ 19, triệu chứng 14, biến chứng 12, phòng bệnh 12, bệnh 9, nhóm thuốc 4\\
+Topic & 80 & Chủ đề của các đoạn\\
+WebSource & 25 & Trang web gốc\\\bottomrule
+\end{tabularx}\end{table}
+Có 958 quan hệ, trong đó 132 là quan hệ y khoa giữa các khái niệm, thuộc 17 loại. Mỗi quan hệ y khoa đều trỏ về đoạn tài liệu làm căn cứ. Kho không chứa liều thuốc.
+
+Neo4j giữ luôn vector của từng đoạn, nên tìm theo nghĩa và đi theo quan hệ đều viết bằng Cypher, không cần thêm một cơ sở dữ liệu vector.
+
+\subsubsection{Xây đồ thị}
+\begin{enumerate}
+\item Khái niệm và quan hệ được soạn trong \texttt{graph\_entities.json}. Mỗi khái niệm kèm các tên gọi khác, ví dụ ``tiểu đường'', ``đái tháo đường'', có dấu và không dấu.
+\item \texttt{seed\_graph.py} kiểm tra không có tên lạ, không quan hệ nào thiếu căn cứ, rồi ghi vào Neo4j bằng \texttt{MERGE}.
+\item \texttt{ingest\_pdf.py} đọc PDF của Bộ Y tế theo bố cục trang, dựng lại cây mục, cắt thành đoạn. Mỗi đoạn ghi tên mục và nhóm người mà nó áp dụng.
+\item \texttt{seed\_knowledge.py} nạp các đoạn viết tay kèm vector.
+\item \texttt{export\_graph.py} xuất toàn bộ thành \texttt{knowledge\_graph.cypher}. Nạp file này vào một Neo4j trống mất khoảng 47 giây.
+\end{enumerate}
+
+\subsubsection{Thêm tài liệu ở trang quản lý}
+Người quản lý chỉ làm một việc là thả PDF vào trang. Hệ thống tự chạy sáu bước và hiện tiến độ của từng bước (hình \ref{fig:nap}).
+\begin{enumerate}
+\item Nhận file: kiểm tra đúng là PDF, dưới 50 MB, chưa có trong kho.
+\item Đọc chữ từng trang, giữ bố cục để con số trong bảng không rời tên cột. PDF chụp ảnh hoặc không nhắc tới đái tháo đường thì bị từ chối kèm lý do.
+\item Chia đoạn theo mục, mỗi đoạn tối đa 1.000 ký tự và nhớ số trang.
+\item bge-m3 đổi mỗi đoạn thành một vector.
+\item Ghi vào Neo4j trong một giao dịch: đoạn, chủ đề (\texttt{ABOUT}) và các khái niệm được nhắc tới (\texttt{MENTIONS}). Lỗi giữa chừng thì không ghi gì.
+\item Xuất lại \texttt{knowledge\_graph.cypher}.
+\end{enumerate}
+Đọc PDF và tạo vector chạy ở một tiến trình riêng (\texttt{ml/add\_knowledge.py}) để không làm chậm người đang hỏi. Thử với PDF 16 trang, 42 đoạn: chưa tới 10 giây là xong. Thử với một tài liệu về đi máy bay, chủ đề mà kho chưa có: ngay sau khi nạp, câu ``đi máy bay thì để insulin ở đâu?'' được trả lời đúng theo tài liệu đó; xoá đi thì kho trở lại đúng 644 node và 958 quan hệ.
+
+PDF mới chỉ thêm đoạn để đọc. Quan hệ y khoa mới phải do người quản lý tự thêm, vì quan hệ do máy rút ra mà không ai duyệt thì dễ sai. Bộ gốc đã đối chiếu nên trang quản lý chỉ cho xem.
+
+\subsubsection{Hai hướng dẫn khác nhau}
+Bộ Y tế (QĐ 5481, năm 2020) và ADA (2026) không giống nhau ở mọi chỗ. Kho giữ mỗi bên một đoạn riêng, không trộn.
+\begin{table}[H]\centering
+\caption{Hai chỗ hướng dẫn trong nước và quốc tế khác nhau}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}YY@{}}\toprule
+ & \textbf{Bộ Y tế} & \textbf{ADA 2026}\\\midrule
+Tuổi bắt đầu tầm soát & 45 & 35\\
+Huyết áp mục tiêu & dưới 140/90; dưới 130/80 nếu có biến chứng thận hoặc nguy cơ tim mạch cao & dưới 130/80\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsubsection{Tìm tài liệu}
+Câu hỏi được khôi phục dấu nếu người dùng gõ không dấu, rồi được bge-m3 biến thành vector 1024 chiều. Độ gần nghĩa giữa câu hỏi $q$ và đoạn $d$ là
+\[\operatorname{sim}(q,d)=\frac{q\cdot d}{\lVert q\rVert\,\lVert d\rVert}.\]
+Hệ thống giữ tối đa ba đoạn có điểm từ 0,53 (đoạn PDF từ 0,60). Đoạn viết riêng cho thai phụ, người cao tuổi hoặc người nằm viện bị bỏ nếu người hỏi không thuộc nhóm đó.
+
+\begin{table}[H]\centering
+\caption{So sánh trên 41 câu hỏi tiếng Việt, kho 43 đoạn}
+\small
+\begin{tabular}{@{}lccc@{}}\toprule
+\textbf{Mô hình embedding} & \textbf{Đúng ở vị trí 1} & \textbf{Đúng trong 3 vị trí đầu} & \textbf{MRR}\\\midrule
+nomic-embed-text & 0,46 & 0,59 & 0,567\\
+\textbf{bge-m3} & 0,93 & 0,95 & 0,941\\
+snowflake-arctic-embed2 & 0,93 & 0,95 & 0,943\\
+qwen3-embedding 0.6b & 0,85 & 0,95 & 0,906\\
+granite-embedding 278m & 0,71 & 0,80 & 0,778\\\bottomrule
+\end{tabular}\end{table}
+Ngưỡng 0,53 được đo ở lần sau, khi kho có 56 đoạn: câu đúng chủ đề thấp nhất đạt 0,567, câu ``Giá vé xem phim tăng huyết áp không?'' đạt 0,501. Không ngưỡng nào tách được hoàn toàn. Câu ``Giá xe máy Honda có làm tăng đường huyết không?'' đạt 0,561 và vẫn lọt.
+
+\subsubsection{Tra đồ thị}
+Tìm theo nghĩa đôi khi lấy nhầm đoạn khi câu hỏi quá ngắn. Knowledge Graph Agent bù chỗ này: nhận ra khái niệm trong câu hỏi, lấy tối đa mười quan hệ và hai tài liệu mà các quan hệ đó dẫn tới. Agent này chỉ chạy khi đã tìm được ít nhất một đoạn, để câu ngoài chủ đề có chữ ``huyết áp'' không lọt qua đường đồ thị.
+
+\subsubsection{Năm truy vấn Cypher}\label{sec:cypher}
+\begin{enumerate}
+\item Quan hệ của các khái niệm có trong câu hỏi, Knowledge Graph Agent dùng ở mỗi lượt:
+\begin{verbatim}
+MATCH (a:Entity)-[r]->(b:Entity)
+WHERE a.id IN $ids OR b.id IN $ids
+RETURN a.name, type(r), b.name, r.threshold
+\end{verbatim}
+\item Tìm đoạn gần nghĩa, Knowledge Agent dùng. Hàm của Neo4j trả về $(1+\cos)/2$ nên phải đổi lại:
+\begin{verbatim}
+MATCH (d:Document)-[:ABOUT]->(t:Topic)
+WHERE d.embedding IS NOT NULL
+WITH d, t,
+     2 * vector.similarity.cosine(d.embedding, $vector) - 1 AS score
+RETURN d.title, d.text, score ORDER BY score DESC
+\end{verbatim}
+\item Các ngưỡng chẩn đoán, trả về bốn dòng:
+\begin{verbatim}
+MATCH (t:Entity)-[r:DIAGNOSES]->(:Entity {id:'dtd'})
+RETURN t.name, r.threshold
+\end{verbatim}
+\item Đi nhiều bước, từ béo bụng tới bệnh, tới biến chứng, tới xét nghiệm cần theo dõi:
+\begin{verbatim}
+MATCH (:Entity {id:'beo-bung'})-[:INCREASES_RISK_OF]->(d)
+      -[:IS_A]->(:Entity {id:'dtd'})
+      -[:CAN_CAUSE]->(c:Complication)-[:MONITORED_BY]->(t:Test)
+RETURN d.name, c.name, collect(t.name)
+\end{verbatim}
+\item Thống kê các loại quan hệ:
+\begin{verbatim}
+MATCH (:Entity)-[r]->(:Entity)
+RETURN type(r), count(*) ORDER BY count(*) DESC
+\end{verbatim}
+\end{enumerate}

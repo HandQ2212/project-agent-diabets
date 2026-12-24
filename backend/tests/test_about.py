@@ -23,26 +23,27 @@ MLP_REPORT = {
                                                        'f1-score': 0.8333333333333334}, 'accuracy': 0.803921568627451}},
     'logistic_regression': {'roc_auc': 0.9125, 'classification_report': {'1': {'f1-score': 0.8571428571428571}}},
 }
-NHANES4_REPORT = {
-    'train_n': 1988, 'validation_n': 497, 'test_cycle': {'complete': 2408},
-    'cnn': {'roc_auc': 0.9489937932607262, 'accuracy': 0.8866279069767442, 'precision': 0.611864406779661,
-            'recall': 0.891358024691358, 'f1': 0.7256281407035176, 'confusion_matrix': [[1774, 229], [44, 361]]},
-    'logistic_regression': {'roc_auc': 0.9418810056520158, 'f1': 0.7300930713547052},
-}
-NHANES15_REPORT = {
-    'sizes': {'train': 1680, 'validation': 414, 'test': 2038}, 'selected_threshold': 0.8,
-    'selection_rule': 'highest validation ROC-AUC; ties favor baseline order; threshold max F1 on validation',
-    'validation_metrics': {'logistic_regression': {'roc_auc': 0.9499303378613724, 'f1': 0.6703910614525139}},
-    'test_selected_only': {'roc_auc': 0.9313555986618313, 'precision': 0.7583081570996979, 'recall': 0.7514970059880239,
-                           'f1': 0.7548872180451128, 'accuracy': 0.9200196270853778, 'brier': 0.09163831919431686,
-                           'confusion_matrix': [[1624, 80], [83, 251]]},
-    'test_auc_bootstrap_stratified_95': [0.9129948290039639, 0.9487296533693177],
+V2_REPORT = {  # ml/train_nhanes_v2.py
+    'architecture': 'CNN', 'selected_threshold': 0.47,
+    'sizes': {'train': {'n': 14246, 'positive': 1779}, 'validation': {'n': 3584, 'positive': 491},
+              'test': {'n': 3158, 'positive': 437}},
+    'test_selected': {'roc_auc': 0.95357, 'precision': 0.78333, 'recall': 0.75286, 'f1': 0.76779, 'accuracy': 0.93699,
+                      'brier': 0.04831, 'confusion_matrix': [[2630, 91], [108, 329]],
+                      'roc_auc_bootstrap_95': [0.94221, 0.96356]},
+    'test_baselines': {'logistic_regression': {'roc_auc': 0.94243, 'f1': 0.71}},
 }
 RL_REPORT = {'episodes_per_seed': 200, 'evaluation_seeds': [1000, 2000, 3000, 4000, 5000],
              'results': {'dqn_policy': {'mean_return': 2.026, 'std_return': 0.041999999999999996},
                          'greedy_heuristic': {'mean_return': 2.026, 'std_return': 0.042},
                          'random_baseline': {'mean_return': 0.9317500000000001, 'std_return': 0.0688},
                          'optimal_oracle': {'mean_return': 2.026, 'std_return': 0.042}}}
+
+
+def _r4(value):
+    """So ở 4 chữ số: API trả 6 chữ số để web làm tròn một lần."""
+    if isinstance(value, dict):
+        return {k: _r4(v) for k, v in value.items()}
+    return [_r4(v) for v in value] if isinstance(value, list) else round(value, 4) if isinstance(value, float) else value
 
 
 def write_artifacts(root: Path, reports: dict):
@@ -55,29 +56,19 @@ def spec(kind):
     return next(s for s in about.MODEL_SPECS if s['kind'] == kind)
 
 
-def test_nhanes15_metrics_use_the_selected_threshold_of_predict(tmp_path):
-    write_artifacts(tmp_path, {'nhanes15_web': NHANES15_REPORT})
-    info = about.model_info(spec('nhanes15_research'), tmp_path, available=True)
-    assert info['threshold'] == 0.8
-    assert info['metrics_test'] == {'roc_auc': 0.9314, 'f1_pos': 0.7549, 'recall_pos': 0.7515, 'precision_pos': 0.7583,
-                                    'accuracy': 0.92, 'brier': 0.0916, 'confusion_matrix': [[1624, 80], [83, 251]],
-                                    'auc_ci95': [0.913, 0.9487]}
-    assert info['dataset'] | {} == {'name': 'NHANES Hoa Kỳ', 'cycles': ['2015–2016', '2017–2018'],
-                                    'label': 'Tự khai đã từng được chẩn đoán (DIQ010)', 'n_train': 1680,
-                                    'n_validation': 414, 'n_test': 2038, 'positive_rate_test': 0.1639}
-    assert info['baseline'] == {'name': 'Hồi quy logistic', 'split': 'validation', 'roc_auc': 0.9499, 'f1_pos': 0.6704}
-    assert info['selection_rule'].startswith('ROC-AUC cao nhất trên tập validation')
-
-
-def test_nhanes4_metrics_come_from_the_cnn_block(tmp_path):
-    write_artifacts(tmp_path, {'nhanes_research': NHANES4_REPORT})
-    info = about.model_info(spec('nhanes_research'), tmp_path, available=True)
-    m = info['metrics_test']
-    assert (info['threshold'], m['roc_auc'], m['f1_pos'], m['recall_pos'], m['precision_pos']) == \
-        (0.5, 0.949, 0.7256, 0.8914, 0.6119)
-    assert m['brier'] is None and m['auc_ci95'] is None
-    assert (info['dataset']['n_test'], info['dataset']['positive_rate_test']) == (2408, 0.1682)
-    assert info['baseline']['split'] == 'test'
+@pytest.mark.parametrize('kind,folder', [('nhanes_research', 'nhanes4_v3'), ('nhanes15_research', 'nhanes15_v2')])
+def test_nhanes_v2_metrics_use_the_selected_threshold_of_predict(tmp_path, kind, folder):
+    write_artifacts(tmp_path, {folder: V2_REPORT})
+    info = about.model_info(spec(kind), tmp_path, available=True)
+    assert info['threshold'] == 0.47 and info['architecture'] == 'CNN 1D'
+    assert _r4(info['metrics_test']) == {'roc_auc': 0.9536, 'f1_pos': 0.7678, 'recall_pos': 0.7529, 'precision_pos': 0.7833,
+                                    'accuracy': 0.937, 'brier': 0.0483, 'confusion_matrix': [[2630, 91], [108, 329]],
+                                    'auc_ci95': [0.9422, 0.9636]}
+    assert (info['dataset']['n_train'], info['dataset']['n_validation'], info['dataset']['n_test']) == (14246, 3584, 3158)
+    assert info['dataset']['positive_rate_test'] == 0.138379
+    assert info['dataset']['cycles'] == ['2005–2018 (huấn luyện, 7 chu kỳ)', '2021–2023 (kiểm tra)']
+    assert _r4(info['baseline']) == {'name': 'Hồi quy logistic', 'split': 'test', 'roc_auc': 0.9424, 'f1_pos': 0.71}
+    assert info['selection_rule'].startswith('Mô hình học sâu')
 
 
 @pytest.mark.parametrize('kind', ['symptoms', 'brfss'])
@@ -85,10 +76,10 @@ def test_mlp_metrics_are_the_positive_class_at_threshold_half(tmp_path, kind):
     write_artifacts(tmp_path, {kind: MLP_REPORT})
     info = about.model_info(spec(kind), tmp_path, available=False)
     assert info['available'] is False and info['threshold'] == 0.5
-    assert info['metrics_test'] == {'roc_auc': 0.9232, 'f1_pos': 0.8333, 'recall_pos': 0.7143, 'precision_pos': 1.0,
+    assert _r4(info['metrics_test']) == {'roc_auc': 0.9232, 'f1_pos': 0.8333, 'recall_pos': 0.7143, 'precision_pos': 1.0,
                                     'accuracy': 0.8039, 'brier': 0.1327, 'confusion_matrix': [[16, 0], [10, 25]],
                                     'auc_ci95': None}
-    assert info['dataset']['positive_rate_test'] == 0.6863 and info['dataset']['n_train'] == 160
+    assert info['dataset']['positive_rate_test'] == 0.686275 and info['dataset']['n_train'] == 160
 
 
 def test_missing_report_keeps_description_with_null_metrics(tmp_path):
@@ -121,12 +112,12 @@ def test_rl_results_are_named_in_vietnamese(tmp_path):
     assert about.rl_info(tmp_path / 'none') is None
 
 
-@pytest.mark.skipif(not (ROOT / 'artifacts' / 'nhanes15_web' / 'report.json').exists(), reason='artifacts not mounted')
+@pytest.mark.skipif(not (ROOT / 'artifacts' / 'nhanes15_v2' / 'report.json').exists(), reason='artifacts not mounted')
 def test_real_artifacts_match_the_design_table():
-    """Số ở bảng design 2d (đọc từ report.json 13/11) phải ra đúng từ artifacts thật."""
+    """Số trên trang /about phải ra đúng từ artifacts thật (NHANES: report v2 21/12/2026)."""
     got = {m['kind']: m['metrics_test'] for m in
            (about.model_info(s, ROOT / 'artifacts', True) for s in about.MODEL_SPECS)}
-    expected = {'nhanes15_research': (0.931, 0.755, 0.751, 0.758), 'nhanes_research': (0.949, 0.726, 0.891, 0.612),
+    expected = {'nhanes15_research': (0.958, 0.768, 0.817, 0.726), 'nhanes_research': (0.956, 0.769, 0.801, 0.740),
                 'brfss': (0.764, 0.382, 0.757, 0.256), 'symptoms': (0.923, 0.833, 0.714, 1.0)}
     for kind, values in expected.items():
         m = got[kind]
@@ -189,7 +180,7 @@ class Clock:
 
 
 def service(tmp_path, db, clock=None):
-    write_artifacts(tmp_path, {'nhanes15_web': NHANES15_REPORT, 'rl': RL_REPORT})
+    write_artifacts(tmp_path, {'nhanes15_v2': V2_REPORT, 'rl': RL_REPORT})
     return about.AboutService(
         artifacts=lambda: tmp_path, availability=lambda: {'nhanes15_research': True}, llm='qwen3:4b-instruct',
         embedding='bge-m3', top_k=3, min_cosine=0.53, number_guard='v1',

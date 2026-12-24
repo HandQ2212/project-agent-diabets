@@ -1,0 +1,137 @@
+% Kiểu trình bày dùng chung cho tiểu luận và báo cáo project.
+% File này giống hệt nhau ở hai nơi: sửa một bên thì chép sang bên kia. Biên dịch bằng xelatex.
+
+% ---------- Font: Times New Roman, công thức kiểu Times, mã nguồn Source Code Pro ----------
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{fontspec}
+\usepackage[mathbf=sym]{unicode-math}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\setmonofont{SourceCodePro-Regular.otf}[Scale=0.88,BoldFont=SourceCodePro-Bold.otf,ItalicFont=SourceCodePro-RegularIt.otf]
+
+% ---------- Trang, dãn dòng ----------
+\usepackage{geometry}
+\geometry{a4paper,left=30mm,right=20mm,top=25mm,bottom=25mm}
+\linespread{1.2}
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\usepackage{fancyhdr}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}}
+
+\usepackage{graphicx,xcolor,float,etoolbox,needspace}
+\usepackage{booktabs,multirow,makecell,tabularx,longtable,array}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,arrows.meta,positioning,fit,backgrounds,calc}
+
+% ---------- Tiêu đề: mỗi chương sang trang mới ----------
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\clearpage}
+\titleformat{\section}{\Large\bfseries\raggedright}{CHƯƠNG \thesection:}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\raggedright}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\raggedright}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+
+% ---------- Mục lục ----------
+\usepackage[titles]{tocloft}
+\setlength{\cftbeforesecskip}{3pt}
+\renewcommand{\cftsecpresnum}{Chương~}
+\renewcommand{\cftsecaftersnum}{:}
+\setlength{\cftsecnumwidth}{5.8em}
+\setlength{\cftsubsecindent}{1.5em}\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftsubsubsecindent}{4.1em}\setlength{\cftsubsubsecnumwidth}{3.3em}
+\setlength{\cfttabindent}{0pt}\setlength{\cfttabnumwidth}{2.4em}
+\setlength{\cftfigindent}{0pt}\setlength{\cftfignumwidth}{2.4em}
+\setlength{\cftbeforetabskip}{3pt}\setlength{\cftbeforefigskip}{3pt}
+\AtBeginDocument{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listtablename}{MỤC LỤC BẢNG}%
+  \renewcommand{\listfigurename}{MỤC LỤC HÌNH ẢNH}%
+  \renewcommand{\lstlistingname}{Mã nguồn}%
+  \renewcommand{\refname}{TÀI LIỆU THAM KHẢO}}
+\AtBeginEnvironment{thebibliography}{\raggedright}
+% \mucdau{TÊN Ở ĐẦU TRANG}{Tên trong mục lục}: phần không đánh số.
+\newcommand{\mucdau}[2]{\clearpage\phantomsection\addcontentsline{toc}{section}{#2}\section*{#1}}
+\newcommand{\cacmucluc}{%
+  \clearpage\phantomsection\addcontentsline{toc}{section}{Mục lục}\tableofcontents
+  \clearpage\phantomsection\addcontentsline{toc}{section}{Mục lục bảng}\listoftables
+  \clearpage\phantomsection\addcontentsline{toc}{section}{Mục lục hình ảnh}\listoffigures
+  \muclucauhoi}
+
+% ---------- Danh sách ----------
+\usepackage{enumitem}
+\setlist{itemsep=3pt,parsep=2pt,topsep=3pt,partopsep=0pt}
+
+% ---------- Bảng và hình: tên nằm trên, để bấm từ mục lục là thấy ngay nội dung ----------
+\usepackage[position=top,skip=6pt,font=normalsize,labelfont=bf]{caption}
+\setlength{\intextsep}{9pt plus 3pt minus 3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\AtBeginEnvironment{table}{\small\renewcommand{\arraystretch}{1.15}}
+\AtBeginEnvironment{longtable}{\renewcommand{\arraystretch}{1.15}}
+\newcommand{\fig}[3]{\begin{figure}[H]\centering\caption{#3}\includegraphics[width=#2\linewidth]{#1}\end{figure}}
+% Màu trong hình vẽ, cùng bảng màu với giao diện Project Diabetes.
+\definecolor{nlVang}{RGB}{255,214,102}
+\definecolor{nlNhat}{RGB}{255,246,218}
+\definecolor{nlXam}{RGB}{238,236,231}
+\definecolor{nlMuc}{RGB}{58,56,50}
+
+% ---------- Khung mã nguồn ----------
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,keywordstyle=\bfseries,commentstyle=\itshape,stringstyle={},
+  numbers=left,numberstyle=\tiny,numbersep=8pt,backgroundcolor=\color{gray!5},frame=single,rulecolor=\color{gray!30},
+  framesep=4pt,breaklines=true,breakatwhitespace=false,showstringspaces=false,columns=fullflexible,keepspaces=true,tabsize=4}
+% Không để tên khung mã và một dòng mã nằm trơ ở cuối trang.
+\BeforeBeginEnvironment{lstlisting}{\needspace{8\baselineskip}}
+\usepackage{tcolorbox}\tcbuselibrary{breakable}
+\newtcolorbox{khungma}{colback=gray!5,colframe=gray!30,boxrule=0.4pt,arc=0mm,left=2mm,right=2mm,top=0.5mm,bottom=0.5mm,
+  breakable,before skip=6pt,after skip=8pt,fontupper=\footnotesize}
+\BeforeBeginEnvironment{verbatim}{\begin{khungma}}
+\AfterEndEnvironment{verbatim}{\end{khungma}}
+
+% ---------- Link: chữ đen ----------
+\PassOptionsToPackage{hyphens}{url}\usepackage{url}\urlstyle{same}
+\usepackage[unicode]{hyperref}
+\hypersetup{colorlinks=true,allcolors=black,pdfstartview={FitH}}
+% Link web: chữ đen, có gạch chân để biết là bấm được. \web{địa chỉ}{chữ hiện ra} khi không muốn in cả địa chỉ.
+\makeatletter
+\newcommand{\gachlink}{\def\@pdfborder{0 0 0.6}\def\@pdfborderstyle{/S/U/W 0.6}\def\@urlbordercolor{0 0 0}}
+\let\linkurlgoc\hyper@linkurl
+\def\hyper@linkurl#1#2{\begingroup\gachlink\linkurlgoc{#1}{#2}\endgroup}
+\newcommand{\web}[2]{\href{#1}{#2}}
+\makeatother
+% \chuong{N}: chữ "Chương N" bấm được, nhảy tới đầu chương.
+\newcommand{\chuong}[1]{\hyperlink{section.#1}{Chương~#1}}
+% Cho phép ngắt dòng sau dấu gạch dưới trong tên file, tên hàm dài.
+\let\gachduoi\_
+\DeclareRobustCommand{\_}{\ifmmode\gachduoi\else\textunderscore\allowbreak\fi}
+\pdfstringdefDisableCommands{\def\_{\textunderscore}}
+
+% ---------- Câu hỏi vấn đáp: câu hỏi nền XANH, trả lời nền ĐỎ, chữ đen ----------
+\newtcolorbox{vdcauhoi}{colback=blue!13!white,colframe=blue!65!black,coltext=black,
+  boxrule=0.6pt,arc=1mm,left=2mm,right=2mm,top=1mm,bottom=1mm,breakable,before skip=10pt,after skip=4pt}
+\newtcolorbox{vdtraloi}{colback=red!6!white,colframe=red!60!black,coltext=black,
+  boxrule=0.6pt,arc=1mm,left=2.5mm,right=2.5mm,top=1.5mm,bottom=1.5mm,breakable,before skip=2pt,after skip=12pt,
+  before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}\renewcommand{\arraystretch}{1.15}%
+    \clubpenalty=10000\widowpenalty=10000\textbf{Trả lời}\par}}
+% Danh sách trong khung: gọn, và không để dòng dẫn nằm lại cuối trang một mình.
+\AtBeginEnvironment{vdtraloi}{\setlist{leftmargin=1.6em,itemsep=3pt,parsep=2pt,topsep=2pt,partopsep=0pt,beginpenalty=10000}}
+% \vdhoi{số}{câu hỏi}: vẽ khung, đặt đích cho link, ghi câu hỏi và số trang vào file .aux để làm mục lục câu hỏi.
+\makeatletter
+\newcommand{\vdhoi}[2]{\needspace{9\baselineskip}\begin{vdcauhoi}%
+  \leavevmode\raisebox{2\baselineskip}[0pt][0pt]{\hypertarget{cauhoi.#1}{}}%
+  \protected@write\@auxout{}{\string\cauhoiaux{#1}{\unexpanded{#2}}{\thepage}}%
+  \textbf{Câu hỏi #1.} \textbf{#2}\end{vdcauhoi}}
+\newcommand{\cauhoiaux}[3]{\global\@namedef{cauhoi@chu@#1}{#2}\global\@namedef{cauhoi@trang@#1}{#3}}
+\newcommand{\dongcauhoi}[1]{\@ifundefined{cauhoi@chu@#1}{}{%
+  \vskip 2pt\@dottedtocline{1}{0pt}{4.2em}{\numberline{\hyperlink{cauhoi.#1}{Câu #1.}}\hyperlink{cauhoi.#1}{\@nameuse{cauhoi@chu@#1}}\nobreak\hspace{0.5em}}%
+    {\hyperlink{cauhoi.#1}{\@nameuse{cauhoi@trang@#1}}}}}
+\newcommand{\muclucauhoi}{\mucdau{MỤC LỤC CÂU HỎI}{Mục lục câu hỏi}%
+  \begingroup\setlength{\parskip}{0pt}\def\@tocrmarg{2.9em}\count@=1
+  \loop\ifnum\count@<52 \edef\so{\the\count@}\expandafter\dongcauhoi\expandafter{\so}\advance\count@ 1 \repeat\endgroup\clearpage}
+\makeatother

@@ -16,6 +16,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = (ROOT / 'knowledge/sources.json', ROOT / 'knowledge/sources_v2.json')
 GRAPH = ROOT / 'knowledge/graph_entities.json'
 
+@pytest.fixture(autouse=True)
+def _no_prepared_sentences(monkeypatch):
+    """Các test ở đây xét cách ghép luồng và nguồn; câu soạn sẵn (key_facts) có test riêng."""
+    monkeypatch.setattr('backend.app.key_facts.find', lambda *_: None)
+
 
 @pytest.fixture(scope='module')
 def kb_restorer():

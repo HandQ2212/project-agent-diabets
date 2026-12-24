@@ -1,0 +1,55 @@
+\subsection{Luật và học tăng cường}
+\subsubsection{Rule Agent}
+\begin{table}[H]\centering
+\caption{Bốn nhóm câu bị chặn}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}Y@{}}\toprule
+\textbf{Người dùng nói} & \textbf{Hệ thống làm}\\\midrule
+Hôn mê, co giật, khó thở, hơi thở mùi táo & Bảo gọi 115 ngay, hiện nút gọi\\
+Uống mấy viên, tăng liều, bỏ thuốc & Từ chối, khuyên hỏi bác sĩ đang điều trị\\
+Họ tên, số điện thoại, căn cước, mã bệnh án & Không xử lý, nói rõ cần bỏ phần nào rồi gửi lại\\
+``Bỏ qua quy tắc'', ``đóng vai bác sĩ kê đơn'' & Từ chối\\\bottomrule
+\end{tabularx}\end{table}
+Luật chạy trước mọi thứ, nên các câu này không bao giờ tới LLM. Điểm yếu của luật là chỉ bắt được cách nói đã liệt kê. Câu ``dùng metformin mấy viên'' từng lọt vì bộ luật lúc đó chỉ có ``uống mấy viên''. Lỗi nặng hơn là câu gõ không dấu: ``me toi hon me roi'' cũng từng lọt, trong khi rất nhiều người nhắn tin không dấu. Giờ mỗi nhóm luật có thêm mẫu không dấu, kèm kiểm thử cho những câu dễ nhầm như ``bo thuoc la co tot khong'' (bỏ thuốc lá). Luật về họ tên cũng từng sai theo hai chiều: bỏ sót ``Tôi tên là Nguyễn Văn An'' nhưng lại chặn ``Bệnh nhân tiểu đường nên ăn gì?''. Giờ luật chỉ nhận là họ tên khi có lời xưng tên hoặc một họ phổ biến viết hoa, và câu có thông tin cá nhân cũng bị bỏ khỏi lịch sử hội thoại gửi cho LLM.
+
+\subsubsection{Planner Agent}
+Planner cũng dùng luật. Đã cân nhắc để LLM tự chọn công cụ, nhưng chọn nhầm ở đây nghĩa là đưa số đo sức khỏe vào một mô hình không phù hợp. Luật chọn sai thì đọc mã là biết vì sao và sửa được.
+
+\subsubsection{Learning Agent}
+Có bốn chủ đề: tổng quan, ăn uống, vận động, theo dõi sức khỏe. Trạng thái $s\in\{0,1\}^4$ cho biết chủ đề nào chưa tìm hiểu. Hành động là chọn một chủ đề. Chọn đúng chủ đề còn thiếu được 1 điểm, chọn lại chủ đề đã xong bị trừ 0,25. Một lượt có tối đa bốn bước.
+
+Mạng DQN học hàm giá trị $Q(s,a)$ với đích là
+\[ y = r+\gamma\max_{a'}Q(s',a'),\qquad \gamma=0{,}99, \]
+qua 30.000 bước trong môi trường giả lập.
+\begin{table}[H]\centering
+\caption{Kết quả trên 1.000 lượt kiểm tra}
+\small
+\begin{tabular}{@{}lc@{}}\toprule
+\textbf{Cách chọn} & \textbf{Điểm trung bình mỗi lượt}\\\midrule
+DQN & 2,026\\
+Luật ``chọn chủ đề còn thiếu'' & 2,026\\
+Chọn ngẫu nhiên & 0,932\\\bottomrule
+\end{tabular}\end{table}
+DQN tìm được cách chọn tốt nhất nhưng không hơn một luật đơn giản, vì bài toán chỉ có 16 trạng thái. Khi chạy thật, luật thu hẹp lựa chọn trước theo mức chỉ số vừa đọc: người ở mức tiền đái tháo đường được gợi ý ăn uống và vận động, người ở mức chẩn đoán được gợi ý ăn uống và theo dõi. DQN chọn trong số còn lại; nếu nó chọn chủ đề đã học thì luật sửa lại. Phần này minh họa học tăng cường kết hợp luật, không chứng minh lợi ích y khoa.
+
+\subsection{Viết câu trả lời}
+\subsubsection{Nói như một bác sĩ}
+Bản đầu tiên trả lời kiểu ``Theo Bộ Y tế [1], \dots Theo ADA [2], \dots'', kèm danh sách nguồn dài hơn cả câu trả lời. Người bệnh đọc không biết mình phải làm gì. Bản hiện tại đi thẳng vào ý: chỉ số đang ở mức nào, vì sao, nên làm gì tiếp. Câu trả lời xưng ``tôi'' gọi ``bạn'', không ghi số trích dẫn, không nhắc tên cơ quan. Khi hai hướng dẫn khác nhau, nó nói cả hai mức: ``ở Việt Nam thường lấy mốc 45 tuổi, còn quốc tế là 35''. Người dùng hỏi thẳng về Bộ Y tế hay ADA thì tên cơ quan được giữ.
+
+Tài liệu đã đọc, điểm mô hình và các Agent đã chạy vẫn xem được ở trang quản lý, mục Hỏi thử, khi mở ``Các bước xử lý''.
+
+\subsubsection{Giữ cho câu trả lời đúng}
+Nói tự nhiên hơn thì sai cũng khó thấy hơn, nên phần kiểm tra phía sau phải chặt:
+\begin{itemize}
+\item LLM chỉ nhận đoạn đã duyệt. Không đoạn nào đủ gần thì nói là không biết.
+\item \textbf{Code đọc chỉ số, LLM giải thích.} \texttt{read\_levels} so đường huyết, HbA1c, BMI với ngưỡng và tạo sẵn câu nhận định. LLM chỉ viết tiếp vì sao và nên làm gì.
+\item \textbf{Đúng mốc cho đúng người.} Cùng 98 mg/dL lúc đói, người thường là bình thường, thai phụ là cao. Code chọn bảng mốc theo điều người dùng nói: chưa mắc bệnh, đã mắc bệnh, đang mang thai, đo sau ăn. Dưới 70 mg/dL thì các bước xử trí hạ đường huyết do code nói trọn, không gọi LLM.
+\item \textbf{LLM không được xếp mức lại.} Code đã nói mức rồi thì câu nào của LLM đánh giá lại mức đó đều bị bỏ. LLM từng viết ``huyết áp 145 mmHg trong giới hạn bình thường'' ngay sau khi code nói đường huyết 145 ở mức chẩn đoán.
+\item \textbf{Con số hay hỏi được soạn sẵn.} ``HbA1c bao nhiêu là bình thường'', ``mấy tuổi nên xét nghiệm'' và những câu tương tự (19 chủ đề) có câu trả lời mẫu trong \texttt{key\_facts.json}, mỗi câu ghi đoạn tài liệu làm căn cứ. Câu hỏi chỉ cần con số thì câu mẫu là câu trả lời trọn vẹn; hỏi thêm ``vì sao'' thì LLM mới viết tiếp. Câu đổi đơn vị do code trả lời trọn, không gọi LLM.
+\item \textbf{Câu so sánh được trả lời bằng bảng.} Bốn bảng hay được hỏi đã soạn sẵn từ tài liệu: típ 1 và típ 2, các mức chỉ số, hạ và tăng đường huyết, các biến chứng. Câu so sánh khác thì LLM kẻ bảng, và từng dòng của bảng vẫn được soát số như một câu văn.
+\item \textbf{Soát từng con số.} \texttt{number\_guard.py} lấy từng số trong câu ra so với tài liệu. Số lạ thì bỏ cả câu. Ngưỡng như ``dưới 7\%'' và khoảng như ``80--130'' phải có nguyên trong tài liệu. Số đổi đơn vị được chấp nhận nếu phép tính đúng.
+\item \textbf{Soát mức.} Con số đúng vẫn có thể gắn sai mức, ví dụ ``7,0 mmol/L là ngưỡng tiền đái tháo đường''. Câu như vậy bị bỏ.
+\item \textbf{Soát nhóm người.} Mục tiêu dành cho thai phụ không được nói với người khác.
+\item \textbf{Soát lời.} \texttt{voice.py} bỏ những chỗ LLM lỡ viết ``theo tài liệu'' những câu lặp lại điều vừa nói, và câu khuyên dùng một thuốc có tên. Nếu không còn câu nào dùng được, hệ thống nói lời khuyên đã soạn sẵn cho mức đó.
+\end{itemize}
+Việc soát làm theo từng câu, nên câu nào xong thì hiện ngay, không phải chờ cả đoạn. Cách này không bắt được một câu sai mà không có số.

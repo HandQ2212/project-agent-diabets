@@ -1,3 +1,5 @@
+import type { Suggestion } from './memory.ts';
+
 /** Sự kiện đồ thị đi kèm nguồn `curated_graph` (B-3, backend chưa có – UI chạy được khi thiếu). */
 export type GraphFact = { from: string; type: string; to: string; threshold?: string | number | null };
 
@@ -11,6 +13,8 @@ export type Source = {
   publisher?: string | null;
   /** B-3 (chưa có ở backend). */
   facts?: GraphFact[];
+  /** Agent v2: nội dung kết quả tool (review_status 'tool_result'). */
+  text?: string | null;
 };
 
 export type Answer = {
@@ -21,6 +25,8 @@ export type Answer = {
   classification?: number;
   threshold?: number;
   topic?: string;
+  /** Trang Mô phỏng RL: số thứ tự chủ đề DQN chọn, -1 khi đã học hết. */
+  action?: number;
   disclaimer?: string;
   meaning?: string;
   model?: string;
@@ -38,6 +44,8 @@ export type ChatTurn = {
   error?: string;
   stopped?: boolean;
   done?: boolean;
+  /** Agent v2: Learning Agent (DQN) gợi ý câu hỏi kế tiếp. */
+  suggestion?: Suggestion | null;
 };
 
 export type HealthStatus = {

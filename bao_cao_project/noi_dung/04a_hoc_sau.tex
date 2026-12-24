@@ -1,0 +1,116 @@
+\section{Các thành phần}
+\subsection{Học sâu và Prediction Agent}
+\subsubsection{Dữ liệu}
+\begin{table}[H]\centering
+\caption{Các bộ dữ liệu huấn luyện}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{2.9cm}Y@{}}\toprule
+\textbf{Bộ} & \textbf{Nguồn} & \textbf{Số người} & \textbf{Dùng để}\\\midrule
+NHANES 2005--2018, 2021--2023 & CDC, Hoa Kỳ & 20.988 đủ 4 chỉ số, 15.404 có một xét nghiệm & Mô hình trong chat\\
+BRFSS 2021--2023 & CDC, Hoa Kỳ & 1.272.330 & Mô hình lối sống\\
+BRFSS 2015--2023 & CDC, Hoa Kỳ & 3.830.441 & Thử tác dụng của việc thêm dữ liệu\\
+UCI Early Stage & Bệnh viện ở Sylhet, Bangladesh & 251 & Mô hình triệu chứng\\
+NAGALA & Bệnh viện ở Nhật & 15.464 & Thử dự báo mắc mới\\\bottomrule
+\end{tabularx}\end{table}
+NHANES có xét nghiệm máu nên là bộ chính. BRFSS là khảo sát qua điện thoại, rất đông người nhưng không có xét nghiệm. UCI có 520 dòng, bỏ dòng trùng còn 251.
+
+Nhãn của NHANES và BRFSS là câu trả lời cho câu hỏi ``bác sĩ đã từng nói bạn bị tiểu đường chưa?''. Mô hình học từ nhãn này chỉ biết một hồ sơ có giống người đã được chẩn đoán hay không. Nó không dự báo ai sẽ mắc bệnh.
+
+\subsubsection{Chuẩn bị dữ liệu}
+Điều cần tránh nhất là để thông tin của tập kiểm tra lọt vào lúc học. Ba việc được làm để tránh điều đó:
+\begin{itemize}
+\item Chia theo thời gian. NHANES học trên bảy đợt 2005--2018, kiểm tra trên đợt 2021--2023. BRFSS học trên 2021--2022, kiểm tra trên 2023.
+\item Trong bảy đợt đầu của NHANES, người cùng một cụm khảo sát luôn nằm cùng một phía khi chia phần học và phần chọn mô hình.
+\item Các bước điền chỗ trống, chuẩn hóa và mã hóa chỉ học tham số từ phần học.
+\end{itemize}
+
+\subsubsection{Kiến trúc và huấn luyện}
+Có hai loại mạng được thử. Mạng tích chập một chiều (CNN 1D) nhận các chỉ số đã chuẩn hóa, xếp thành một dãy:
+\begin{center}
+Conv1d(1$\rightarrow$16) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Linear(32) $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(1) $\rightarrow$ sigmoid
+\end{center}
+Mạng nhiều lớp (MLP) có hai lớp ẩn 64 và 32 nút. Prediction Agent trong chat dùng MLP, vì nó cao nhất trên tập chọn mô hình, dù hơn CNN tốt nhất không đáng kể. Bản 15 chỉ số dùng CNN.
+
+Hàm mất mát là entropy chéo nhị phân. Với đầu ra $z_i$, nhãn $y_i$ và $\sigma$ là hàm sigmoid:
+\[
+L=-\frac1N\sum_{i=1}^{N}\big[y_i\log \sigma(z_i)+(1-y_i)\log(1-\sigma(z_i))\big].
+\]
+MLP và CNN được huấn luyện mỗi loại năm lần với năm hạt giống khác nhau, dừng sớm khi kết quả trên tập chọn mô hình không tăng nữa. Mô hình tốt nhất và ngưỡng phân loại đều được chọn trên tập này. Tập kiểm tra chỉ dùng cho mô hình đã chọn và hai mô hình đối chứng.
+
+\subsubsection{Kết quả}
+\begin{table}[H]\centering
+\caption{Kết quả trên tập kiểm tra. Mỗi mô hình có tập kiểm tra riêng nên không so trực tiếp với nhau}\label{tab:mohinh}
+\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+\textbf{Mô hình trên web} & \textbf{Đầu vào} & \textbf{ROC-AUC} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} & \textbf{Ngưỡng}\\\midrule
+MLP, NHANES (trong chat) & 4 chỉ số & 0,956 & 0,769 & 0,740 & 0,801 & 0,29\\
+CNN, NHANES & 15 chỉ số & 0,958 & 0,768 & 0,726 & 0,817 & 0,36\\
+MLP, BRFSS & 5 câu hỏi & 0,764 & 0,382 & 0,256 & 0,757 & 0,50\\
+MLP, UCI & 16 câu hỏi & 0,923 & 0,833 & 1,000 & 0,714 & 0,50\\\bottomrule
+\end{tabular}\end{table}
+Với mô hình trong chat, tập kiểm tra có 3.158 người, 437 người đã được chẩn đoán. Mô hình nhận ra 350, bỏ sót 87, báo nhầm 123. Khoảng tin cậy 95\% của ROC-AUC là 0,945 đến 0,965.
+
+Mô hình UCI chỉ có 51 hồ sơ để kiểm tra, con số 0,923 vì thế không chắc.
+
+\begin{table}[H]\centering
+\caption{So với mô hình đơn giản hơn, cùng dữ liệu, cùng tập kiểm tra}
+\small
+\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{ROC-AUC trên NHANES 2021--2023} & \textbf{4 chỉ số} & \textbf{15 chỉ số}\\\midrule
+Mạng nơ-ron đang dùng & 0,956 & 0,958\\
+Gradient boosting & 0,952 & 0,958\\
+Hồi quy logistic & 0,945 & 0,944\\\bottomrule
+\end{tabular}\end{table}
+Mạng nơ-ron chỉ nhỉnh hơn hồi quy logistic khoảng 0,01 và ngang gradient boosting. Lý do nằm ở đầu vào: đường huyết và HbA1c là chính hai xét nghiệm bác sĩ dùng để chẩn đoán. Có hai con số đó thì mô hình nào cũng làm tốt, và điểm cao không có nghĩa là mô hình phát hiện được bệnh còn ẩn.
+
+\subsubsection{Khi người dùng thiếu một xét nghiệm}
+Bản đầu của mô hình đòi đủ bốn chỉ số. Người hỏi thường chỉ có một tờ kết quả, nên mô hình hay phải đứng ngoài. Bản hiện tại nhận thêm hai cờ cho biết đường huyết hay HbA1c đang thiếu, và học trên 29.650 người có ít nhất một xét nghiệm thay vì 14.246 người có đủ cả hai. Mỗi tình huống có ngưỡng riêng.
+\begin{table}[H]\centering
+\caption{ROC-AUC và số người đã được chẩn đoán mà mạng nơ-ron nhận ra, theo từng tình huống}\label{tab:thieu}
+\small
+\begin{tabular}{@{}lccc@{}}\toprule
+\textbf{Tập kiểm tra 2021--2023} & \textbf{Mạng nơ-ron} & \textbf{Nhận ra} & \textbf{Gradient boosting}\\\midrule
+Đủ hai xét nghiệm & 0,956 & 350/437 & 0,952\\
+Thiếu đường huyết lúc đói & 0,948 & 346/437 & 0,947\\
+Thiếu HbA1c & 0,923 & 293/437 & 0,916\\\bottomrule
+\end{tabular}\end{table}
+Tập kiểm tra này đã được dùng cho bản trước, nên không thể dựa vào nó để nói bản mới hơn. Hai bản được so bằng cách khác: lần lượt để riêng từng đợt trong bảy đợt 2005--2018 và học trên sáu đợt còn lại. Khi có đủ chỉ số, bản mới đạt trung bình 0,949, bản cũ 0,948, bản mới cao hơn ở 6 trên 7 đợt. Chênh lệch rất nhỏ. Kết luận là bản mới không kém bản cũ và dùng được trong nhiều trường hợp hơn.
+
+\subsubsection{Học sâu phối hợp với học máy}
+Gradient boosting học trên cùng dữ liệu và làm \textbf{ý kiến thứ hai}. Lấy trung bình hai điểm không tốt hơn mạng nơ-ron đứng một mình, nên hai điểm không được cộng lại. Thứ có ích là chỗ hai mô hình bất đồng:
+\begin{table}[H]\centering
+\caption{Tỷ lệ mạng nơ-ron kết luận khác nhãn, khi hai mô hình giống nhau và khác nhau}\label{tab:batdong}
+\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \multicolumn{2}{c}{\textbf{Hai mô hình giống nhau}} & \multicolumn{2}{c}{\textbf{Hai mô hình khác nhau}}\\
+\textbf{Bảy đợt, mỗi đợt để riêng một lần} & Số người & Tỷ lệ sai & Số người & Tỷ lệ sai\\\midrule
+Đủ hai xét nghiệm & 17.621 & 6,1\% & 209 & 40,7\%\\
+Thiếu đường huyết lúc đói & 17.627 & 6,4\% & 203 & 44,8\%\\
+Thiếu HbA1c & 17.465 & 7,8\% & 365 & 47,4\%\\\bottomrule
+\end{tabular}\end{table}
+Khi hai mô hình khác nhau, mạng nơ-ron sai gần một nửa số lần. Vì vậy chat không đưa kết luận nào, mà nói phần so sánh này chưa chắc và khuyên xét nghiệm lại. Bất đồng chỉ xảy ra ở 1 đến 2 trên 100 người.
+
+\subsubsection{Mô hình sai ở đâu}
+Nhãn ghi ``đã được chẩn đoán'', không phải ``đang có đường huyết cao''. Phần lớn lỗi nằm ở chỗ hai điều này lệch nhau.
+\begin{itemize}
+\item Trong 87 người bị bỏ sót, 83 người có cả hai xét nghiệm dưới ngưỡng chẩn đoán. Có thể họ đang được điều trị tốt.
+\item Trong 123 người bị báo nhầm, 97 người có ít nhất một xét nghiệm đạt ngưỡng chẩn đoán. Có thể họ mắc bệnh mà chưa được phát hiện.
+\end{itemize}
+Khảo sát không cho biết chắc hai lý do ``có thể'' ở trên. Nhưng con số cho thấy đổi mô hình khó làm điểm tăng thêm: giới hạn nằm ở nhãn. Nếu chỉ dùng ngưỡng xét nghiệm làm luật thì F1 đạt 0,742, còn mô hình là 0,769. Trong chat, code luôn nói mức theo ngưỡng xét nghiệm trước, mô hình chỉ bổ sung.
+
+Theo nhóm người, ROC-AUC đi từ 0,921 (gốc Mexico) đến 0,989 (nhóm khác). Nhóm gốc Á đạt 0,974 nhưng chỉ có 167 người, 24 người mang nhãn bệnh. Con số này không đủ để nói về người Việt.
+
+\subsubsection{Thêm dữ liệu có giúp không}
+Câu hỏi này được thử theo hai hướng.
+
+\textbf{Thêm người.} Với NHANES, tăng phần học từ 1.424 lên 14.246 người thì ROC-AUC trên tập chọn mô hình tăng từ 0,939 lên 0,945. Với BRFSS, tăng từ 3 lên 9 năm khảo sát, tức gấp 4,4 lần, kết quả đứng yên ở 0,82.
+
+\textbf{Thêm câu hỏi.} Vẫn những năm BRFSS đó, tăng từ 5 lên 20 biến thì ROC-AUC tăng từ 0,765 lên 0,822. Thêm hai biến huyết áp và cholesterol, kết quả là 0,835.
+
+Như vậy hỏi thêm loại thông tin mới có ích hơn nhiều so với tìm thêm người trả lời cùng bộ câu hỏi.
+
+\subsubsection{Thử dự báo mắc mới}
+Dữ liệu Nhật theo dõi cùng một nhóm người khoảng năm năm nên dùng được cho bài toán khó hơn: ai sẽ mắc bệnh. Mô hình có đường huyết và HbA1c đạt ROC-AUC 0,864. Trong 74 người sau này mắc bệnh ở tập kiểm tra, nó nhận ra 39 và báo nhầm 138 người khác. Tỷ lệ báo nhầm quá cao, nên phần này dừng ở thí nghiệm.
+
+\subsubsection{Dùng mô hình trong chat}
+Prediction Agent chỉ chạy khi người dùng hỏi về chỉ số của chính mình. Nó cần tuổi, BMI và ít nhất một trong hai xét nghiệm. Thiếu một xét nghiệm thì vẫn chạy và nói rõ đang thiếu gì; thiếu nhiều hơn thì hỏi lại, không tự điền. Nó không chạy với người đang mang thai và người đã biết mình mắc bệnh, vì mô hình không học cho hai nhóm này. Đường huyết đo sau ăn không được đưa vào chỗ của đường huyết lúc đói. Kết quả được nói thành lời, ví dụ ``hồ sơ của bạn chưa giống nhóm đã được chẩn đoán'', còn điểm số nằm trong phần ``Các bước xử lý'' ở trang quản lý.

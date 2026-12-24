@@ -1,4 +1,4 @@
-"""Train reproducible educational classifiers; see docs/DATA.md for cohort definitions."""
+"""Train reproducible educational classifiers; see docs/luu_tru/DATA.md for cohort definitions."""
 import argparse
 import json
 import logging

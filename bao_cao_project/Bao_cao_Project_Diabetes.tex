@@ -1,0 +1,58 @@
+% Biên dịch: xelatex Bao_cao_Project_Diabetes.tex (ba lần để mục lục ổn định).
+\documentclass[12pt,a4paper,oneside]{article}
+\input{kieu_chung.tex}
+\graphicspath{{hinh_anh/}}
+\input{bia_ptit.tex}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}\noindent\biaptit{HỆ ĐA AGENT CHO BỆNH TIỂU ĐƯỜNG}
+\end{titlepage}
+\clearpage\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\mucdau{LỜI CẢM ƠN}{Lời cảm ơn}
+Em xin gửi lời cảm ơn chân thành tới PGS.TS. Trần Đình Quế, giảng viên môn Phát triển các hệ thống thông minh, đã giảng dạy và hướng dẫn em thực hiện đồ án này. Những góp ý và yêu cầu của thầy giúp em đi từ một mô hình dự đoán riêng lẻ tới một hệ đa Agent chạy được.
+
+Em cũng xin cảm ơn các thầy cô Khoa Công nghệ thông tin 1, Học viện Công nghệ Bưu chính Viễn thông, đã trang bị kiến thức và tạo điều kiện để em học tập.
+
+Đồ án sử dụng dữ liệu khảo sát sức khỏe do CDC công bố, dữ liệu của kho UCI và tài liệu chuyên môn của Bộ Y tế, ADA, NIDDK và WHO. Em cảm ơn các tổ chức đã công khai những nguồn này.
+
+Do kiến thức và thời gian còn hạn chế, đồ án khó tránh khỏi thiếu sót. Em rất mong nhận được góp ý của thầy để hoàn thiện hơn.
+
+Em xin chân thành cảm ơn!
+
+\begin{flushright}
+\begin{tabular}{c}
+\textit{Hà Nội, ngày 24 tháng 12 năm 2026}\\
+\textbf{Sinh viên thực hiện}\\[1.2cm]
+\textbf{Nguyễn Nam Hải}
+\end{tabular}
+\end{flushright}
+\cacmucluc
+\pagenumbering{arabic}
+\input{noi_dung/01_gioi_thieu.tex}
+\input{noi_dung/02_agent.tex}
+\input{noi_dung/03_kien_truc.tex}
+\input{noi_dung/04a_hoc_sau.tex}
+\input{noi_dung/04b_tri_thuc.tex}
+\input{noi_dung/04c_luat_rl_tra_loi.tex}
+\input{noi_dung/05_demo.tex}
+\input{noi_dung/06_danh_gia.tex}
+\input{noi_dung/07_ket_luan.tex}
+\section{Câu hỏi vấn đáp 39 đến 51}\label{sec:vandap}
+\input{noi_dung/07_van_dap.tex}
+\clearpage\phantomsection\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+\bibitem{tl1} Bộ Y tế, Quyết định 5481/QĐ-BYT ngày 30/12/2020, Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2: \url{https://benhviendakhoabaria.vn/sites/default/files/files/tin-tuc/5481_dai_thao_duong_type_2.pdf}.
+\bibitem{tl2} American Diabetes Association, Standards of Care in Diabetes--2026, Diabetes Care 49 (Suppl. 1). Mục 2: \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183}, Mục 6: \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178}.
+\bibitem{tl3} CDC, National Health and Nutrition Examination Survey: \url{https://wwwn.cdc.gov/nchs/nhanes/}.
+\bibitem{tl4} CDC, Behavioral Risk Factor Surveillance System: \url{https://www.cdc.gov/brfss/annual_data/annual_data.htm}.
+\bibitem{tl5} UCI Machine Learning Repository, Early Stage Diabetes Risk Prediction: \url{https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction}.
+\bibitem{tl6} Okamura T. và cộng sự, NAGALA, International Journal of Obesity 2019;43:139--148. Dữ liệu: \url{https://datadryad.org/dataset/doi:10.5061/dryad.8q0p192}.
+\bibitem{tl7} NIDDK, Preventing Type 2 Diabetes: \url{https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-type-2-diabetes}.
+\bibitem{tl8} CDC, Diabetes Meal Planning: \url{https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html}.
+\bibitem{tl9} WHO, Viet Nam STEPS 2021: \url{https://extranet.who.int/ncdsmicrodata/index.php/catalog/948} (chỉ xem mô tả, chưa có dữ liệu).
+\bibitem{tl10} Russell S., Norvig P., Artificial Intelligence: A Modern Approach, Prentice Hall, 1995.
+\bibitem{tl11} Wooldridge M., Jennings N. R., Intelligent Agents: Theory and Practice, The Knowledge Engineering Review 10(2), 1995.
+\end{thebibliography}
+\end{document}

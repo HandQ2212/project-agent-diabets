@@ -67,39 +67,13 @@ export function publisherFromTitle(title: string, url?: string): string | null {
   return null;
 }
 
-export type CitePart = { kind: 'text'; text: string } | { kind: 'cite'; n: number; raw: string };
-
 /**
- * Tách `[n]` trong câu trả lời. `[n]` chỉ thành trích dẫn khi 1 ≤ n ≤ sourceCount; ngoài khoảng hoặc
- * sourceCount = 0 (đang stream) → giữ text thường (design SCR-1.C2).
- */
-export function splitCitations(text: string, sourceCount: number): CitePart[] {
-  const out: CitePart[] = [];
-  const re = /\[(\d{1,3})\]/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  const pushText = (s: string) => {
-    if (!s) return;
-    const prev = out[out.length - 1];
-    if (prev?.kind === 'text') prev.text += s; else out.push({ kind: 'text', text: s });
-  };
-  while ((m = re.exec(text))) {
-    const n = Number(m[1]);
-    pushText(text.slice(last, m.index));
-    if (n >= 1 && n <= sourceCount) out.push({ kind: 'cite', n, raw: m[0] });
-    else pushText(m[0]);
-    last = m.index + m[0].length;
-  }
-  pushText(text.slice(last));
-  return out;
-}
-
-/**
- * URL an toàn để đặt vào `href` (TC-SEC.2/3): chỉ http(s) tuyệt đối. `javascript:`, `data:`, URL tương đối,
+ * URL an toàn để đặt vào `href` (TC-SEC.2/3): http(s) tuyệt đối, hoặc PDF do người quản lý thêm (/api/admin/pdf/...). `javascript:`, `data:`, URL tương đối,
  * URL hỏng → null (UI hiện text, không có link).
  */
 export function safeHref(url: string | null | undefined): string | null {
   if (!url || typeof url !== 'string') return null;
+  if (/^\/api\/admin\/pdf\/[a-z0-9-]+(#page=\d+)?$/.test(url)) return url;
   try {
     const u = new URL(url.trim());
     return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;

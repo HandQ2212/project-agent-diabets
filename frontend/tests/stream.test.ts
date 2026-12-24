@@ -37,5 +37,5 @@ test('toStreamEvent bỏ sự kiện sai kiểu, lọc trace/sources không hợ
   assert.equal(toStreamEvent({ type: 'delta', text: 5 }), null);
   assert.equal(toStreamEvent(null), null);
   assert.equal(toStreamEvent('chuỗi'), null);
-  assert.deepEqual(toStreamEvent({ type: 'done', sources: 'x', trace: ['a', 1, null] }), { type: 'done', sources: [], trace: ['a'] });
+  assert.deepEqual(toStreamEvent({ type: 'done', sources: 'x', trace: ['a', 1, null] }), { type: 'done', sources: [], trace: ['a'], memory: null, suggestion: null });
 });

@@ -1,0 +1,610 @@
+{
+  "experiment": "nhanes15_v2",
+  "created_utc": "2026-12-21T15:47:00+00:00",
+  "purpose": "Prediction Agent: phân loại nhãn khảo sát \"đã được chẩn đoán tiểu đường\" (DIQ010) từ chỉ số đo cùng thời điểm.",
+  "features": [
+    "RIDAGEYR",
+    "RIAGENDR",
+    "BMXBMI",
+    "BMXWAIST",
+    "BPXSY1",
+    "BPXDI1",
+    "LBXGLU",
+    "LBXGH",
+    "LBXTC",
+    "LBDHDD",
+    "LBXTR",
+    "LBXSATSI",
+    "LBXSCR",
+    "BMXWT",
+    "BMXHT"
+  ],
+  "cycles": {
+    "D": "2005–2006",
+    "E": "2007–2008",
+    "F": "2009–2010",
+    "G": "2011–2012",
+    "H": "2013–2014",
+    "I": "2015–2016",
+    "J": "2017–2018",
+    "L": "2021–2023"
+  },
+  "train_validation_cycles": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+  ],
+  "test_cycle": "L",
+  "per_cycle": {
+    "2005–2006": {
+      "n": 1968,
+      "positive": 171
+    },
+    "2007–2008": {
+      "n": 2394,
+      "positive": 291
+    },
+    "2009–2010": {
+      "n": 2546,
+      "positive": 275
+    },
+    "2011–2012": {
+      "n": 2209,
+      "positive": 273
+    },
+    "2013–2014": {
+      "n": 2305,
+      "positive": 254
+    },
+    "2015–2016": {
+      "n": 2094,
+      "positive": 307
+    },
+    "2017–2018": {
+      "n": 2038,
+      "positive": 334
+    },
+    "2021–2023": {
+      "n": 2843,
+      "positive": 382
+    }
+  },
+  "sizes": {
+    "train": {
+      "n": 12413,
+      "positive": 1497
+    },
+    "validation": {
+      "n": 3141,
+      "positive": 408
+    },
+    "test": {
+      "n": 2843,
+      "positive": 382
+    }
+  },
+  "training_config": {
+    "max_epochs": 300,
+    "min_epochs": 10,
+    "patience": 25,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "loss": "BCEWithLogits (không pos_weight, để điểm số gần xác suất hơn)",
+    "early_stopping": "ROC-AUC validation",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "architectures": [
+      "MLP",
+      "CNN"
+    ]
+  },
+  "selection_rule": "mô hình học sâu có ROC-AUC validation cao nhất; ngưỡng = F1 lớn nhất trên validation",
+  "selected_model": "cnn_seed_45",
+  "architecture": "CNN",
+  "selected_threshold": 0.36,
+  "neural_runs": [
+    {
+      "architecture": "MLP",
+      "seed": 42,
+      "best_epoch": 57,
+      "epochs_run": 82,
+      "val_auc": 0.9466353500785606
+    },
+    {
+      "architecture": "MLP",
+      "seed": 43,
+      "best_epoch": 78,
+      "epochs_run": 103,
+      "val_auc": 0.9466604607448542
+    },
+    {
+      "architecture": "MLP",
+      "seed": 44,
+      "best_epoch": 73,
+      "epochs_run": 98,
+      "val_auc": 0.9452219782900354
+    },
+    {
+      "architecture": "MLP",
+      "seed": 45,
+      "best_epoch": 119,
+      "epochs_run": 144,
+      "val_auc": 0.9447959937725547
+    },
+    {
+      "architecture": "MLP",
+      "seed": 46,
+      "best_epoch": 58,
+      "epochs_run": 83,
+      "val_auc": 0.9454156891443004
+    },
+    {
+      "architecture": "CNN",
+      "seed": 42,
+      "best_epoch": 34,
+      "epochs_run": 59,
+      "val_auc": 0.9472945050687673
+    },
+    {
+      "architecture": "CNN",
+      "seed": 43,
+      "best_epoch": 37,
+      "epochs_run": 62,
+      "val_auc": 0.9453000007174477
+    },
+    {
+      "architecture": "CNN",
+      "seed": 44,
+      "best_epoch": 37,
+      "epochs_run": 62,
+      "val_auc": 0.9477599492047093
+    },
+    {
+      "architecture": "CNN",
+      "seed": 45,
+      "best_epoch": 49,
+      "epochs_run": 74,
+      "val_auc": 0.948862128093096
+    },
+    {
+      "architecture": "CNN",
+      "seed": 46,
+      "best_epoch": 43,
+      "epochs_run": 68,
+      "val_auc": 0.9469949706922651
+    }
+  ],
+  "validation_metrics": {
+    "logistic_regression": {
+      "roc_auc": 0.9343894162128811,
+      "pr_auc": 0.7518199398337642,
+      "precision": 0.7037037037037037,
+      "recall": 0.7450980392156863,
+      "f1": 0.7238095238095238,
+      "accuracy": 0.9261381725565107,
+      "brier": 0.05532718449831009,
+      "confusion_matrix": [
+        [
+          2605,
+          128
+        ],
+        [
+          104,
+          304
+        ]
+      ]
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.9462290953703105,
+      "pr_auc": 0.778874691268473,
+      "precision": 0.7370892018779343,
+      "recall": 0.7696078431372549,
+      "f1": 0.7529976019184652,
+      "accuracy": 0.9344157911493155,
+      "brier": 0.050379838977468054,
+      "confusion_matrix": [
+        [
+          2621,
+          112
+        ],
+        [
+          94,
+          314
+        ]
+      ]
+    },
+    "mlp_seed_42": {
+      "roc_auc": 0.9466353500785606,
+      "pr_auc": 0.7776672660639944,
+      "precision": 0.7370892018779343,
+      "recall": 0.7696078431372549,
+      "f1": 0.7529976019184652,
+      "accuracy": 0.9344157911493155,
+      "brier": 0.05033387243747711,
+      "confusion_matrix": [
+        [
+          2621,
+          112
+        ],
+        [
+          94,
+          314
+        ]
+      ]
+    },
+    "mlp_seed_43": {
+      "roc_auc": 0.9466604607448542,
+      "pr_auc": 0.7716437299153724,
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1": 0.75,
+      "accuracy": 0.9350525310410697,
+      "brier": 0.050316713750362396,
+      "confusion_matrix": [
+        [
+          2631,
+          102
+        ],
+        [
+          102,
+          306
+        ]
+      ]
+    },
+    "mlp_seed_44": {
+      "roc_auc": 0.9452219782900354,
+      "pr_auc": 0.7767785822058754,
+      "precision": 0.7634961439588689,
+      "recall": 0.7279411764705882,
+      "f1": 0.7452948557089084,
+      "accuracy": 0.9353709009869469,
+      "brier": 0.05088040605187416,
+      "confusion_matrix": [
+        [
+          2641,
+          92
+        ],
+        [
+          111,
+          297
+        ]
+      ]
+    },
+    "mlp_seed_45": {
+      "roc_auc": 0.9447959937725547,
+      "pr_auc": 0.7762918601206776,
+      "precision": 0.7728459530026109,
+      "recall": 0.7254901960784313,
+      "f1": 0.7484197218710493,
+      "accuracy": 0.9366443807704553,
+      "brier": 0.05075157433748245,
+      "confusion_matrix": [
+        [
+          2646,
+          87
+        ],
+        [
+          112,
+          296
+        ]
+      ]
+    },
+    "mlp_seed_46": {
+      "roc_auc": 0.9454156891443004,
+      "pr_auc": 0.7806138391180426,
+      "precision": 0.7373493975903614,
+      "recall": 0.75,
+      "f1": 0.7436208991494532,
+      "accuracy": 0.93282394141993,
+      "brier": 0.05055655166506767,
+      "confusion_matrix": [
+        [
+          2624,
+          109
+        ],
+        [
+          102,
+          306
+        ]
+      ]
+    },
+    "cnn_seed_42": {
+      "roc_auc": 0.9472945050687673,
+      "pr_auc": 0.7905506733811567,
+      "precision": 0.763681592039801,
+      "recall": 0.7524509803921569,
+      "f1": 0.7580246913580246,
+      "accuracy": 0.9375994906080866,
+      "brier": 0.04958456754684448,
+      "confusion_matrix": [
+        [
+          2638,
+          95
+        ],
+        [
+          101,
+          307
+        ]
+      ]
+    },
+    "cnn_seed_43": {
+      "roc_auc": 0.9453000007174477,
+      "pr_auc": 0.7711727783125989,
+      "precision": 0.7400468384074942,
+      "recall": 0.7745098039215687,
+      "f1": 0.7568862275449102,
+      "accuracy": 0.9353709009869469,
+      "brier": 0.05117003992199898,
+      "confusion_matrix": [
+        [
+          2622,
+          111
+        ],
+        [
+          92,
+          316
+        ]
+      ]
+    },
+    "cnn_seed_44": {
+      "roc_auc": 0.9477599492047093,
+      "pr_auc": 0.7900318603209538,
+      "precision": 0.7337962962962963,
+      "recall": 0.7769607843137255,
+      "f1": 0.7547619047619047,
+      "accuracy": 0.9344157911493155,
+      "brier": 0.049359001219272614,
+      "confusion_matrix": [
+        [
+          2618,
+          115
+        ],
+        [
+          91,
+          317
+        ]
+      ]
+    },
+    "cnn_seed_45": {
+      "roc_auc": 0.948862128093096,
+      "pr_auc": 0.784620050195341,
+      "precision": 0.7219730941704036,
+      "recall": 0.7892156862745098,
+      "f1": 0.7540983606557377,
+      "accuracy": 0.933142311365807,
+      "brier": 0.04991629719734192,
+      "confusion_matrix": [
+        [
+          2609,
+          124
+        ],
+        [
+          86,
+          322
+        ]
+      ]
+    },
+    "cnn_seed_46": {
+      "roc_auc": 0.9469949706922651,
+      "pr_auc": 0.7811715605095585,
+      "precision": 0.7652811735941321,
+      "recall": 0.7671568627450981,
+      "f1": 0.7662178702570379,
+      "accuracy": 0.9391913403374721,
+      "brier": 0.04889954626560211,
+      "confusion_matrix": [
+        [
+          2637,
+          96
+        ],
+        [
+          95,
+          313
+        ]
+      ]
+    },
+    "dummy": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.12989493791786055
+    }
+  },
+  "test_selected": {
+    "roc_auc": 0.9578939306585881,
+    "pr_auc": 0.8348489630343074,
+    "precision": 0.7255813953488373,
+    "recall": 0.8167539267015707,
+    "f1": 0.7684729064039408,
+    "accuracy": 0.9338726697150896,
+    "brier": 0.04669569432735443,
+    "confusion_matrix": [
+      [
+        2343,
+        118
+      ],
+      [
+        70,
+        312
+      ]
+    ],
+    "roc_auc_bootstrap_95": [
+      0.9472962508323565,
+      0.9676716994538892
+    ]
+  },
+  "test_baselines": {
+    "logistic_regression": {
+      "roc_auc": 0.9442911513857006,
+      "pr_auc": 0.7591187577204561,
+      "precision": 0.6636771300448431,
+      "recall": 0.774869109947644,
+      "f1": 0.714975845410628,
+      "accuracy": 0.9169890960253254,
+      "brier": 0.05480455607175827,
+      "confusion_matrix": [
+        [
+          2311,
+          150
+        ],
+        [
+          86,
+          296
+        ]
+      ],
+      "roc_auc_bootstrap_95": [
+        0.9309127626576691,
+        0.9558731127047916
+      ]
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.9580151940959598,
+      "pr_auc": 0.8358688600573718,
+      "precision": 0.7512437810945274,
+      "recall": 0.7905759162303665,
+      "f1": 0.7704081632653061,
+      "accuracy": 0.9366865986633838,
+      "brier": 0.04610293692352146,
+      "confusion_matrix": [
+        [
+          2361,
+          100
+        ],
+        [
+          80,
+          302
+        ]
+      ],
+      "roc_auc_bootstrap_95": [
+        0.9473761357810109,
+        0.9681526844959376
+      ]
+    }
+  },
+  "learning_curve_validation": [
+    {
+      "fraction": 0.1,
+      "train_n": 1241,
+      "val_roc_auc": 0.9365363781809835
+    },
+    {
+      "fraction": 0.25,
+      "train_n": 3103,
+      "val_roc_auc": 0.9411719865406828
+    },
+    {
+      "fraction": 0.5,
+      "train_n": 6206,
+      "val_roc_auc": 0.9444462380634655
+    },
+    {
+      "fraction": 1.0,
+      "train_n": 12413,
+      "val_roc_auc": 0.9481303315325397
+    }
+  ],
+  "source_sha256": {
+    "data/raw/nhanes/DEMO_D.xpt": "bf9cc79cce501b2fbe5aa8d5b403b618548d02d4aefeb528335cdd9f4c40a3af",
+    "data/raw/nhanes/DIQ_D.xpt": "ac81ed56d09aadbe12df39c6991d9f4d9cfa04211aee4d103d38c981390b826e",
+    "data/raw/nhanes/BMX_D.xpt": "a52909be94cf825ba8a65477a9528603576fd5fbf3abadd72549a3f15c88566e",
+    "data/raw/nhanes/BPX_D.xpt": "aed2f33909986e1ff0e3d58ad35795741ee90b1d146420ccbc4c5fff9436c0e9",
+    "data/raw/nhanes/GLU_D.xpt": "7ddfb26f4fc8a1e33a5b0bf8ed3371d0fc95da3dddc7b6a8de8dd6148bd73c17",
+    "data/raw/nhanes/GHB_D.xpt": "5662b07e9c0ac2afa600604b4e0f224567ce9e1e07b8787aaf5ad98717701f29",
+    "data/raw/nhanes/TCHOL_D.xpt": "e3807e23aee2a6617b2a051d3d370a2be52be7325f6271432d514aca7f13dd4f",
+    "data/raw/nhanes/HDL_D.xpt": "1c6d56cbf21819c95a49e5045de1fce408af156bb88a0c7b3e33d37e9afd204b",
+    "data/raw/nhanes/TRIGLY_D.xpt": "e444b633220b12c14fb626a5608a5e816fd052dd0baae7cdb57d43be6e899d26",
+    "data/raw/nhanes/BIOPRO_D.xpt": "6de916025812b78db1b81e62f77d94d83ed8b046d9d5c8a9d584f7caec120310",
+    "data/raw/nhanes/DEMO_E.xpt": "02b8e97703d04bc99769c751881bece51ac9ba68cf18a2992a45d3bdfb856147",
+    "data/raw/nhanes/DIQ_E.xpt": "fb4d698fbec26bc8a09b2cd0f3019f815114742dd2c37ccac1aaf5e0123394c5",
+    "data/raw/nhanes/BMX_E.xpt": "b67b50dbd12c9510b49b6348b595b9fd073c422c0c6eac182f90ac57b491a97d",
+    "data/raw/nhanes/BPX_E.xpt": "5a0303e68e0a4d7ebdbd2bc82f87852c31e44f1733782e107219bed9303baed5",
+    "data/raw/nhanes/GLU_E.xpt": "1b9248c4ef597a900e89e66c302e98bf07ce8978a47a32a7a41d3e31ef188aad",
+    "data/raw/nhanes/GHB_E.xpt": "4c0311851825e9e0352c58af193c58d8f7a3af613aa5f522893e3c8f83e53a53",
+    "data/raw/nhanes/TCHOL_E.xpt": "1e137eb4fcccd0c0e104b4b1849f00b09e8a9077e2143e844a09bb673507fff1",
+    "data/raw/nhanes/HDL_E.xpt": "3c7021fb4411990551c3ea3f86c5b870c325a23b2b1656054d1ec10883bee19c",
+    "data/raw/nhanes/TRIGLY_E.xpt": "59b5e7d9d15e003c6892893052a1820851c744fffa091f637c3b8881bab1e85e",
+    "data/raw/nhanes/BIOPRO_E.xpt": "6c2cec1e790c09e0319bf5a576a2ab64861d4270679c8113663f83a6b7087ced",
+    "data/raw/nhanes/DEMO_F.xpt": "78c4d4a6e5eafa9da3bbb24a90d140fef5d8c0cda932a7ff8ee609288d4fae07",
+    "data/raw/nhanes/DIQ_F.xpt": "7e90371cbc98e77a9684eff32ffa0e4ee3e8fc04d97581a8773e19cb9fe901fa",
+    "data/raw/nhanes/BMX_F.xpt": "1fa42e07764037674c3f56e1e76f990e10c32245897597de3d731c57b91d869a",
+    "data/raw/nhanes/BPX_F.xpt": "d09af545c732e5fb72c437e870823ec5d9efaed1ef3522210dcc1d8f47b9be57",
+    "data/raw/nhanes/GLU_F.xpt": "5d9ceb7c8311f0d1eea90f93aecc30615a462cf95c4c52046336a350fcd4f5c1",
+    "data/raw/nhanes/GHB_F.xpt": "98505d8aa707bd06b8b1d488d1ecdf13388bffea6ec1b89929726e7d2b32703b",
+    "data/raw/nhanes/TCHOL_F.xpt": "87a237c6bcf8fe623db0ace18c5629bc6e8fddd98d4202a5a2d449958d13c4db",
+    "data/raw/nhanes/HDL_F.xpt": "d813b41ddf57bfd791a354463b5d90e9276ed3c2464b7f68bef4d007719c7a50",
+    "data/raw/nhanes/TRIGLY_F.xpt": "093c704154eb1a0e37c02a4e29c3584b3b7e1725153473c36320de8c51f7fc93",
+    "data/raw/nhanes/BIOPRO_F.xpt": "d138350f6a9318bb6a411b67f511e8eded677baa6ca8f4cad70dd86a0f0f428a",
+    "data/raw/nhanes/DEMO_G.xpt": "eaf0525d1952626885af3e935415a1f66ad62c18698080e7354789c125af252d",
+    "data/raw/nhanes/DIQ_G.xpt": "a9d5475e0cd66d6a7bc30230345ed0172a9abcbc0a7a4145a35025c827a52a87",
+    "data/raw/nhanes/BMX_G.xpt": "4814bfc3047ed400b9d43d285f8c3ea7c940ac6489404a9b699579715d158ec3",
+    "data/raw/nhanes/BPX_G.xpt": "1dd66110f41465d601cd54f1e3c6010baafb9375f09fbcaa3aef2536876146fd",
+    "data/raw/nhanes/GLU_G.xpt": "e9c3816dbdfc21cd53a23d63c3610d2550662ee41a21df0a5b72c4a16cd1a8fd",
+    "data/raw/nhanes/GHB_G.xpt": "8ff7cc95461fdfd47d2c9640b944a2bcd45926a3c0e64c98a09a4cef6c0f88d7",
+    "data/raw/nhanes/TCHOL_G.xpt": "08682d7bcee71c1a5c5d977ebfe5f55eda43354a4ff76b07c3fbb487075e0731",
+    "data/raw/nhanes/HDL_G.xpt": "ffc060d394cc487f3206462fdfc77648bdbdd6e279bfc5dd8e9cbba3ccdcac4f",
+    "data/raw/nhanes/TRIGLY_G.xpt": "4b7f9c73f5169f8bb582823d00a8e488d6985ea9d8784f85ee63ff60179589a0",
+    "data/raw/nhanes/BIOPRO_G.xpt": "8c3a0b1bea79ff79c5600ad6a76c4206a7d689479f94ae81da6360058eda5d05",
+    "data/raw/nhanes/DEMO_H.xpt": "f8f0cbb3085a323d4cde22349b164878fea1e64dbc404e65b5815c7816b547d7",
+    "data/raw/nhanes/DIQ_H.xpt": "c74c7ccef65e6997dfac1db1e73bc3f63dec67c70b2e322ffc14f14ce27429a9",
+    "data/raw/nhanes/BMX_H.xpt": "fd5e9fc6e6aab0a4aee6e699f51497bbc9b62101f7f43aee924c473e38fd9442",
+    "data/raw/nhanes/BPX_H.xpt": "b6641efc30ac9b9de328dfbf4110d0d120439aadca2c2bc89f2e77310d1a0c8e",
+    "data/raw/nhanes/GLU_H.xpt": "8aa3a41a8135eea6ad761bf7711ec18b29698d76aca3ae8fe487ef89ec9631da",
+    "data/raw/nhanes/GHB_H.xpt": "0695894ad55ac96f315a8415401977b0856c402d16762115b534bcd5dfeae89e",
+    "data/raw/nhanes/TCHOL_H.xpt": "0867a9d340dc84eec8dc1f08672e7ffd0a364b57a92533973c460acb4f52d643",
+    "data/raw/nhanes/HDL_H.xpt": "d5aef1b9e9869d8124f7b2f81da38328827d06ea80d2f630f815a0ecd0c58a66",
+    "data/raw/nhanes/TRIGLY_H.xpt": "ebf6138309a51068d8d67e79e4935296d125dfbda6c562b4538bfc6f43095eca",
+    "data/raw/nhanes/BIOPRO_H.xpt": "b114fde7fc46933e6b4e3f620b8e7b61ea5b46f82121c0dc05a7b8c1fbdd0548",
+    "data/raw/nhanes/DEMO_I.xpt": "c9297c6c37ae8f78f29be9568fa2a03cf3b112616a39afee04030fc775a66a0d",
+    "data/raw/nhanes/DIQ_I.xpt": "e87587479b29f175b63eee5dd40d582837e3e3fe2665503012085eefdb978e0d",
+    "data/raw/nhanes/BMX_I.xpt": "d31da84e14212b4e58e8340598a5b8e2144fac83333563e966eb1b332e4141d6",
+    "data/raw/nhanes/BPX_I.xpt": "45d5c9fa101ccc6da82241bd45c99611595e699665eed2cfed232e9070b52cc1",
+    "data/raw/nhanes/GLU_I.xpt": "3a52f14346060819c79faa8d646c1dfc33d5a85c1df13d23e10aa4fff0d1bb87",
+    "data/raw/nhanes/GHB_I.xpt": "e4bc626cd12f6057c7806aef4f85874c9bf1407a7480d6621a4af142260addd2",
+    "data/raw/nhanes/TCHOL_I.xpt": "e7f51cf7c002db01d023278922d89d72318c679967e72ff259ba532b2d72e54d",
+    "data/raw/nhanes/HDL_I.xpt": "c967ff1ba25e2f8c7611e078c68ede2e1287823c10f109e3a0b8590532e56747",
+    "data/raw/nhanes/TRIGLY_I.xpt": "dd5a24f7b3bff19f899db38b766445bc4217b6ec6d1bd1accf7065a037e8a59d",
+    "data/raw/nhanes/BIOPRO_I.xpt": "1c6dd63f97db81f50891a0327c2b0f90d889c991518fea5ac2113cbf8e1a94ac",
+    "data/raw/nhanes/DEMO_J.xpt": "c0b46e0345ea19404928656277c8b0d10b0cca348a9b2fe4fc3c67e8b7ee73ec",
+    "data/raw/nhanes/DIQ_J.xpt": "1ecbf5360dfc331d1efbf32198553dc30e9a1f4cff0a907ed30ca72bac797f89",
+    "data/raw/nhanes/BMX_J.xpt": "8d675e42d8826ac98714b2c3dd4c5138a5e353fb4424f7eff5e6db4a01ce838a",
+    "data/raw/nhanes/BPX_J.xpt": "f98f1d9a4c18173e715c749b4294f6f1525140d5ad5751316bb17cc038fb3423",
+    "data/raw/nhanes/GLU_J.xpt": "5b38897d0d7bfbc69dd9ca74ffdaf2f6a9bed5a91d4a7bf46e07f1332cc3379e",
+    "data/raw/nhanes/GHB_J.xpt": "35f07094573a0061a03ed609a5a363b34eb1b1c7065d1623b43d72e132a8a654",
+    "data/raw/nhanes/TCHOL_J.xpt": "0291a6a4f6d82dac8392c8c992b519946824dfeda01647935520cf506ed9f4ab",
+    "data/raw/nhanes/HDL_J.xpt": "9f4eb41b89f0c9f3d6262f873e671eeb2f2eb40581a8426b2a3c8fd4fc19439e",
+    "data/raw/nhanes/TRIGLY_J.xpt": "3995696f9686ad84aeb008c655639387adb45df5b6bee953acde6f474fe06ffc",
+    "data/raw/nhanes/BIOPRO_J.xpt": "5bcd5722c1892883b96a9d7fed0befadabacae313f800fadc0133cd5dd00c4c6",
+    "data/raw/nhanes/DEMO_L.xpt": "ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23",
+    "data/raw/nhanes/DIQ_L.xpt": "9535a023673ae869afae19d842d8679e06f6a464606ac15900686b41ef05090f",
+    "data/raw/nhanes/BMX_L.xpt": "44440c416d9ad709e8b1708a5975378ab4d5b18edc39eb5015c2ae7186500170",
+    "data/raw/nhanes/BPXO_L.xpt": "189aa9bed689d2c69cf8d780b01de85073276fea5694dd52cdf696229f9054a6",
+    "data/raw/nhanes/GLU_L.xpt": "70f773ab37e3d8485341f32137e280e05b9279e5fe9b6f0362e4052d8fe9a201",
+    "data/raw/nhanes/GHB_L.xpt": "67aee0353160e2392dc0a33bece99b90764a630c76d82415ac4639105ad9dd03",
+    "data/raw/nhanes/TCHOL_L.xpt": "5c3312e555bb0706fd97cbd63fcbc9e78f00bda8d2d149732d9dd368169b25d3",
+    "data/raw/nhanes/HDL_L.xpt": "c1bb43df5ca366f470b411c043f4aee7ae6552a7f4bca1178bc87b24fb9a7300",
+    "data/raw/nhanes/TRIGLY_L.xpt": "77679864c33b98d9b6db528f3a0ac0a15ea34bde9731c04d23bc9801277975f4",
+    "data/raw/nhanes/BIOPRO_L.xpt": "912b345aad6b71d53a3bc299a7f3bb0d5530e9fa5b6e76d2d00103979861a476"
+  },
+  "libraries": {
+    "python": "3.15.2",
+    "torch": "2.15.0",
+    "sklearn": "1.9.1",
+    "pandas": "2.3.3",
+    "numpy": "2.5.4"
+  },
+  "limitations": [
+    "Nhãn tự khai (DIQ010), dữ liệu cắt ngang: phân loại tình trạng đã được chẩn đoán, không dự báo mắc mới.",
+    "Đầu vào gồm glucose và HbA1c — chính là tiêu chí chẩn đoán — nên mô hình dựa nhiều vào hai biến này.",
+    "Dữ liệu người Mỹ; chưa kiểm định trên người Việt Nam.",
+    "Không hiệu chỉnh chênh lệch phương pháp xét nghiệm glucose giữa các chu kỳ; huyết áp ở 2021–2023 đo bằng máy tự động.",
+    "Chu kỳ test 2021–2023 đã được xem một lần ở notebook 09 (với HistGradientBoosting)."
+  ]
+}

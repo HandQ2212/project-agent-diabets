@@ -297,7 +297,7 @@
     "topic": "Chế độ dinh dưỡng",
     "date": "2026-11-12",
     "license": "CDC (U.S. public domain) — tóm tắt tiếng Việt. Trang CDC: https://www.cdc.gov/diabetes/healthy-eating/choosing-healthy-carbs.html",
-    "text": "Người tiểu đường có được ăn cơm, tinh bột không? Có, nhưng cần chọn loại và kiểm soát lượng. Tinh bột (carbohydrate) ảnh hưởng đường huyết nhiều nhất trong các nhóm chất. Nên chọn tinh bột giàu chất xơ, ít chế biến như gạo lứt, ngũ cốc nguyên hạt, các loại đậu, khoai củ để nguyên; hạn chế đường thêm vào, bánh kẹo, nước ngọt, đồ chiên rán. Một khẩu phần tinh bột khoảng 15 g carbohydrate; đọc nhãn thực phẩm để biết lượng carbohydrate và lập kế hoạch cùng bác sĩ hoặc chuyên gia dinh dưỡng."
+    "text": "Người tiểu đường có được ăn cơm, tinh bột không? Có, nhưng cần chọn loại và kiểm soát lượng. Tinh bột (carbohydrate) ảnh hưởng đường huyết nhiều nhất trong các nhóm chất. Nên chọn tinh bột giàu chất xơ, ít chế biến như gạo lứt, ngũ cốc nguyên hạt, các loại đậu, khoai củ để nguyên; hạn chế đường thêm vào, bánh kẹo, nước ngọt, đồ chiên rán. Khi đếm tinh bột, một phần ăn quy đổi là 15 g carbohydrate (một bữa thường gồm vài phần như vậy, không phải cả bữa chỉ 15 g); đọc nhãn thực phẩm để biết lượng carbohydrate và lập kế hoạch cùng bác sĩ hoặc chuyên gia dinh dưỡng."
   },
   {
     "id": "kb2-chat-xo-chi-so-gi-ada",
@@ -377,7 +377,7 @@
     "topic": "Giải thích chỉ số xét nghiệm",
     "date": "2026-11-12",
     "license": "Đồng thuận \"Harmonizing the Metabolic Syndrome\" (Alberti và cs., Circulation 2009) https://doi.org/10.1161/CIRCULATIONAHA.109.192644 — chỉ đọc được phần tóm tắt.",
-    "text": "HDL, triglyceride, cholesterol nói gì về nguy cơ tiểu đường? Cholesterol toàn phần là tổng các loại cholesterol trong máu. HDL là cholesterol \"tốt\": HDL thấp và triglyceride cao thường đi kèm kháng insulin và là hai trong các tiêu chí của hội chứng chuyển hóa. Theo đồng thuận \"Harmonizing the Metabolic Syndrome\" (2009), hội chứng chuyển hóa gồm các tiêu chí: béo bụng (ngưỡng vòng eo khác nhau theo quốc gia/khu vực), tăng huyết áp, tăng đường huyết đói, triglyceride cao, HDL thấp; có từ 3 trong 5 tiêu chí làm tăng nguy cơ đái tháo đường típ 2 và bệnh tim mạch. Ngưỡng cụ thể của HDL, triglyceride và huyết áp theo ADA và Bộ Y tế Việt Nam xem ở các đoạn mục tiêu điều trị. Đây là các biến đầu vào trong biểu mẫu 15 chỉ số của Đường An. Kết quả cụ thể cần bác sĩ đánh giá."
+    "text": "HDL, triglyceride, cholesterol nói gì về nguy cơ tiểu đường? Cholesterol toàn phần là tổng các loại cholesterol trong máu. HDL là cholesterol \"tốt\": HDL thấp và triglyceride cao thường đi kèm kháng insulin và là hai trong các tiêu chí của hội chứng chuyển hóa. Theo đồng thuận \"Harmonizing the Metabolic Syndrome\" (2009), hội chứng chuyển hóa gồm các tiêu chí: béo bụng (ngưỡng vòng eo khác nhau theo quốc gia/khu vực), tăng huyết áp, tăng đường huyết đói, triglyceride cao, HDL thấp; có từ 3 trong 5 tiêu chí làm tăng nguy cơ đái tháo đường típ 2 và bệnh tim mạch. Ngưỡng cụ thể của HDL, triglyceride và huyết áp theo ADA và Bộ Y tế Việt Nam xem ở các đoạn mục tiêu điều trị. Đây là các biến đầu vào trong biểu mẫu 15 chỉ số của Project Diabetes. Kết quả cụ thể cần bác sĩ đánh giá."
   },
   {
     "id": "kb2-chi-so-gan-than",
@@ -387,16 +387,16 @@
     "topic": "Giải thích chỉ số xét nghiệm",
     "date": "2026-11-12",
     "license": "ADA Standards of Care in Diabetes 2026 (Diabetes Care 49, Suppl 1), mục 4 (DOI 10.2337/dc26-S004), đọc toàn văn tại https://pmc.ncbi.nlm.nih.gov/articles/PMC12690184/ — tóm tắt tiếng Việt. Ý về eGFR đối chiếu mục 11 https://pmc.ncbi.nlm.nih.gov/articles/PMC12690176/.",
-    "text": "ALT và creatinine liên quan gì đến đái tháo đường? ALT là men gan; ALT tăng có thể gặp trong bệnh gan nhiễm mỡ liên quan rối loạn chuyển hóa (MASLD, trước đây gọi là NAFLD), tình trạng thường đi kèm béo bụng, kháng insulin và đái tháo đường típ 2. ALT bình thường không loại trừ bệnh gan: ADA 2026 khuyến cáo người đái tháo đường típ 2 hoặc tiền đái tháo đường, nhất là người béo phì hoặc có yếu tố nguy cơ tim chuyển hóa, được sàng lọc nguy cơ xơ hóa gan bằng chỉ số FIB-4 (tính từ tuổi, ALT, AST và tiểu cầu) kể cả khi men gan bình thường; FIB-4 cao thì cần đánh giá thêm hoặc chuyển chuyên khoa gan. Creatinine máu là chất thải do thận lọc; từ creatinine, tuổi và giới, bác sĩ tính mức lọc cầu thận ước tính (eGFR) để đánh giá chức năng thận. Creatinine phụ thuộc khối cơ nên một giá trị đơn lẻ không đủ kết luận. Trong mô hình học máy 15 chỉ số của Đường An, ALT và creatinine chỉ là đặc trưng thống kê, không dùng để chẩn đoán bệnh gan hay bệnh thận; mọi kết quả bất thường cần bác sĩ đánh giá."
+    "text": "ALT và creatinine liên quan gì đến đái tháo đường? ALT là men gan; ALT tăng có thể gặp trong bệnh gan nhiễm mỡ liên quan rối loạn chuyển hóa (MASLD, trước đây gọi là NAFLD), tình trạng thường đi kèm béo bụng, kháng insulin và đái tháo đường típ 2. ALT bình thường không loại trừ bệnh gan: ADA 2026 khuyến cáo người đái tháo đường típ 2 hoặc tiền đái tháo đường, nhất là người béo phì hoặc có yếu tố nguy cơ tim chuyển hóa, được sàng lọc nguy cơ xơ hóa gan bằng chỉ số FIB-4 (tính từ tuổi, ALT, AST và tiểu cầu) kể cả khi men gan bình thường; FIB-4 cao thì cần đánh giá thêm hoặc chuyển chuyên khoa gan. Creatinine máu là chất thải do thận lọc; từ creatinine, tuổi và giới, bác sĩ tính mức lọc cầu thận ước tính (eGFR) để đánh giá chức năng thận. Creatinine phụ thuộc khối cơ nên một giá trị đơn lẻ không đủ kết luận. Trong mô hình học máy 15 chỉ số của Project Diabetes, ALT và creatinine chỉ là đặc trưng thống kê, không dùng để chẩn đoán bệnh gan hay bệnh thận; mọi kết quả bất thường cần bác sĩ đánh giá."
   },
   {
     "id": "kb2-hieu-ket-qua-mo-hinh",
-    "title": "Cách hiểu điểm số của mô hình dự đoán trong Đường An",
+    "title": "Cách hiểu điểm số của mô hình dự đoán trong Project Diabetes",
     "url": "https://github.com/HandQ2212/project-agent-diabets",
-    "publisher": "Đường An",
+    "publisher": "Project Diabetes",
     "topic": "Giải thích kết quả mô hình",
     "date": "2026-11-12",
     "license": "Tài liệu nội bộ dự án",
-    "text": "Kết quả dự đoán của Đường An có phải chẩn đoán không? Không. Mô hình học sâu (CNN 1D, MLP) được huấn luyện trên dữ liệu khảo sát Hoa Kỳ (NHANES, BRFSS) và bộ UCI Bangladesh để phân loại nhãn 'từng được bác sĩ thông báo mắc đái tháo đường'. Điểm số là đầu ra sigmoid chưa hiệu chỉnh, không phải xác suất mắc bệnh; ngưỡng phân loại được chọn trên tập validation. Mô hình chưa được kiểm định trên người Việt Nam và có thể sai với từng cá nhân. Điểm cao nghĩa là hồ sơ giống nhóm có nhãn dương trong dữ liệu huấn luyện, nên đi khám và xét nghiệm glucose lúc đói hoặc HbA1c tại cơ sở y tế; điểm thấp không loại trừ bệnh. Nếu có triệu chứng như khát nhiều, tiểu nhiều, sụt cân nhanh, hãy đi khám bất kể điểm số."
+    "text": "Kết quả dự đoán của Project Diabetes có phải chẩn đoán không? Không. Mô hình học sâu (CNN 1D, MLP) được huấn luyện trên dữ liệu khảo sát Hoa Kỳ (NHANES, BRFSS) và bộ UCI Bangladesh để phân loại nhãn 'từng được bác sĩ thông báo mắc đái tháo đường'. Điểm số là đầu ra sigmoid chưa hiệu chỉnh, không phải xác suất mắc bệnh; ngưỡng phân loại được chọn trên tập validation. Mô hình chưa được kiểm định trên người Việt Nam và có thể sai với từng cá nhân. Điểm cao nghĩa là hồ sơ giống nhóm có nhãn dương trong dữ liệu huấn luyện, nên đi khám và xét nghiệm glucose lúc đói hoặc HbA1c tại cơ sở y tế; điểm thấp không loại trừ bệnh. Nếu có triệu chứng như khát nhiều, tiểu nhiều, sụt cân nhanh, hãy đi khám bất kể điểm số."
   }
 ]

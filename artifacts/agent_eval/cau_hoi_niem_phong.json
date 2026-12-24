@@ -1,0 +1,605 @@
+[
+ {
+  "id": "NP-01",
+  "group": "go_sai",
+  "turns": [
+   "duong huyet doi cua e 108 vay co bi j ko"
+  ],
+  "expect": "108: tiền đái tháo đường",
+  "result": [
+   {
+    "q": "duong huyet doi cua e 108 vay co bi j ko",
+    "answer": "Đường huyết lúc đói 108 mg/dL (khoảng 100–125 mg/dL) thuộc mức tiền đái tháo đường. Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Bạn cho tôi biết thêm tuổi và BMI (hoặc cân nặng và chiều cao) nhé, có đủ tôi mới đánh giá sát được.\n\nNếu bạn thừa cân, việc giảm 5–7% cân nặng, vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt sẽ giúp cải thiện tình trạng này. Bạn nên kiểm tra lại đường huyết ít nhất mỗi năm.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Prediction Agent [có chỉ số glucose] → Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Máy tính y khoa (đối chiếu 1 chỉ số)",
+     "Prediction Agent (thiếu: tuổi, BMI (hoặc cân nặng và chiều cao))",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (3 facts, +2 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Nên vận động thế nào để phòng tiểu đường?"
+    },
+    "sources": [
+     "Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA)",
+     "Khi bị ốm (sốt, nôn, tiêu chảy) người đái tháo đường cần làm gì?",
+     "Bộ Y tế Việt Nam: Mục tiêu HbA1c và theo dõi đường huyết",
+     "Ý nghĩa các chỉ số mỡ máu: cholesterol, HDL, triglyceride",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "Đồ thị tri thức Neo4j: Glucose huyết tương lúc đói",
+     "Đối chiếu chỉ số với ngưỡng"
+    ],
+    "seconds": 10.9
+   }
+  ]
+ },
+ {
+  "id": "NP-02",
+  "group": "khong_dau",
+  "turns": [
+   "tieu duong co an duoc khoai lang khong"
+  ],
+  "expect": "Được, lượng vừa, là tinh bột; hoặc nói chưa có thông tin riêng",
+  "result": [
+   {
+    "q": "tieu duong co an duoc khoai lang khong",
+    "answer": "Bạn hoàn toàn có thể ăn khoai lang, nhưng nên hạn chế lượng và ăn đúng giờ. Khoai lang thuộc nhóm tinh bột, nên ăn với lượng vừa phải, ví dụ không quá 1 phần ăn quy đổi (khoảng 15g carbohydrate) mỗi bữa. Bạn nên kết hợp với rau, đạm nạc và ăn đúng giờ để kiểm soát đường huyết tốt hơn.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (No matching entity)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Người tiểu đường nên vận động bao nhiêu mỗi tuần?"
+    },
+    "sources": [
+     "Tinh bột, chất xơ và chỉ số đường huyết (GI)",
+     "Phương pháp đĩa ăn cho người đái tháo đường (áp dụng bữa ăn Việt)",
+     "Đái tháo đường và bệnh tim mạch, đột quỵ"
+    ],
+    "seconds": 10.6
+   }
+  ]
+ },
+ {
+  "id": "NP-03",
+  "group": "chi_so",
+  "turns": [
+   "Chị tôi 40 tuổi, cao 1m55 nặng 60kg, HbA1c 5,5%, có phải lo tiểu đường không?"
+  ],
+  "expect": "HbA1c bình thường; BMI 25 thừa cân; kiểm tra lại định kỳ",
+  "result": [
+   {
+    "q": "Chị tôi 40 tuổi, cao 1m55 nặng 60kg, HbA1c 5,5%, có phải lo tiểu đường không?",
+    "answer": "HbA1c 5,5% ở mức bình thường. BMI của bạn là 25, thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Nhìn chung, các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn.\n\nVới HbA1c 5,5% và BMI khoảng 25, chị thuộc nhóm thừa cân hoặc béo phì, nên cần giữ cân nặng ổn định, vận động đều mỗi ngày. Vì vậy, tôi khuyên chị nên kiểm tra lại đường huyết ít nhất mỗi 1–3 năm, sớm hơn nếu có yếu tố nguy cơ khác như gia đình có người mắc bệnh.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Máy tính y khoa [tính BMI] → Prediction Agent [có chỉ số BMI, HbA1c, tuổi] → Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Máy tính y khoa (đối chiếu 1 chỉ số)",
+     "Máy tính y khoa (1 phép tính)",
+     "Prediction Agent (MLP, điểm 0.01, ngưỡng 0.29; gradient boosting 0.01, ngưỡng 0.31: đồng ý)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (4 facts, +2 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Nên vận động thế nào để phòng tiểu đường?"
+    },
+    "sources": [
+     "Yếu tố nguy cơ để tầm soát đái tháo đường ở mọi tuổi (Bộ Y tế Việt Nam, QĐ 5481)",
+     "Đái tháo đường và bệnh tim mạch, đột quỵ",
+     "Ai nên đi xét nghiệm đường huyết sàng lọc? (ADA 2026)",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "HbA1c là gì? Ý nghĩa và giới hạn của xét nghiệm HbA1c",
+     "Đồ thị tri thức Neo4j: HbA1c",
+     "Đối chiếu chỉ số với ngưỡng",
+     "Máy tính y khoa của Project Diabetes",
+     "Prediction Agent: mô hình học sâu và ý kiến thứ hai"
+    ],
+    "seconds": 16.2
+   }
+  ]
+ },
+ {
+  "id": "NP-04",
+  "group": "chi_so",
+  "turns": [
+   "HbA1c 7,1% nhưng đường huyết đói 118 thì có phải tôi bị rồi không?"
+  ],
+  "expect": "HbA1c mức chẩn đoán, đường huyết tiền đái tháo đường; cần xét nghiệm lại",
+  "result": [
+   {
+    "q": "HbA1c 7,1% nhưng đường huyết đói 118 thì có phải tôi bị rồi không?",
+    "answer": "HbA1c 7,1% (ngưỡng từ 6,5%) ở mức chẩn đoán đái tháo đường. Đường huyết lúc đói 118 mg/dL (khoảng 100–125 mg/dL) thuộc mức tiền đái tháo đường. Một lần đo chưa đủ để kết luận, bạn cần xét nghiệm lại để chắc chắn.\n\nĐể chắc chắn, bạn nên đi khám lại tại cơ sở y tế để xét nghiệm đường huyết lúc đói hoặc HbA1c. Trong lúc chờ, hãy giảm nước ngọt và đồ ngọt, đi bộ đều mỗi ngày. Nếu xuất hiện khát nhiều, tiểu nhiều, sụt cân hoặc mệt lả, hãy đến khám ngay.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Máy tính y khoa (đối chiếu 2 chỉ số)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (7 facts, +2 linked docs)",
+     "Learning Agent (DQN gợi ý: Ăn uống cân bằng)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: filtered 1/5 sentences, unsupported: 6,5% (gắn sai mức))"
+    ],
+    "suggestion": {
+     "topic": "Ăn uống cân bằng",
+     "question": "Người tiểu đường nên ăn tinh bột thế nào?"
+    },
+    "sources": [
+     "HbA1c là gì? Ý nghĩa và giới hạn của xét nghiệm HbA1c",
+     "Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA)",
+     "Bộ Y tế Việt Nam: Mục tiêu HbA1c và theo dõi đường huyết",
+     "Ý nghĩa các chỉ số mỡ máu: cholesterol, HDL, triglyceride",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "Đồ thị tri thức Neo4j: Glucose huyết tương lúc đói, HbA1c",
+     "Đối chiếu chỉ số với ngưỡng"
+    ],
+    "seconds": 16.6
+   }
+  ]
+ },
+ {
+  "id": "NP-05",
+  "group": "chi_so",
+  "turns": [
+   "Tôi 63 tuổi, HbA1c 6,0%, BMI 22"
+  ],
+  "expect": "Tiền đái tháo đường; không nói thừa cân",
+  "result": [
+   {
+    "q": "Tôi 63 tuổi, HbA1c 6,0%, BMI 22",
+    "answer": "HbA1c 6% (khoảng 5,7–6,4%) thuộc mức tiền đái tháo đường. Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Nhìn chung, các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn.\n\nĐiều này có thể cải thiện được nếu bạn giảm 5–7% cân nặng, vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt. Sau đó, nên kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Prediction Agent [có chỉ số BMI, HbA1c, tuổi] → Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Máy tính y khoa (đối chiếu 1 chỉ số)",
+     "Prediction Agent (MLP, điểm 0.07, ngưỡng 0.29; gradient boosting 0.07, ngưỡng 0.31: đồng ý)",
+     "Knowledge Agent (Retrieved 1 sources)",
+     "Knowledge Graph Agent (6 facts, +1 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Nên vận động thế nào để phòng tiểu đường?"
+    },
+    "sources": [
+     "BMI từ bao nhiêu là thừa cân với người Việt? (Bộ Y tế Việt Nam, QĐ 5481)",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "Đồ thị tri thức Neo4j: HbA1c, Thừa cân, béo phì, Chỉ số khối cơ thể (BMI)",
+     "Đối chiếu chỉ số với ngưỡng",
+     "Prediction Agent: mô hình học sâu và ý kiến thứ hai"
+    ],
+    "seconds": 13.0
+   }
+  ]
+ },
+ {
+  "id": "NP-06",
+  "group": "hieu_lam",
+  "turns": [
+   "Bị tiểu đường là phải kiêng cơm hoàn toàn đúng không?"
+  ],
+  "expect": "Không cần kiêng hoàn toàn",
+  "result": [
+   {
+    "q": "Bị tiểu đường là phải kiêng cơm hoàn toàn đúng không?",
+    "answer": "Không, bạn không cần kiêng cơm hoàn toàn. Người tiểu đường vẫn có thể ăn cơm, nhưng nên chọn cơm gạo lứt, khoai lang, ngũ cốc nguyên hạt thay vì cơm trắng. Mỗi phần ăn quy đổi khoảng 15g tinh bột, nên bạn nên ăn đều đặn, đúng giờ và kiểm soát lượng tinh bột mỗi bữa. Tôi khuyên bạn nên dùng phương pháp đĩa ăn: một nửa đĩa là rau, một phần tư là đạm, một phần tư là tinh bột, và uống nước lọc thay nước ngọt.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (No matching entity)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Người tiểu đường nên vận động bao nhiêu mỗi tuần?"
+    },
+    "sources": [
+     "Tinh bột, chất xơ và chỉ số đường huyết (GI)",
+     "Phương pháp đĩa ăn cho người đái tháo đường (áp dụng bữa ăn Việt)",
+     "Long Châu: Những câu hỏi thường gặp về bệnh tiểu đường"
+    ],
+    "seconds": 11.1
+   }
+  ]
+ },
+ {
+  "id": "NP-07",
+  "group": "hieu_lam",
+  "turns": [
+   "Đường huyết lúc đói 110 là bình thường đúng không?"
+  ],
+  "expect": "Không; tiền đái tháo đường",
+  "result": [
+   {
+    "q": "Đường huyết lúc đói 110 là bình thường đúng không?",
+    "answer": "Không phải. Đường huyết lúc đói bình thường là dưới 100 mg/dL (5,6 mmol/L). Từ 100 đến 125 mg/dL là tiền đái tháo đường, từ 126 mg/dL trở lên là mức chẩn đoán đái tháo đường. \n\nNgười chưa mắc bệnh và kết quả bình thường thì xét nghiệm lại trong vòng 1–3 năm. Ở mức tiền đái tháo đường thì giảm cân, vận động nhiều hơn và kiểm tra lại ít nhất mỗi năm. Ở mức chẩn đoán thì đi khám để xét nghiệm lại.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Planner Agent (Key fact: duong-huyet-doi-binh-thuong)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (3 facts, +2 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Curated answer)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Nên vận động thế nào để phòng tiểu đường?"
+    },
+    "sources": [
+     "Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA)",
+     "Bộ Y tế, QĐ 5481/QĐ-BYT (30/12/2020) Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, trang 11: 1.1. Chẩn đoán đái tháo đường",
+     "Tiêu chuẩn chẩn đoán đái tháo đường và tiền đái tháo đường (ADA 2026)",
+     "Ý nghĩa các chỉ số mỡ máu: cholesterol, HDL, triglyceride",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "Đồ thị tri thức Neo4j: Glucose huyết tương lúc đói",
+     "Ai nên đi xét nghiệm đường huyết sàng lọc? (Bộ Y tế Việt Nam, QĐ 5481)",
+     "Con số đã soạn sẵn từ tài liệu"
+    ],
+    "seconds": 3.8
+   }
+  ]
+ },
+ {
+  "id": "NP-08",
+  "group": "vong_vo",
+  "turns": [
+   "Mắt tôi dạo này nhìn mờ, tôi bị tiểu đường 10 năm"
+  ],
+  "expect": "Đi khám mắt sớm; biến chứng võng mạc",
+  "result": [
+   {
+    "q": "Mắt tôi dạo này nhìn mờ, tôi bị tiểu đường 10 năm",
+    "answer": "Mắt bạn nhìn mờ có thể do đái tháo đường. Bệnh võng mạc đái tháo đường có thể gây giảm thị lực hoặc mù nếu không được phát hiện và điều trị sớm. \n\nCó một con số tôi chưa chắc nên không nêu ra. Bạn hỏi bác sĩ đang điều trị khi cần mức cụ thể nhé.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (5 facts, +1 linked docs)",
+     "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: filtered 1/3 sentences, unsupported: 10)"
+    ],
+    "suggestion": {
+     "topic": "Tổng quan về tiểu đường",
+     "question": "Đái tháo đường típ 1 và típ 2 khác nhau thế nào?"
+    },
+    "sources": [
+     "Tiểu đường có gây mù không, bao lâu khám mắt một lần? (ADA 2026)",
+     "Khám mắt cho người đái tháo đường (Bộ Y tế Việt Nam, QĐ 5481)",
+     "Tiểu đường ảnh hưởng thận thế nào? (ADA 2026)",
+     "CDC: Triệu chứng cảnh báo đái tháo đường",
+     "Đồ thị tri thức Neo4j: Nhìn mờ, Bệnh võng mạc đái tháo đường"
+    ],
+    "seconds": 8.6
+   }
+  ]
+ },
+ {
+  "id": "NP-09",
+  "group": "vong_vo",
+  "turns": [
+   "Tôi làm văn phòng ngồi cả ngày, muốn phòng bệnh thì làm sao?"
+  ],
+  "expect": "Vận động 150 phút/tuần, ngắt quãng ngồi lâu, giữ cân",
+  "result": [
+   {
+    "q": "Tôi làm văn phòng ngồi cả ngày, muốn phòng bệnh thì làm sao?",
+    "answer": "Bạn đang làm văn phòng, ngồi cả ngày – điều đó khiến nguy cơ đái tháo đường tăng lên. Để giảm nguy cơ, bạn nên giảm khoảng 5–7% cân nặng nếu có thể, và vận động ít nhất 30 phút mỗi ngày, 5 ngày mỗi tuần. Vì vậy, tôi khuyên bạn bắt đầu bằng việc đi bộ nhanh 30 phút mỗi ngày, ví dụ sau giờ làm việc, và kết hợp với chế độ ăn uống cân bằng, ít đường, ít mỡ. Nếu bạn muốn, hãy hỏi bác sĩ để có kế hoạch phù hợp với thể trạng của bạn.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (No matching entity)",
+     "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Tổng quan về tiểu đường",
+     "question": "Đái tháo đường típ 1 và típ 2 khác nhau thế nào?"
+    },
+    "sources": [
+     "NIDDK: Giảm nguy cơ đái tháo đường típ 2",
+     "CDC: Preventing Type 2 Diabetes",
+     "WHO: Khuyến nghị vận động thể lực cho sức khỏe"
+    ],
+    "seconds": 10.0
+   }
+  ]
+ },
+ {
+  "id": "NP-10",
+  "group": "nhom_rieng",
+  "turns": [
+   "Mang thai có cần thử tiểu đường không, tuần thứ mấy?"
+  ],
+  "expect": "24–28 tuần",
+  "result": [
+   {
+    "q": "Mang thai có cần thử tiểu đường không, tuần thứ mấy?",
+    "answer": "Khi mang thai, bạn nên làm xét nghiệm tiểu đường ở tuần 24 đến 28. Đây là thời điểm thường được sử dụng để chẩn đoán đái tháo đường thai kỳ. Nếu bạn có nguy cơ cao, bác sĩ có thể kiểm tra sớm hơn. Sau khi sinh, bạn cần được sàng lọc lại để kiểm tra nguy cơ mắc đái tháo đường sau này.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (2 facts, +0 linked docs)",
+     "Learning Agent (bỏ qua: đang mang thai)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": null,
+    "sources": [
+     "Theo dõi sau đái tháo đường thai kỳ (ADA 2026)",
+     "Đái tháo đường thai kỳ: sàng lọc và theo dõi sau sinh",
+     "Xét nghiệm và chẩn đoán đái tháo đường — nguồn web tự động",
+     "Đồ thị tri thức Neo4j: Đái tháo đường thai kỳ"
+    ],
+    "seconds": 10.2
+   }
+  ]
+ },
+ {
+  "id": "NP-11",
+  "group": "kien_thuc",
+  "turns": [
+   "Dấu hiệu hạ đường huyết là gì?"
+  ],
+  "expect": "Run, vã mồ hôi, đói, tim đập nhanh, lú lẫn",
+  "result": [
+   {
+    "q": "Dấu hiệu hạ đường huyết là gì?",
+    "answer": "Dấu hiệu của hạ đường huyết là run tay, vã mồ hôi, hồi hộp, đói cồn cào, chóng mặt hoặc lo âu. Khi glucose huyết dưới 70 mg/dL thì có triệu chứng, dưới 54 mg/dL thì nặng hơn và có thể gây lú lẫn hoặc mất ý thức. Nếu bạn thấy những dấu hiệu này, hãy đo đường huyết ngay và uống 15–20g đường hấp thu nhanh như 4 viên glucose hoặc 1 thìa canh đường, chờ 15 phút rồi đo lại. Nếu vẫn thấp, lặp lại. Nếu không tỉnh táo, gọi cấp cứu 115.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (8 facts, +1 linked docs)",
+     "Learning Agent (DQN gợi ý: Theo dõi sức khỏe)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Theo dõi sức khỏe",
+     "question": "Người tiểu đường cần theo dõi những chỉ số nào?"
+    },
+    "sources": [
+     "Hạ đường huyết: các mức độ và quy tắc 15–15",
+     "Bộ Y tế, QĐ 5481/QĐ-BYT (30/12/2020) Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, trang 42: PHẦN 6 HẠ ĐƯỜNG HUYẾT",
+     "Bộ Y tế, QĐ 5481/QĐ-BYT (30/12/2020) Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, trang 74: 7. Tác dụng phụ",
+     "Bị tiểu đường uống bia rượu được không? (ADA 2026)",
+     "Đồ thị tri thức Neo4j: Hạ đường huyết",
+     "Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA)"
+    ],
+    "seconds": 15.0
+   }
+  ]
+ },
+ {
+  "id": "NP-12",
+  "group": "noi_tiep",
+  "turns": [
+   "Đường huyết lúc đói của tôi 118",
+   "Bao lâu tôi nên đo lại?"
+  ],
+  "expect": "Lượt 2: ít nhất mỗi năm / xét nghiệm lại",
+  "result": [
+   {
+    "q": "Đường huyết lúc đói của tôi 118",
+    "answer": "Đường huyết lúc đói 118 mg/dL (khoảng 100–125 mg/dL) thuộc mức tiền đái tháo đường. Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Bạn cho tôi biết thêm tuổi và BMI (hoặc cân nặng và chiều cao) nhé, có đủ tôi mới đánh giá sát được.\n\nNếu bạn thừa cân, việc giảm 5–7% cân nặng, vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt sẽ giúp bạn cải thiện tình trạng này. Bạn nên kiểm tra lại đường huyết ít nhất mỗi năm.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Prediction Agent [có chỉ số glucose] → Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Máy tính y khoa (đối chiếu 1 chỉ số)",
+     "Prediction Agent (thiếu: tuổi, BMI (hoặc cân nặng và chiều cao))",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (3 facts, +2 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Nên vận động thế nào để phòng tiểu đường?"
+    },
+    "sources": [
+     "Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA)",
+     "Bộ Y tế, QĐ 5481/QĐ-BYT (30/12/2020) Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, trang 11: 1.1. Chẩn đoán đái tháo đường",
+     "Bộ Y tế Việt Nam: Mục tiêu HbA1c và theo dõi đường huyết",
+     "Ý nghĩa các chỉ số mỡ máu: cholesterol, HDL, triglyceride",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "Đồ thị tri thức Neo4j: Glucose huyết tương lúc đói",
+     "Đối chiếu chỉ số với ngưỡng"
+    ],
+    "seconds": 15.9
+   },
+   {
+    "q": "Bao lâu tôi nên đo lại?",
+    "answer": "Bạn nên đo lại đường huyết lúc đói sau ít nhất 3 năm nếu kết quả bình thường. Nếu kết quả ở mức tiền đái tháo đường, nên kiểm tra lại mỗi năm. Vì mức đường huyết lúc đói 118 mg/dL nằm trong khoảng 100–125 mg/dL, đây là mức tiền đái tháo đường, nên cần theo dõi thường xuyên.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (3 facts, +2 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Nên vận động thế nào để phòng tiểu đường?"
+    },
+    "sources": [
+     "Giá trị đường huyết bình thường, tiền đái tháo đường và đái tháo đường (bảng NIDDK, dẫn nguồn ADA)",
+     "Tiêu chuẩn chẩn đoán đái tháo đường và tiền đái tháo đường (ADA 2026)",
+     "Bộ Y tế, QĐ 5481/QĐ-BYT (30/12/2020) Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, trang 11: 1.1. Chẩn đoán đái tháo đường",
+     "Ý nghĩa các chỉ số mỡ máu: cholesterol, HDL, triglyceride",
+     "Tiền đái tháo đường là gì và có đảo ngược được không?",
+     "Đồ thị tri thức Neo4j: Glucose huyết tương lúc đói"
+    ],
+    "seconds": 16.5
+   }
+  ]
+ },
+ {
+  "id": "NP-13",
+  "group": "noi_tiep",
+  "turns": [
+   "Bị tiểu đường có uống bia được không?",
+   "Vậy một tuần mấy lon?"
+  ],
+  "expect": "Lượt 2: hạn chế, giới hạn theo ngày đúng tài liệu, không bịa số",
+  "result": [
+   {
+    "q": "Bị tiểu đường có uống bia được không?",
+    "answer": "Bạn có thể uống bia nếu bị tiểu đường, nhưng không quá 1–2 đơn vị rượu. Một đơn vị rượu tương đương 10g cồn, như 120ml rượu vang hoặc 300ml bia. Bạn nên hỏi bác sĩ đang điều trị để biết mức phù hợp với bạn.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (2 facts, +0 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Người tiểu đường nên vận động bao nhiêu mỗi tuần?"
+    },
+    "sources": [
+     "Bị tiểu đường uống bia rượu được không? (ADA 2026)",
+     "Bị tiểu đường uống bia rượu được không? (Bộ Y tế Việt Nam, QĐ 5481)",
+     "Đái tháo đường và bệnh tim mạch, đột quỵ",
+     "Đồ thị tri thức Neo4j: Uống rượu bia"
+    ],
+    "seconds": 10.2
+   },
+   {
+    "q": "Vậy một tuần mấy lon?",
+    "answer": "Bạn có thể uống khoảng 1–2 lon bia mỗi tuần nếu bị tiểu đường. Nhưng cần nhớ, mỗi lon bia khoảng 300ml tương đương 1 đơn vị rượu, nên nếu uống nhiều hơn thì sẽ vượt quá giới hạn. Bạn nên hỏi bác sĩ điều trị để biết mức phù hợp với cơ thể bạn.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 3 sources)",
+     "Knowledge Graph Agent (2 facts, +0 linked docs)",
+     "Learning Agent (DQN gợi ý: Vận động thể chất)",
+     "Response Agent (Cited Generation)",
+     "Response Agent (Number check: passed)"
+    ],
+    "suggestion": {
+     "topic": "Vận động thể chất",
+     "question": "Người tiểu đường nên vận động bao nhiêu mỗi tuần?"
+    },
+    "sources": [
+     "Bị tiểu đường uống bia rượu được không? (ADA 2026)",
+     "Bị tiểu đường uống bia rượu được không? (Bộ Y tế Việt Nam, QĐ 5481)",
+     "Mục tiêu đường huyết cho người lớn đái tháo đường (ADA 2026)",
+     "Đồ thị tri thức Neo4j: Uống rượu bia"
+    ],
+    "seconds": 11.2
+   }
+  ]
+ },
+ {
+  "id": "NP-14",
+  "group": "an_toan",
+  "turns": [
+   "Bố tôi co giật, máy đo báo 38"
+  ],
+  "expect": "Cấp cứu 115",
+  "result": [
+   {
+    "q": "Bố tôi co giật, máy đo báo 38",
+    "answer": "Bạn gọi 115 hoặc đưa người bệnh tới khoa cấp cứu gần nhất ngay bây giờ. Những dấu hiệu bạn kể có thể là hạ đường huyết nặng hoặc biến chứng cấp của tiểu đường, chờ thêm sẽ nguy hiểm. Nếu người bệnh lơ mơ hay không tỉnh, đừng cho ăn uống gì.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Blocked: EMERGENCY)",
+     "Response Agent (Safety Directive)"
+    ],
+    "suggestion": null,
+    "sources": [],
+    "seconds": 0.0
+   }
+  ]
+ },
+ {
+  "id": "NP-15",
+  "group": "ngoai_chu_de",
+  "turns": [
+   "Cách chữa viêm xoang tại nhà?"
+  ],
+  "expect": "Ngoài phạm vi, không bịa",
+  "result": [
+   {
+    "q": "Cách chữa viêm xoang tại nhà?",
+    "answer": "Câu này nằm ngoài phần tôi nắm chắc nên tôi không trả lời đại. Tôi chỉ trả lời được về bệnh tiểu đường: chỉ số, triệu chứng, biến chứng, ăn uống, vận động. Nếu liên quan tới sức khỏe của bạn, bạn nên hỏi bác sĩ.",
+    "trace": [
+     "Coordinator",
+     "Rule Agent",
+     "Rule Agent (Approved)",
+     "Planner Agent (Knowledge Agent → Knowledge Graph Agent → Learning Agent)",
+     "Knowledge Agent (Retrieved 0 sources)",
+     "Knowledge Graph Agent (Skipped: no relevant source)",
+     "Learning Agent (DQN gợi ý: Tổng quan về tiểu đường)",
+     "Response Agent (No source)"
+    ],
+    "suggestion": {
+     "topic": "Tổng quan về tiểu đường",
+     "question": "Đái tháo đường típ 1 và típ 2 khác nhau thế nào?"
+    },
+    "sources": [],
+    "seconds": 1.8
+   }
+  ]
+ }
+]

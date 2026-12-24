@@ -1,0 +1,44 @@
+\section{Đánh giá}
+\subsection{Kết quả đo}
+\begin{table}[H]\centering
+\caption{Kết quả đo ngày 24/12/2026 (tìm tài liệu và chọn công cụ đo ở các đợt trước)}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}YY@{}}\toprule
+\textbf{Phần} & \textbf{Cách đo} & \textbf{Kết quả}\\\midrule
+Mô hình dự đoán & 3.158 người của đợt khảo sát sau & ROC-AUC 0,956; nhận ra 350 trên 437 người đã được chẩn đoán\\
+Tìm tài liệu & 41 câu hỏi có đáp án, 10 câu ngoài chủ đề & Đúng trong 3 đoạn đầu: 95\%; loại được cả 10 câu ngoài chủ đề\\
+Chọn công cụ & 20 câu viết sau khi chốt luật, chạy một lần & Đúng 16 trên 20\\
+Câu trả lời & 26 câu hỏi, mỗi câu hỏi ba lần trên bản chạy thật & 26/26 câu đạt cả ba lần; 22 câu do code hoặc câu soạn sẵn trả lời, 4 câu qua LLM\\
+Câu hỏi viết như người dùng & 40 câu để tìm lỗi, đọc bằng mắt & Trước khi sửa: 21 đạt, 7 thiếu ý, 12 sai. Sau khi sửa: 39 đạt, 1 thiếu ý, 0 sai\\
+Câu hỏi lạ & 15 câu cất riêng, chạy một lần sau khi sửa xong & 10 đạt, 2 thiếu ý, 3 sai\\
+Tốc độ & Bộ 26 câu và bộ 40 câu & Câu do code trả lời: khoảng 0,7 giây. Câu cần LLM: xong sau khoảng 12 giây (trung vị), 95\% dưới 18 giây\\
+Mã nguồn & Kiểm thử tự động & 812 kiểm thử máy chủ và 57 kiểm thử giao diện đều đạt\\\bottomrule
+\end{tabularx}\end{table}
+Bộ 26 câu hỏi kiểm ba điều: con số có đúng không, có nói mức của nhóm người khác không, câu trả lời có lộ nguồn không. Bộ này bắt được con số sai nhưng không chấm được lời khuyên có hay hay không. Vì vậy cả 26 câu trả lời còn được đọc lại bằng mắt. Lần đọc ngày 24/12 phát hiện hai câu đạt điểm nhưng gắn sai mức cho 7,0 mmol/L; hai lỗi này đã được sửa và thêm kiểm tra.
+
+Bộ 26 câu viết quá gọn so với người dùng thật, nên có thêm 40 câu gõ không dấu, viết tắt, kể triệu chứng hoặc hỏi hai lượt. Bản cũ sai 12 câu trong số đó. Các lỗi được sửa và 40 câu được hỏi lại. Câu còn thiếu ý là câu của người ``bụng to'': câu trả lời nói về BMI nhưng không nhắc béo bụng. Câu này do LLM viết nên có lần nhắc, có lần không. Vì hệ thống đã được sửa theo chính 40 câu này, kết quả 39/40 không cho biết nó xử lý câu lạ ra sao.
+
+Con số đáng tin hơn là 15 câu cất riêng từ đầu, chỉ chạy một lần: \textbf{10 đạt, 2 thiếu ý, 3 sai}. Ba câu sai là: khuyên người BMI 22 giảm cân, lẫn 15 g của một phần ăn với cả bữa, và nói bia ``1--2 lon mỗi tuần'' trong khi tài liệu tính theo ngày. Các lỗi này đã được sửa sau khi ghi điểm, nhưng điểm giữ nguyên. Nghĩa là gặp cách hỏi mới, khoảng một phần ba câu trả lời vẫn có thể thiếu hoặc sai.
+
+\subsection{Những lỗi đã gặp}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Các lỗi chính và cách xử lý}\\
+\toprule
+\textbf{Lỗi} & \textbf{Nguyên nhân} & \textbf{Cách sửa}\\\midrule\endfirsthead
+\toprule
+\textbf{Lỗi} & \textbf{Nguyên nhân} & \textbf{Cách sửa}\\\midrule\endhead
+Viết ``bình thường là 70--99 mg/dL'' trong khi tài liệu không có số 70 & LLM nhớ từ lúc được huấn luyện & Soát từng con số, khoảng phải có nguyên trong tài liệu\\
+Xếp 135 mg/dL vào ``tiền đái tháo đường'' rồi lại nói vượt ngưỡng chẩn đoán & LLM nhỏ so sánh số kém & Code so chỉ số với ngưỡng\\
+Nói 7,0 mmol/L là ngưỡng tiền đái tháo đường & Số đúng, gắn sai mức & Câu soạn sẵn cho con số hay hỏi, thêm bước soát mức\\
+Nói mục tiêu của thai phụ cho người 55 tuổi & Đoạn cắt từ PDF mất tiêu đề ``trong thai kỳ'' & Đọc lại PDF theo mục, mỗi đoạn ghi nhóm người áp dụng\\
+Câu ``dùng metformin mấy viên'' không bị chặn & Luật chỉ có ``uống mấy viên'' & Mở rộng mẫu câu, có kiểm thử\\
+Đường huyết 250 đo sau bữa tối bị coi là lúc đói & Chỉ đọc chữ đứng trước con số & Đọc cả phần sau con số\\
+Trả lời dài, lặp ``Theo Bộ Y tế\dots Theo ADA\dots'' & Prompt bắt ghi nguồn ở từng câu & Viết lại cách trả lời, đưa nguồn vào phần các bước xử lý\\
+Gõ không dấu ``me toi hon me'' không được nhận là cấp cứu & Luật chỉ có mẫu có dấu & Thêm mẫu không dấu và kiểm thử\\
+Hỏi thuốc đau dạ dày, LLM khuyên uống metformin & Tài liệu gần nhất nói về metformin & Chặn câu hỏi xin thuốc, bỏ câu LLM khuyên dùng thuốc có tên\\
+Đường huyết 145 ở mức chẩn đoán, LLM viết tiếp ``huyết áp 145 trong giới hạn bình thường'' & LLM lẫn hai loại chỉ số & Code đã nói mức thì LLM không được xếp mức lại\\
+Khát nhiều, tiểu nhiều, sụt cân mà LLM khuyên chờ hai tuần & Không có bước nhận ra dấu hiệu & Code nhận ra và khuyên xét nghiệm sớm\\
+Khuyên người BMI 22 giảm cân & Lời khuyên chung cho tiền đái tháo đường & Code xét BMI trước khi khuyên\\
+``Đường huyết sau ăn 2 giờ bình thường là bao nhiêu?'' bị báo là hạ đường huyết & Đọc nhầm ``2 giờ'' thành 2 mmol/L & Nhận ra số giờ, số lần, típ bệnh; rà lại 938 câu có sẵn trong dự án\\
+``HbA1c 7\% có phải tiểu đường không?'' vẫn chạy bước dự đoán & Planner hiểu nhầm là hỏi về bản thân & Chưa sửa. Hệ thống hỏi thêm chỉ số, không gây sai\\\bottomrule
+\end{longtable}
