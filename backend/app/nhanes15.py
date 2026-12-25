@@ -17,7 +17,7 @@ BOUNDS = {
 
 
 class NotebookCNN(nn.Module):
-    """Architecture defined in notebooks/training/04_NHANES_15_Chi_So.ipynb."""
+    """Architecture defined in notebooks/training/04_CNN_15_Chi_So.ipynb."""
     def __init__(self, n: int):
         super().__init__()
         self.net = nn.Sequential(

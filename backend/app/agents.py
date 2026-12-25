@@ -36,6 +36,25 @@ class CoordinatorState(TypedDict, total=False):
     search_question: str
 
 
+# "Hãy đưa ra câu hỏi để tìm hiểu về bệnh lý của tôi": người dùng nhờ hệ thống hỏi mình, không phải hỏi kiến thức.
+_ASKS_TO_BE_ASKED = re.compile(
+    r'\b(?:dua ra|dat|neu|cho|gui)\b(?: \w+){0,4} cau hoi\b.*\b(?:cua|ve|cho|hoi|benh|suc khoe|tinh trang) (?:\w+ ){0,2}(?:toi|minh|em)\b'
+    r'|\b(?:hay|ban|cu|giup|bat dau|muon) (?:\w+ )?hoi (?:benh )?(?:toi|minh|em)\b(?! (?:nen|co|bi|phai)\b)'
+    r'|^hoi (?:benh )?(?:toi|minh|em) (?:di|may cau|vai cau|mot vai|them|de)\b'
+    r'|\b(?:ban|he thong) (?:can|muon) (?:biet|hoi|them)(?: \w+){0,3} (?:gi|nao)\b(?: \w+){0,2} (?:toi|minh|em)\b'
+    r'|\b(?:toi|minh|em) (?:can|phai|nen) (?:cung cap|cho biet|khai|ke)(?: \w+){0,4} (?:gi|nao)\b')
+_ASKS_SOMEONE_ELSE = re.compile(r'\b(?:bac si|duoc si|y ta|on thi|on tap|trac nghiem|kiem tra kien thuc)\b|\d')
+INTAKE = (
+    'Được. Bạn trả lời giúp tôi mấy câu này, câu nào không biết thì bỏ qua:\n\n'
+    '1. Bạn bao nhiêu tuổi, cao và nặng bao nhiêu?\n'
+    '2. Bạn có kết quả đường huyết lúc đói hoặc HbA1c gần đây không? Nếu có thì là bao nhiêu?\n'
+    '3. Gần đây bạn có hay khát, đi tiểu nhiều, sụt cân, mệt hay mờ mắt không?\n'
+    '4. Bố mẹ hoặc anh chị em ruột có ai bị tiểu đường không?\n'
+    '5. Bác sĩ đã từng nói bạn bị tiểu đường chưa, và bạn có đang mang thai không?\n\n'
+    'Bạn viết chung một tin nhắn là được, ví dụ: “Tôi 52 tuổi, cao 1m60, nặng 68 kg, đường huyết lúc đói 118 mg/dL, '
+    'hay khát nước, mẹ tôi bị tiểu đường”. Đừng ghi họ tên hay số điện thoại.')
+
+
 def conversational_reply(question: str) -> Optional[str]:
     """Handle only complete, unambiguous conversational turns without retrieval."""
     normalized = unicodedata.normalize('NFD', question.lower().replace('đ', 'd'))
@@ -48,6 +67,8 @@ def conversational_reply(question: str) -> Optional[str]:
         return 'Không có gì. Bạn còn thắc mắc gì thì cứ hỏi tiếp nhé.'
     if re.fullmatch(r'(?:(?:giup toi|ban co the) (?:tra loi|giai thich|cho biet) )?(?:claude (?:ai )?la gi|claude la ai|what is claude)', normalized):
         return f'Nếu bạn đang nói đến Claude AI, đó là trợ lý trí tuệ nhân tạo do Anthropic phát triển. {APP_NAME} chủ yếu hỗ trợ tìm hiểu về bệnh đái tháo đường.'
+    if len(normalized.split()) <= 25 and _ASKS_TO_BE_ASKED.search(normalized) and not _ASKS_SOMEONE_ELSE.search(normalized):
+        return INTAKE
     return None
 
 # Safety categories

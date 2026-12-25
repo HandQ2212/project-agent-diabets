@@ -75,6 +75,12 @@
 \AtBeginEnvironment{table}{\small\renewcommand{\arraystretch}{1.15}}
 \AtBeginEnvironment{longtable}{\renewcommand{\arraystretch}{1.15}}
 \newcommand{\fig}[3]{\begin{figure}[H]\centering\caption{#3}\includegraphics[width=#2\linewidth]{#1}\end{figure}}
+% \hinhvd[tên ngắn cho mục lục]{tên hình}{nội dung}: hình trong khung trả lời, tên nằm trên và không bị cắt đôi qua trang.
+\NewDocumentCommand{\hinhvd}{O{#2} m +m}{\par\addvspace{5pt}\noindent\begin{minipage}{\linewidth}\centering\captionof{figure}[#1]{#2}#3\par\end{minipage}\par\addvspace{7pt}}
+% \nguonsach{Hình ..., trang ...}: ghi nguồn cho hình lấy từ sách Deep Learning cơ bản.
+\newcommand{\nguonsach}[1]{\par\vspace{3pt}{\footnotesize Nguồn: Nguyễn Thanh Tuấn~\cite{nttuan2020}, #1.}}
+\tikzset{vdo/.style={draw=nlMuc,rounded corners=2pt,align=center,fill=white,font=\footnotesize,minimum height=0.95cm,inner sep=4pt},
+  vdn/.style={-{Latex},thick,draw=nlMuc},vdc/.style={font=\footnotesize,align=center}}
 % Màu trong hình vẽ, cùng bảng màu với giao diện Project Diabetes.
 \definecolor{nlVang}{RGB}{255,214,102}
 \definecolor{nlNhat}{RGB}{255,246,218}

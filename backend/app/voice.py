@@ -11,9 +11,10 @@ import re
 
 from backend.app import dosing, missed_dose
 
-_AGENCY = (r'(?:hướng\s+dẫn\s+(?:của\s+)?)?(?:Bộ\s+Y\s+tế(?:\s+Việt\s+Nam|\s+VN)?|ADA(?:\s+Standards\s+of\s+Care)?(?:\s+20\d\d)?|'
+# Phải là từ đứng riêng: "Ramadan" từng bị đổi thành "Ramhướng dẫn quốc tến" vì có "ada" ở giữa.
+_AGENCY = (r'(?<!\w)(?:hướng\s+dẫn\s+(?:của\s+)?)?(?:Bộ\s+Y\s+tế(?:\s+Việt\s+Nam|\s+VN)?|ADA(?:\s+Standards\s+of\s+Care)?(?:\s+20\d\d)?|'
            r'Hiệp\s+hội\s+Đái\s+tháo\s+đường\s+(?:Hoa\s+Kỳ|Mỹ)|NIDDK|CDC|WHO|Tổ\s+chức\s+Y\s+tế\s+Thế\s+giới|'
-           r'QĐ\s*5481(?:/QĐ-BYT)?)')
+           r'QĐ\s*5481(?:/QĐ-BYT)?)(?!\w)')
 _PAREN = r'(?:\s*\([^()]*\))?'
 _TAIL = r'(?:\s+Standards\s+of\s+Care)?(?:\s+20\d\d)?(?:,?\s*(?:mục|khuyến\s+cáo|Bảng)\s+[\d.]+(?:\s*[–-]\s*[\d.]+)?)*'
 _ACCORDING = re.compile(rf'(?:\*\*(?=theo\s[^*]*\*\*))?\btheo\s+(?:(?!và\b)\w+\s+){{0,5}}?(?:của\s+)?{_AGENCY}{_PAREN}{_TAIL}'
@@ -108,10 +109,16 @@ _EAT = re.compile(r'\b(?:ăn|uống|bữa(?:\s+phụ)?|dưa\s+chuột|món)\b', 
 # Khuyên dùng một thuốc có tên là kê đơn, kể cả khi tài liệu có nhắc thuốc đó. Từng xảy ra: hỏi đau dạ dày, LLM khuyên uống metformin.
 _DRUG = re.compile(r'\b(?:metformin|insulin|sulfonylurea|gliclazide|glimepiride|empagliflozin|dapagliflozin|sitagliptin|pioglitazone|acarbose|'
                    r'liraglutide|semaglutide|glucagon|aspirin|statin|kháng\s+sinh|SGLT2|DPP-?4|GLP-?1)\b', re.IGNORECASE)
-_TAKE = re.compile(r'\b(?:nên|hãy|cần|có\s+thể)\b[^.]{0,40}\b(?:dùng|uống|tiêm|bắt\s+đầu|thử)\b|\bliều\b', re.IGNORECASE)
+# "kim tiêm", "bút tiêm", "đã dùng" là đồ vật chứ không phải việc dùng thuốc: "nên bỏ kim tiêm insulin đã dùng vào hộp cứng" phải được giữ.
+_TAKE = re.compile(r'\b(?:nên|hãy|cần|có\s+thể)\b[^.]{0,40}\b(?<!kim\s)(?<!bút\s)(?<!ống\s)(?<!đã\s)(?:dùng|uống|tiêm|bắt\s+đầu|thử)\b|\bliều\b', re.IGNORECASE)
 _LEFT_TO_DOCTOR = re.compile(r'\b(?:không|đừng|chỉ\s+định|bác\s+sĩ\s+(?:sẽ|có\s+thể|kê|quyết|dặn)|theo\s+đơn)\b', re.IGNORECASE)
 # "Mỗi bữa không quá 15 g tinh bột": lẫn một phần ăn quy đổi với cả bữa ăn, ăn theo thì thiếu nghiêm trọng.
 _PORTION_AS_MEAL = re.compile(r'\b15\s*g\b(?=.*\b(?:mỗi|một|từng)\s+bữa)|\b(?:mỗi|một|từng)\s+bữa\b(?=.*\b15\s*g\b)', re.IGNORECASE)
+# LLM từng viết "lập kế hoạch giảm cân, ít vận động hơn": khuyên ngược hẳn với tài liệu.
+_LESS_ACTIVE = re.compile(r'\b(?:nên|cần|hãy|kế\s+hoạch|bắt\s+đầu|bằng\s+cách)\b(?:(?!\b(?:người|vì|do)\b)[^.;])*\b(?:ít\s+vận\s+động\s+hơn|vận\s+động\s+ít\s+(?:hơn|lại)|ngồi\s+nhiều\s+hơn)\b', re.IGNORECASE)
+# "còn típ từng 5 năm kể từ khi khởi phát": LLM nhỏ nuốt mất số của "típ 1". Cắt vế hỏng, không đoán lại số.
+_LOST_TYPE = re.compile(r'\btíp\s+(?:từng|từ|sau|khi|trong|kể|thì|cần|nên)\b', re.IGNORECASE)
+_LOST_TYPE_CLAUSE = re.compile(r'\s*[,;]\s*(?:còn|và|với)?\s*(?:(?:người|bệnh|đái\s+tháo\s+đường|tiểu\s+đường)\s+)*típ\s+(?:từng|từ|sau|khi|trong|kể|thì|cần|nên)\b[^.;,!?]*', re.IGNORECASE)
 _LOSE = re.compile(r'\bgiảm\s+(?:khoảng\s+|từ\s+)?\d+(?:\s*[–-]\s*\d+)?\s*%\s+(?:trọng\s+lượng|cân\s+nặng)(?:\s+cơ\s+thể)?\s*(?:,\s*(?:và\s+|kết\s+hợp\s+)?|và\s+|kết\s+hợp\s+)', re.IGNORECASE)
 _LOSE_ANY = re.compile(r'\bgiảm\s+(?:\S+\s+){0,3}cân\b', re.IGNORECASE)
 _ASKS_LOW = re.compile(r'hạ\s+đường|ha\s+duong|tụt|tut\s+duong|thấp|insulin|run\s+tay|vã\s+mồ\s+hôi|va\s+mo\s+hoi|\bđói\b|\bdoi\b|\blả\b', re.IGNORECASE)
@@ -187,8 +194,12 @@ class Voice:
             return ''
         if self._words and self._repeats(sentence):
             return ''
-        if unsafe_medicine(sentence) or _PORTION_AS_MEAL.search(sentence):
+        if unsafe_medicine(sentence) or _PORTION_AS_MEAL.search(sentence) or _LESS_ACTIVE.search(sentence):
             return ''
+        if _LOST_TYPE.search(sentence):
+            sentence = _LOST_TYPE_CLAUSE.sub('', sentence)
+            if _LOST_TYPE.search(sentence):
+                return ''
         if 'không cần giảm cân' in self._said_text and 'thừa cân' not in sentence.lower():
             sentence = _LOSE.sub('', sentence)
             if _LOSE_ANY.search(sentence):

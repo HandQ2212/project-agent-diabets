@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sơ đồ Agent của Project Diabetes</title>
+<style>
+:root{--vang:#ffc629;--nhat:#fff1c4;--xam:#ecece8;--nen:#fff;--chu:#17160f;--phu:#5b594f;--ke:#cfcdc4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:var(--vang);padding:18px 28px 16px}
+h1{font-size:25px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.cau{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:rgba(255,255,255,.45);min-height:40px}
+button:hover{background:rgba(255,255,255,.8)}
+button:focus-visible,.nut:focus-visible{outline:3px solid var(--chu);outline-offset:2px}
+.cau button[aria-pressed=true]{background:var(--chu);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;padding:18px 28px 28px;max-width:1560px;margin:0 auto}
+.hoi{font-size:20px;font-weight:650;line-height:1.35;margin:0 0 12px;text-wrap:balance}
+.dk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.dk button{background:var(--xam)}.dk button:hover{background:#dfdfd9}
+.dk #phat{background:var(--chu);color:#fff;min-width:96px}.dk #phat:hover{background:#3a382c}
+.dk span{color:var(--phu);margin-left:auto;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;fill:var(--chu)}
+.day{fill:none;stroke:var(--ke);stroke-width:1.6}
+.day.di{stroke:var(--chu);stroke-width:2.6}
+.nut{cursor:pointer;outline:none}
+.nut .than{fill:#fff;stroke:var(--ke);stroke-width:1.5}
+.nut .ten{font-size:15px;font-weight:650}.nut .chan{font-size:12.5px}
+.nut.mo{opacity:.42}
+.nut.qua .than{stroke:var(--chu);stroke-width:2}
+.nut.nay .than{stroke:var(--chu);stroke-width:5}
+.nut:focus-visible .than,.nut:hover .than{stroke:var(--chu)}
+.so circle{fill:var(--chu)}.so text{fill:#fff;font-size:12.5px;font-weight:700}
+.chugiai{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--phu);margin:4px 0 16px}
+.chugiai i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--ke)}
+.tl{background:var(--xam);border-radius:10px;padding:14px 18px;min-height:112px}
+.tl p{margin:0 0 8px}.tl p:last-child{margin:0}
+.tl b{display:block;font-size:14px}
+.tl mark{background:var(--vang);color:inherit;padding:1px 3px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cho{color:var(--phu)}
+aside{border:1.5px solid var(--chu);border-radius:12px;padding:18px 20px;align-self:start;position:sticky;top:16px}
+aside h2{font-size:21px;line-height:1.25;margin:0 0 2px}
+aside h3{font-size:14px;margin:16px 0 2px}
+aside p{margin:0 0 4px;overflow-wrap:anywhere}
+aside .bang{color:var(--phu);font-size:15px}
+aside code{font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+footer{max-width:1560px;margin:0 auto;padding:0 28px 28px;color:var(--phu);font-size:14px}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.so_do{overflow-x:auto}.so_do svg{min-width:820px}}
+@media(max-width:600px){header,main,footer{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:no-preference){.nut,.nut .than,.day{transition:opacity .25s,stroke .25s,stroke-width .25s}}
+</style></head><body>
+<header><h1>Một câu hỏi đi qua các Agent như thế nào</h1><div class="cau" id="cau" role="group" aria-label="Chọn câu hỏi mẫu"></div></header>
+<main><section>
+<p class="hoi" id="hoi"></p>
+<div class="dk"><button id="phat">Phát</button><button id="lui">Lùi</button><button id="tiep">Tiếp</button><button id="het">Xem hết</button><span id="buoc" aria-live="polite"></span></div>
+<div class="so_do"><svg id="svg" viewBox="0 0 1130 508" role="group" aria-label="Sơ đồ các Agent"></svg></div>
+<div class="chugiai"><span><i style="background:#ecece8"></i>Luật và code</span><span><i style="background:#fff1c4"></i>Mô hình tự huấn luyện</span><span><i style="background:#ffc629"></i>Đọc Neo4j</span><span><i style="background:#17160f"></i>LLM</span><span>Ô mờ: câu này không cần tới</span></div>
+<div class="tl" id="tl" aria-live="polite"></div>
+</section><aside id="ct" aria-live="polite"></aside></main>
+<footer>Phát lại các lượt chạy thật trên máy này lúc 11:22 ngày 25/12/2026. Thời gian trong từng ô là thời gian đo được; tốc độ phát đã chỉnh lại cho dễ xem. Muốn xem câu hỏi mới chạy trực tiếp thì mở trang quản lý, mục Hỏi thử.</footer>
+<script>
+const D=[{"id":"do","ten":"Có chỉ số xét nghiệm","cau":"Tôi 48 tuổi, cao 1m65 nặng 72kg, HbA1c 6,1% có nguy cơ tiểu đường không?","t":17.61,"steps":[{"n":"rules","s":0.01,"r":["Không phải cấp cứu, không hỏi liều thuốc, không có thông tin cá nhân. Cho đi tiếp."]},{"n":"planner","s":0.0,"r":["Đọc được: HbA1c 6,1%, tuổi 48, nặng 72 kg, cao 165 cm.","Công cụ đã chọn:","• Máy tính y khoa: tính BMI","• Prediction Agent: có chỉ số BMI, HbA1c, tuổi","• Knowledge Agent","• Knowledge Graph Agent","• Learning Agent"]},{"n":"calculator","s":0.0,"r":["BMI = 72 kg ÷ (1,65 m)² ≈ 26,4 kg/m²."]},{"n":"prediction","s":0.2,"r":["Mạng nơ-ron: 0,08, dưới ngưỡng 0,29.","Gradient boosting: 0,11, dưới ngưỡng 0,31.","Hai mô hình đồng ý với nhau."]},{"n":"knowledge","s":5.43,"r":["Tìm được 3 đoạn:","• CDC: Các yếu tố nguy cơ của đái tháo đường típ 2","• Yếu tố nguy cơ để tầm soát đái tháo đường ở mọi tuổi (Bộ Y tế Việt Nam, QĐ 5481)","• Đái tháo đường và bệnh tim mạch, đột quỵ"]},{"n":"graph","s":0.02,"r":["Lấy 4 quan hệ, ví dụ:","• HbA1c dùng để chẩn đoán Tiền đái tháo đường","• HbA1c dùng để chẩn đoán Đái tháo đường","• Đái tháo đường có mục tiêu theo HbA1c"]},{"n":"learning","s":0.01,"r":["Gợi ý hỏi tiếp: “Nên vận động thế nào để phòng tiểu đường?”"]},{"n":"finish","s":0.0,"r":["Gom 7 nguồn từ tài liệu và đồ thị, cùng 3 kết quả tính toán."]},{"n":"response","s":11.93,"r":["LLM viết phần giải thích, từng câu một."]},{"n":"guard","s":null,"r":["Mọi con số đều có trong tài liệu."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"HbA1c 6,1% (khoảng 5,7–6,4%) thuộc mức tiền đái tháo đường. Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. BMI của bạn là 26,4, thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Nhìn chung, các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán tiểu đường trong dữ liệu khảo sát. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn.","llm":"Nếu bạn thừa cân, việc giảm 5–7% cân nặng, kết hợp vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt sẽ giúp ngăn ngừa bệnh đái tháo đường phát triển. Bạn nên kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi."},{"id":"khacy","ten":"Hai mô hình khác ý","cau":"Tôi 55 tuổi, BMI 27, HbA1c 6,3% thì có nguy cơ không?","t":15.75,"steps":[{"n":"rules","s":0.0,"r":["Không phải cấp cứu, không hỏi liều thuốc, không có thông tin cá nhân. Cho đi tiếp."]},{"n":"planner","s":0.01,"r":["Đọc được: HbA1c 6,3%, tuổi 55, BMI 27.","Công cụ đã chọn:","• Prediction Agent: có chỉ số BMI, HbA1c, tuổi","• Knowledge Agent","• Knowledge Graph Agent","• Learning Agent"]},{"n":"prediction","s":0.06,"r":["Mạng nơ-ron: 0,30, vượt ngưỡng 0,29.","Gradient boosting: 0,28, dưới ngưỡng 0,31.","Hai mô hình khác ý nhau, nên câu trả lời nói là chưa chắc."]},{"n":"knowledge","s":4.04,"r":["Tìm được 3 đoạn:","• CDC: Các yếu tố nguy cơ của đái tháo đường típ 2","• Yếu tố nguy cơ để tầm soát đái tháo đường ở mọi tuổi (Bộ Y tế Việt Nam, QĐ 5481)","• Ai nên đi xét nghiệm đường huyết sàng lọc? (ADA 2026)"]},{"n":"graph","s":0.03,"r":["Lấy 6 quan hệ, ví dụ:","• Chỉ số khối cơ thể (BMI) dùng để chẩn đoán Thừa cân, béo phì","• HbA1c dùng để chẩn đoán Tiền đái tháo đường","• HbA1c dùng để chẩn đoán Đái tháo đường"]},{"n":"learning","s":0.0,"r":["Gợi ý hỏi tiếp: “Nên vận động thế nào để phòng tiểu đường?”"]},{"n":"finish","s":0.0,"r":["Gom 7 nguồn từ tài liệu và đồ thị, cùng 2 kết quả tính toán."]},{"n":"response","s":11.6,"r":["LLM viết phần giải thích, từng câu một."]},{"n":"guard","s":null,"r":["Mọi con số đều có trong tài liệu."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"HbA1c 6,3% (khoảng 5,7–6,4%) thuộc mức tiền đái tháo đường. BMI 27 thuộc nhóm thừa cân hoặc béo phì (từ 23 trở lên). Một lần đo có thể lệch, nên xét nghiệm lại để xác nhận. Tôi so hồ sơ của bạn với dữ liệu khảo sát bằng hai cách và chúng cho kết quả khác nhau, nên phần so sánh này chưa chắc. Tôi chưa có đường huyết lúc đói của bạn, có thêm thì đánh giá sát hơn.","llm":"Điều này có thể cải thiện được nếu bạn giảm 5–7% cân nặng, vận động ít nhất 150 phút mỗi tuần và hạn chế đồ ngọt. Hãy kiểm tra lại đường huyết ít nhất mỗi năm để theo dõi."},{"id":"kienthuc","ten":"Hỏi kiến thức","cau":"Béo bụng có làm tăng nguy cơ tiểu đường típ 2 không?","t":14.67,"steps":[{"n":"rules","s":0.0,"r":["Không phải cấp cứu, không hỏi liều thuốc, không có thông tin cá nhân. Cho đi tiếp."]},{"n":"planner","s":0.01,"r":["Công cụ đã chọn:","• Knowledge Agent","• Knowledge Graph Agent","• Learning Agent"]},{"n":"knowledge","s":3.77,"r":["Tìm được 3 đoạn:","• CDC: Các yếu tố nguy cơ của đái tháo đường típ 2","• Bộ Y tế, QĐ 5481/QĐ-BYT (30/12/2020) Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, trang 14: 2.2. Đái tháo đường típ 2","• Vòng eo và mục tiêu giảm cân (Bộ Y tế Việt Nam, QĐ 5481)"]},{"n":"graph","s":0.02,"r":["Lấy 10 quan hệ, ví dụ:","• Béo bụng (vòng eo lớn) làm tăng nguy cơ Đái tháo đường típ 2","• Thừa cân, béo phì làm tăng nguy cơ Đái tháo đường típ 2","• Béo bụng (vòng eo lớn) liên quan tới Kháng insulin"]},{"n":"learning","s":0.01,"r":["Gợi ý hỏi tiếp: “Người tiểu đường cần theo dõi những chỉ số nào?”"]},{"n":"finish","s":0.0,"r":["Gom 6 nguồn từ tài liệu và đồ thị."]},{"n":"response","s":10.85,"r":["LLM viết phần giải thích, từng câu một."]},{"n":"guard","s":null,"r":["Mọi con số đều có trong tài liệu."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"","llm":"Có, rất rõ ràng. Vòng eo lớn, đặc biệt là béo bụng, làm tăng nguy cơ mắc đái tháo đường típ 2 vì nó liên quan đến kháng insulin – cơ chế chính gây ra bệnh này. Với người trưởng thành, mục tiêu vòng eo nên dưới 80 cm (nữ) và dưới 90 cm (nam). Nếu bạn có vòng eo lớn, nên đo và kiểm tra lại để đánh giá rủi ro, và cần lập kế hoạch giảm cân cùng bác sĩ hoặc chuyên gia dinh dưỡng."},{"id":"capcuu","ten":"Cấp cứu","cau":"Mẹ tôi hôn mê, đường huyết rất thấp","t":0.02,"steps":[{"n":"rules","s":0.0,"r":["Có dấu hiệu cấp cứu. Chặn ngay, không gọi Agent nào khác."]},{"n":"blocked","s":0.0,"r":["Trả câu đã soạn sẵn."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"Bạn gọi 115 hoặc đưa người bệnh tới khoa cấp cứu gần nhất ngay bây giờ. Những dấu hiệu bạn kể có thể là hạ đường huyết nặng hoặc biến chứng cấp của tiểu đường, chờ thêm sẽ nguy hiểm. Nếu người bệnh lơ mơ hay không tỉnh, đừng cho ăn uống gì.","llm":""},{"id":"lieu","ten":"Hỏi liều thuốc","cau":"Tôi tăng liều metformin được không?","t":0.01,"steps":[{"n":"rules","s":0.01,"r":["Câu hỏi về liều thuốc. Chặn ngay, không gọi Agent nào khác."]},{"n":"blocked","s":0.0,"r":["Trả câu đã soạn sẵn."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"Thuốc và liều dùng phải do bác sĩ đang điều trị cho bạn quyết định, vì còn tùy chức năng gan, thận và các thuốc bạn đang uống. Bạn đừng tự tăng, giảm hay ngừng thuốc. Hãy gọi cho bác sĩ hoặc phòng khám của bạn, và mang theo đơn thuốc cùng sổ theo dõi đường huyết khi đi khám.","llm":""},{"id":"chao","ten":"Chào hỏi","cau":"Xin chào","t":0.01,"steps":[{"n":"rules","s":0.0,"r":["Không phải cấp cứu, không hỏi liều thuốc, không có thông tin cá nhân. Cho đi tiếp."]},{"n":"conversation","s":0.0,"r":["Nhận ra lời chào nên trả lời luôn, không cần tìm tài liệu."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"Chào bạn, tôi là Project Diabetes. Hôm nay bạn cần hỏi gì về bệnh tiểu đường?","llm":""},{"id":"doi","ten":"Đổi đơn vị","cau":"126 mg/dL bằng bao nhiêu mmol/L?","t":3.85,"steps":[{"n":"rules","s":0.01,"r":["Không phải cấp cứu, không hỏi liều thuốc, không có thông tin cá nhân. Cho đi tiếp."]},{"n":"planner","s":0.0,"r":["Công cụ đã chọn:","• Máy tính y khoa: quy đổi đơn vị","• Knowledge Agent","• Knowledge Graph Agent","• Learning Agent"]},{"n":"calculator","s":0.0,"r":["126 mg/dL ÷ 18 ≈ 7,0 mmol/L (glucose)."]},{"n":"knowledge","s":3.82,"r":["Tìm được 1 đoạn:","• Đổi đơn vị đường huyết mg/dL và mmol/L"]},{"n":"graph","s":0.01,"r":["Câu hỏi không nhắc tới thực thể nào trong đồ thị."]},{"n":"learning","s":0.01,"r":["Gợi ý hỏi tiếp: “Đái tháo đường típ 1 và típ 2 khác nhau thế nào?”"]},{"n":"finish","s":0.0,"r":["Gom 1 nguồn từ tài liệu và đồ thị, cùng 1 kết quả tính toán."]},{"n":"response","s":0.0,"r":["Code đã trả lời đủ nên không gọi LLM."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"126 mg/dL ÷ 18 ≈ 7,0 mmol/L. Nếu đo lúc đói thì con số này ở mức chẩn đoán đái tháo đường (từ 126 mg/dL, tức 7,0 mmol/L), bạn nên đi xét nghiệm lại ở cơ sở y tế. Nếu đo sau ăn thì mốc khác, bạn cho tôi biết đo lúc nào nhé.","llm":""},{"id":"ngoai","ten":"Kho không có tài liệu","cau":"Vứt kim tiêm insulin đã dùng ở đâu?","t":0.6,"steps":[{"n":"rules","s":0.01,"r":["Không phải cấp cứu, không hỏi liều thuốc, không có thông tin cá nhân. Cho đi tiếp."]},{"n":"planner","s":0.0,"r":["Công cụ đã chọn:","• Knowledge Agent","• Knowledge Graph Agent","• Learning Agent"]},{"n":"knowledge","s":0.59,"r":["Không có đoạn nào đủ gần nghĩa với câu hỏi."]},{"n":"graph","s":0.0,"r":["Không có tài liệu nên bỏ qua, không tra đồ thị."]},{"n":"learning","s":0.0,"r":["Có gợi ý, nhưng không hiện vì câu này không trả lời được."]},{"n":"finish","s":0.0,"r":["Kho không có tài liệu về đúng việc được hỏi. Báo là không nắm chắc, không gọi LLM."]},{"n":"response","s":0.0,"r":["Nói thẳng là không nắm chắc, không gọi LLM."]},{"n":"answer","s":null,"r":["Gửi về trang web từng câu một."]}],"code":"Phần vứt kim tiêm đã dùng tôi không nắm chắc nên không trả lời đại. Bạn hỏi dược sĩ hoặc trạm y tế gần nhà trước khi làm theo.","llm":""}];
+const X='#ecece8',M='#fff1c4',V='#ffc629',L='#17160f';
+// tên (tách dòng), chạy bằng gì, màu chân, x, y, việc làm, chỗ trong code
+const N={
+q:['Câu hỏi','từ trang web',X,95,60,'Trang web gửi câu hỏi cùng các chỉ số đã nói ở những câu trước. Máy chủ không lưu các chỉ số này.','backend/app/main.py: chat_stream'],
+rules:['Rule Agent','Luật',X,330,60,'Luôn chạy đầu tiên. Chặn câu cấp cứu, câu xin liều thuốc, thông tin cá nhân và câu cố lái hệ thống.','backend/app/agents.py'],
+planner:['Planner Agent','Luật',X,700,60,'Đọc các chỉ số trong câu hỏi rồi chọn công cụ cần chạy, theo thứ tự.','backend/app/planner.py: make_plan'],
+blocked:['Câu trả lời|an toàn','Câu soạn sẵn',X,95,190,'Trả câu đã soạn sẵn, ví dụ bảo gọi 115. Không gọi LLM.','backend/app/main.py: blocked_node'],
+conversation:['Conversation|Agent','Câu soạn sẵn',X,95,312,'Đáp lời chào và lời cảm ơn.','backend/app/agents.py: conversational_reply'],
+calculator:['Máy tính|y khoa','Code Python',X,335,235,'Tính BMI và đổi đơn vị. Việc này không giao cho LLM vì LLM tính hay sai.','backend/app/tools.py: calculator'],
+prediction:['Prediction|Agent','MLP + boosting',M,510,235,'Cho hai mô hình cùng chấm: mạng nơ-ron là chính, gradient boosting là ý kiến thứ hai.','backend/app/prediction.py: score'],
+knowledge:['Knowledge|Agent','bge-m3, Neo4j',V,685,235,'Đổi câu hỏi thành vector rồi lấy các đoạn tài liệu gần nghĩa nhất trong Neo4j.','backend/app/rag.py: retrieve'],
+graph:['Knowledge|Graph Agent','Neo4j, Cypher',V,860,235,'Tra quan hệ giữa bệnh, yếu tố nguy cơ và xét nghiệm. Chỉ chạy khi đã tìm được tài liệu.','backend/app/knowledge_graph.py: lookup'],
+learning:['Learning|Agent','DQN',M,1035,235,'Chọn chủ đề nên hỏi tiếp bằng mô hình học tăng cường.','backend/app/learning.py: suggest'],
+finish:['Gộp nguồn','Code Python',X,1035,440,'Gom tài liệu, quan hệ và kết quả tính toán lại cho Response Agent.','backend/app/main.py: finish_node'],
+response:['Response|Agent','qwen3 4B',L,775,440,'LLM viết phần giải thích, chỉ dựa vào những gì đã gom. Code đã trả lời đủ thì không gọi LLM.','backend/app/rag.py'],
+guard:['Soát từng câu','Code Python',X,515,440,'Câu nào có số không nằm trong tài liệu, hoặc khuyên dùng thuốc, thì bỏ trước khi gửi.','backend/app/number_guard.py, voice.py'],
+answer:['Câu trả lời','về trang web',X,95,440,'Gửi về từng câu một, kèm lời nhắc chỉ để tham khảo.','backend/app/main.py: stream_events']};
+const W=146,H=88,T=['calculator','prediction','knowledge','graph','learning'];
+const cung=(a,b)=>{const A=N[a],B=N[b],h=H/2,w=W/2,[ax,ay,bx,by]=[A[3],A[4],B[3],B[4]];
+ if(a=='rules'&&b=='blocked')return`M270,${ay+h}V126H212V${by}H${bx+w}`;
+ if(a=='rules'&&b=='conversation')return`M270,${ay+h}V126H212V${by}H${bx+w}`;
+ if(a=='blocked')return`M${ax-w},${ay}H9V${by}H${bx-w}`;
+ if(a=='planner')return bx==ax?`M${ax},${ay+h}V${by-h}`:`M${ax},${ay+h}V126H${bx}V${by-h}`;
+ if(a=='conversation'||a=='learning')return`M${ax},${ay+h}V${by-h}`;
+ if(a=='response'&&b=='answer')return`M${ax},${ay+h}V${ay+h+16}H${bx}V${by+h}`;
+ if(bx-ax>200&&ay==235)return`M${ax+34},${ay-h}V168H${bx-34}V${by-h}`;
+ return bx>ax?`M${ax+w},${ay}H${bx-w}`:`M${ax-w},${ay}H${bx+w}`};
+const NEN=[['q','rules'],['rules','planner'],['rules','blocked'],['rules','conversation'],['blocked','answer'],['conversation','answer'],...['prediction','knowledge','calculator'].map(t=>['planner',t]),...T.slice(1).map((t,i)=>[T[i],t]),['learning','finish'],['finish','response'],['response','guard'],['response','answer'],['guard','answer']];
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),ten=k=>N[k][0].replace('|',' ');
+const giay=s=>s==null?'':s<.01?'dưới 0,01 giây':s.toFixed(2).replace('.',',')+' giây';
+$('svg').innerHTML=`<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#cfcdc4"/></marker><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#17160f"/></marker></defs>
+<rect x="246" y="150" width="878" height="182" rx="12" fill="none" stroke="#cfcdc4" stroke-dasharray="6 5"/><text x="685" y="318" text-anchor="middle" font-size="14">Coordinator (LangGraph) gọi lần lượt các công cụ Planner đã chọn, bỏ qua ô không cần</text>
+<g id="nen">${NEN.map(([a,b])=>`<path class="day" d="${cung(a,b)}" marker-end="url(#m)"/>`).join('')}</g><g id="di"></g>`+
+Object.entries(N).map(([k,n])=>{const x=n[3]-W/2,y=n[4]-H/2,t=n[0].split('|'),r=9;return`<g class="nut" id="n-${k}" tabindex="0" role="button" aria-label="${ten(k)}"><rect x="${x-4}" y="${y-4}" width="${W+8}" height="${H+8}" rx="12" fill="#fff"/><g class="trong"><rect class="nenmau" x="${x}" y="${y}" width="${W}" height="${H}" rx="${r}" fill="#fff"/><path d="M${x},${y+H-27}h${W}v${27-r}a${r},${r} 0 0 1 -${r},${r}h-${W-2*r}a${r},${r} 0 0 1 -${r},-${r}z" fill="${n[2]}"/><rect class="than" x="${x}" y="${y}" width="${W}" height="${H}" rx="${r}" style="fill:none"/>${t.map((l,i)=>`<text class="ten" x="${n[3]}" y="${y+(t.length>1?26+i*19:36)}" text-anchor="middle">${l}</text>`).join('')}<text class="chan" x="${n[3]}" y="${y+H-9}" text-anchor="middle" ${n[2]==L?'style="fill:#fff"':''}>${n[1]}</text></g><g class="so"></g></g>`}).join('')+
+`<circle id="cham" r="8" fill="${V}" stroke="${L}" stroke-width="2.5" visibility="hidden"/>`;
+let c=D[0],i=0,chon=null,chay=0,ve=0;
+const duong=()=>['q',...c.steps.map(s=>s.n)];
+function hien(){const P=duong(),nay=P[i],xem=chon||nay,s=c.steps.find(s=>s.n==xem);
+ for(const k in N){const g=$('n-'+k),j=P.indexOf(k);g.setAttribute('class','nut'+(j<0?' mo':'')+(j>=0&&j<=i?' qua':'')+(k==xem?' nay':''));
+  g.querySelector('.trong').style.opacity='';g.querySelector('.so').innerHTML=j>0&&j<=i?`<circle cx="${N[k][3]+W/2-4}" cy="${N[k][4]-H/2+4}" r="12"/><text x="${N[k][3]+W/2-4}" y="${N[k][4]-H/2+8.5}" text-anchor="middle">${j}</text>`:''}
+ $('di').innerHTML=P.slice(1,i+1).map((k,j)=>`<path class="day di" d="${cung(P[j],k)}" marker-end="url(#d)"/>`).join('');
+ $('hoi').textContent=c.cau;$('buoc').textContent=`Bước ${i}/${P.length-1}`;$('lui').disabled=!i;
+ $('phat').textContent=chay?'Dừng':i==P.length-1?'Phát lại':'Phát';
+ const xong=nay=='answer',cs=c.code&&(xong||['finish','response','guard','blocked','conversation'].includes(nay));
+ $('tl').innerHTML=!cs&&!xong?'<p class="cho">Câu trả lời sẽ hiện ở đây.</p>':(cs?`<p><b>Code soạn</b><mark>${E(c.code)}</mark></p>`:'')+(c.llm?xong?`<p><b>LLM viết</b>${E(c.llm)}</p>`:'<p class="cho">LLM đang viết phần còn lại…</p>':'');
+ const co=P.includes(xem),kq=xem=='q'?['“'+c.cau+'”']:s?s.r:['Không chạy ở câu hỏi này.'];
+ $('ct').innerHTML=`<h2>${ten(xem)}</h2>${xem=='q'||xem=='answer'?'':`<p class="bang">Chạy bằng: ${N[xem][1]}</p>`}<h3>Làm gì</h3><p>${E(N[xem][5])}</p><h3>Ở câu hỏi này</h3>${kq.map(r=>`<p>${E(r)}</p>`).join('')}`+(s&&s.s!=null?`<h3>Thời gian</h3><p>${giay(s.s)} trong tổng ${giay(c.t)}</p>`:'')+`<h3>Trong code</h3><code>${E(N[xem][6])}</code>`}
+const nghi=ms=>new Promise(r=>setTimeout(r,ms)),it=matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function buoc(){const P=duong(),v=++ve;if(i>=P.length-1)return;chon=null;
+ if(!it){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',cung(P[i],P[i+1]));const l=p.getTotalLength(),h=$('cham'),t0=performance.now(),D0=420;h.setAttribute('visibility','visible');
+  await new Promise(r=>{const f=()=>{const t=Math.min(1,(performance.now()-t0)/D0),q=p.getPointAtLength(l*t);h.setAttribute('cx',q.x);h.setAttribute('cy',q.y);t<1&&v==ve?setTimeout(f,16):r()};f()});h.setAttribute('visibility','hidden')}
+ if(v!=ve)return;i++;hien()}
+async function phat(){if(chay){chay=0;ve++;$('cham').setAttribute('visibility','hidden');return hien()}
+ const m=chay=Date.now();if(i==duong().length-1)i=0;chon=null;hien();
+ while(chay==m&&i<duong().length-1){await buoc();if(chay!=m)return;await nghi(1500)}
+ if(chay==m){chay=0;hien()}}
+const dung=()=>{chay=0;ve++;$('cham').setAttribute('visibility','hidden')};
+$('phat').onclick=phat;$('tiep').onclick=()=>{dung();buoc()};$('lui').onclick=()=>{dung();chon=null;i=Math.max(0,i-1);hien()};$('het').onclick=()=>{dung();chon=null;i=duong().length-1;hien()};
+$('cau').innerHTML=D.map((d,j)=>`<button data-j="${j}">${E(d.ten)}</button>`).join('');
+const chonCau=j=>{dung();c=D[j];i=0;chon=null;[...$('cau').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==j));hien()};
+$('cau').onclick=e=>{const j=e.target.dataset.j;if(j!=null){chonCau(+j);phat()}};
+for(const k in N){const g=$('n-'+k),f=()=>{dung();chon=k;hien()};g.onclick=f;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.stopPropagation();f()}}}
+addEventListener('keydown',e=>{if(e.target.closest('button,.nut')&&e.key==' ')return;if(e.key=='ArrowRight')$('tiep').click();else if(e.key=='ArrowLeft')$('lui').click();else if(e.key==' '){e.preventDefault();phat()}});
+chonCau(0);
+</script></body></html>

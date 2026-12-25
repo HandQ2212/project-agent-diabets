@@ -244,10 +244,23 @@ def retrieve(question: str, top_k: int = 3, threshold: float | None = None,
         log.exception(f"Error during RAG retrieval: {exc}")
         raise
 
+# Câu đã đủ ý thì tìm bằng chính nó. Nhờ LLM viết lại, "Vứt kim tiêm insulin đã dùng ở đâu?" từng bị kéo về câu hỏi trước, khớp nhầm
+# tài liệu insulin chung rồi LLM tự nghĩ ra cách vứt kim; cũng câu đó mà hỏi ở cuộc trò chuyện mới thì hệ thống nói đúng là không chắc.
+_NAMES_TOPIC = re.compile(r'\b(?:insulin|metformin|tieu duong|dai thao duong|duong huyet|duong mau|hba1c|huyet ap)\b')
+_LEANS_ON_BEFORE = re.compile(r'\b(?:the con|con|vay|the thi|thi sao|the a|no|do|nay|kia|ay|tren|vua roi|luc nay|truoc do|nhu the|nhu vay|tiep|'
+                              r'cai nao|loai nao|toi|minh|em|bang)\b|\d')
+
+
+def stands_alone(question: str) -> bool:
+    """Câu nêu rõ chủ đề, không trỏ về câu trước và không nói về chỉ số của người hỏi."""
+    q = strip_diacritics(question.lower())
+    return len(q.split()) >= 6 and bool(_NAMES_TOPIC.search(q)) and not _LEANS_ON_BEFORE.search(q)
+
+
 # Viết lại câu hỏi tiếp nối dựa trên các câu hỏi trước để phục vụ truy xuất.
 def standalone_question(question: str, history: list[dict]) -> str:
     """Rewrite follow-ups for retrieval, with a bounded local conversation context."""
-    if not history:
+    if not history or stands_alone(question):
         return question
     prior_users = [message['content'] for message in history if message.get('role') == 'user'][-3:]
     if not prior_users:
@@ -444,7 +457,7 @@ UNSURE_REPLY = 'Phần này tôi không nắm chắc nên không trả lời đ�
 
 # Kho chỉ có tài liệu về huyết áp CAO. Tìm theo nghĩa vẫn ra các đoạn đó cho câu hỏi về huyết áp THẤP, rồi LLM suy ngược lại
 # ("huyết áp thấp không nguy hiểm như huyết áp cao"). Hỏi việc nào thì phải có đoạn nói đúng việc đó mới trả lời.
-CARRY, STORE = 'mang thuốc khi đi xa', 'cất giữ thuốc'
+CARRY, STORE, DISCARD = 'mang thuốc khi đi xa', 'cất giữ thuốc', 'vứt kim tiêm đã dùng'
 _MEDICINE = r'\b(?:insulin|metformin|but tiem|thuoc(?! la\b))'
 _MUST_MENTION = (
     ('huyết áp thấp', re.compile(r'\bhuyet ap (?:(?!cao\b)\w+ ){0,4}?(?:thap|tut)\b|\btut huyet ap\b'),
@@ -454,6 +467,8 @@ _MUST_MENTION = (
      re.compile(r'máy\s+bay|chuyến\s+bay|hành\s+lý|du\s+lịch|đi\s+xa', re.IGNORECASE)),
     (STORE, re.compile(rf'(?=.*{_MEDICINE})(?=.*\b(?:bao quan|cat giu|tu lanh|ngan (?:mat|da)|nhiet do phong|de (?:o )?(?:dau|ngoai))\b)'),
      re.compile(r'bảo\s+quản|tủ\s+lạnh|ngăn\s+(?:mát|đá)|nhiệt\s+độ\s+phòng', re.IGNORECASE)),
+    (DISCARD, re.compile(r'(?=.*\b(?:kim(?! cuong| loai)|but tiem|ong tiem|vat sac nhon)\b)(?=.*\b(?:vut|vat bo|thai bo|xu ly|tieu huy|bo (?:di|vao|o|dau|thung|rac))\b)'),
+     re.compile(r'vật\s+sắc\s+nhọn|rác\s+(?:thải\s+)?y\s+tế|(?:vứt|vất|thải)\s+(?:bỏ\s+)?kim', re.IGNORECASE)),
 )
 
 
@@ -468,6 +483,8 @@ def uncovered_reply(topic: str) -> str:
     if topic in (CARRY, STORE):
         return (f'Phần {topic} tôi không nắm chắc nên không trả lời đại. Bạn xem tờ hướng dẫn trong hộp thuốc, '
                 'hoặc hỏi dược sĩ hay bác sĩ đang điều trị trước khi làm theo.')
+    if topic == DISCARD:
+        return f'Phần {topic} tôi không nắm chắc nên không trả lời đại. Bạn hỏi dược sĩ hoặc trạm y tế gần nhà trước khi làm theo.'
     return f'Phần về {topic} tôi không nắm chắc nên không trả lời đại. Bạn nên hỏi bác sĩ, và đi khám sớm nếu đang thấy mệt, choáng hoặc chóng mặt.'
 
 

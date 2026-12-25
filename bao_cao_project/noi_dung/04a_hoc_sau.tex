@@ -64,6 +64,12 @@ Hồi quy logistic & 0,945 & 0,944\\\bottomrule
 \end{tabular}\end{table}
 Mạng nơ-ron chỉ nhỉnh hơn hồi quy logistic khoảng 0,01 và ngang gradient boosting. Lý do nằm ở đầu vào: đường huyết và HbA1c là chính hai xét nghiệm bác sĩ dùng để chẩn đoán. Có hai con số đó thì mô hình nào cũng làm tốt, và điểm cao không có nghĩa là mô hình phát hiện được bệnh còn ẩn.
 
+Hình~\ref{fig:sosanh} đặt các mô hình bốn chỉ số cạnh nhau. Khi huấn luyện, MLP và CNN lên gần cùng một mức. Trên tập kiểm tra, ba mô hình có F1 không cách xa nhau nhưng sai theo kiểu khác nhau: gradient boosting ít báo nhầm nhất (74 người) mà bỏ sót nhiều nhất (119 người), còn MLP bỏ sót ít nhất (87 người). Với sàng lọc bệnh, bỏ sót đáng ngại hơn báo nhầm, nên kiểu sai của MLP hợp với vai trò mô hình chính hơn.
+\begin{figure}[H]\centering
+\caption{So sánh các mô hình bốn chỉ số khi huấn luyện và trên tập kiểm tra 2021--2023}\label{fig:sosanh}
+\includegraphics[width=\linewidth]{17_so_sanh_mo_hinh.png}
+\end{figure}
+
 \subsubsection{Khi người dùng thiếu một xét nghiệm}
 Bản đầu của mô hình đòi đủ bốn chỉ số. Người hỏi thường chỉ có một tờ kết quả, nên mô hình hay phải đứng ngoài. Bản hiện tại nhận thêm hai cờ cho biết đường huyết hay HbA1c đang thiếu, và học trên 29.650 người có ít nhất một xét nghiệm thay vì 14.246 người có đủ cả hai. Mỗi tình huống có ngưỡng riêng.
 \begin{table}[H]\centering

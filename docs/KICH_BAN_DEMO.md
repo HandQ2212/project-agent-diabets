@@ -4,7 +4,7 @@
 
 ## Trước khi thầy gọi (làm sớm 10 phút)
 
-1. Cắm sạc. Mở Docker Desktop, đợi biểu tượng hết quay. Mở Ollama.
+1. Cắm sạc. Mở Docker Desktop, đợi biểu tượng hết quay. Ollama cài bằng Homebrew nên tự chạy nền, không có app để mở. Kiểm tra bằng `curl localhost:11434/api/version`, ra số phiên bản là được.
 2. Trong thư mục dự án chạy lệnh dưới, đợi khoảng nửa phút:
 
    ```sh
@@ -12,11 +12,12 @@
    ```
 
 3. Chạy `docker compose ps`. Cả năm dòng phải ghi `healthy`.
-4. Mở sẵn bốn thứ theo thứ tự:
+4. Mở sẵn năm thứ theo thứ tự:
    - Tab 1: trang người dùng http://localhost:8090
    - Tab 2: trang quản lý http://localhost:8091, đăng nhập sẵn (mật khẩu ở dòng `ADMIN_PASSWORD` trong `.env`)
    - Tab 3: Neo4j http://localhost:7474, đăng nhập sẵn (`NEO4J_USER`, `NEO4J_PASSWORD` trong `.env`)
-   - VS Code, mở thư mục dự án và file này
+   - Sơ đồ Agent: mở file `docs/so_do_agent.html` bằng trình duyệt, chạy được cả khi mất mạng
+   - VS Code: bấm đúp file `docs/mo_code.command`, mười file code mở sẵn đúng dòng (bấm Trust nếu được hỏi). File `.env` đã được ẩn khỏi cây thư mục
 5. Hỏi thử một câu bất kỳ ở tab 1. Câu đầu tiên mất hơn 20 giây vì máy phải nạp mô hình, các câu sau nhanh hơn.
 6. Đóng file `.env` trước khi chiếu màn hình.
 
@@ -45,7 +46,7 @@
 | Gợi ý chủ đề (Learning Agent) | "DQN gợi ý hỏi tiếp về vận động." |
 | Viết câu trả lời (Response Agent) | "Tới đây mới dùng LLM để viết. Viết xong còn soát từng con số." |
 
-**Nếu thầy muốn xem code:** đồ thị nối các Agent ở [main.py:582](../backend/app/main.py:582), chỗ chọn bước tiếp theo ở [main.py:519](../backend/app/main.py:519), trạng thái dùng chung ở [agents.py:13](../backend/app/agents.py:13).
+**Nếu thầy muốn xem code:** đồ thị nối các Agent ở [main.py:582](../backend/app/main.py#L582), chỗ chọn bước tiếp theo ở [main.py:519](../backend/app/main.py#L519), trạng thái dùng chung ở [agents.py:13](../backend/app/agents.py#L13).
 
 ## Bước 3. Nhớ câu trước (30 giây, vẫn cuộc trò chuyện đó)
 
@@ -81,7 +82,7 @@
 
 **Nói:** "Cấp cứu và liều thuốc em không cho LLM trả lời. Luật chặn trước, gõ không dấu cũng nhận ra. Điểm yếu là luật chỉ bắt được cách nói đã liệt kê."
 
-**Code:** [agents.py:62](../backend/app/agents.py:62).
+**Code:** [agents.py:83](../backend/app/agents.py#L83).
 
 ## Bước 6. Đồ thị tri thức (1 phút 30, tab 3)
 
@@ -109,7 +110,7 @@ RETURN c.name, collect(t.name)
 
 **Nói:** "Neo4j làm hai việc: giữ vector để tìm tài liệu và giữ đồ thị để tra quan hệ. Câu cuối đi qua nhiều quan hệ, tìm bằng từ khoá không làm được."
 
-**Code:** tìm bằng vector ở [rag.py:189](../backend/app/rag.py:189), tra đồ thị ở [knowledge_graph.py:168](../backend/app/knowledge_graph.py:168).
+**Code:** tìm bằng vector ở [rag.py:189](../backend/app/rag.py#L189), tra đồ thị ở [knowledge_graph.py:168](../backend/app/knowledge_graph.py#L168).
 
 ## Bước 7. Thêm một PDF, hệ thống biết thêm ngay (2 phút, tab 2)
 
@@ -131,7 +132,7 @@ RETURN c.name, collect(t.name)
 
 **Nói:** "Đây là mạng CNN một chiều, đọc 15 chỉ số, học trên khảo sát NHANES 2005 đến 2018 và kiểm tra trên đợt 2021 đến 2023, ROC-AUC 0,958. Mô hình chỉ nói hồ sơ giống nhóm đã được chẩn đoán hay không, không phải chẩn đoán bệnh."
 
-**Code:** CNN ở [nhanes15.py:19](../backend/app/nhanes15.py:19), MLP dùng trong chat ở [nhanes15.py:34](../backend/app/nhanes15.py:34). Quá trình huấn luyện xem ở `notebooks/training/04_NHANES_15_Chi_So.ipynb`.
+**Code:** CNN ở [nhanes15.py:19](../backend/app/nhanes15.py#L19), MLP dùng trong chat ở [nhanes15.py:34](../backend/app/nhanes15.py#L34). Quá trình huấn luyện xem ở `notebooks/training/04_CNN_15_Chi_So.ipynb`.
 
 ## Bước 9. Học tăng cường (30 giây, tab 2)
 
@@ -151,14 +152,14 @@ Bước 2, bước 5 (câu hôn mê) và bước 7.
 
 | Thầy hỏi | Mở |
 |---|---|
-| Agent nối với nhau ở đâu? | [main.py:582](../backend/app/main.py:582) |
-| Planner chọn công cụ thế nào? | [planner.py:43](../backend/app/planner.py:43) |
-| Mô hình được gọi ở đâu? | [main.py:400](../backend/app/main.py:400), rồi [prediction.py:127](../backend/app/prediction.py:127) |
-| Prompt cho LLM? | [rag.py:313](../backend/app/rag.py:313) |
-| Chống LLM bịa số? | [number_guard.py:246](../backend/app/number_guard.py:246) |
-| So chỉ số với ngưỡng? | [tools.py:321](../backend/app/tools.py:321) |
-| Không có tài liệu thì sao? | [rag.py:449](../backend/app/rag.py:449) |
-| DQN nằm đâu? | [learning.py:56](../backend/app/learning.py:56) |
+| Agent nối với nhau ở đâu? | [main.py:582](../backend/app/main.py#L582) |
+| Planner chọn công cụ thế nào? | [planner.py:43](../backend/app/planner.py#L43) |
+| Mô hình được gọi ở đâu? | [main.py:400](../backend/app/main.py#L400), rồi [prediction.py:127](../backend/app/prediction.py#L127) |
+| Prompt cho LLM? | [rag.py:326](../backend/app/rag.py#L326) |
+| Chống LLM bịa số? | [number_guard.py:246](../backend/app/number_guard.py#L246) |
+| So chỉ số với ngưỡng? | [tools.py:339](../backend/app/tools.py#L339) |
+| Không có tài liệu thì sao? | [rag.py:475](../backend/app/rag.py#L475) |
+| DQN nằm đâu? | [learning.py:56](../backend/app/learning.py#L56) |
 | File Cypher? | `knowledge/knowledge_graph.cypher` |
 
 Câu hỏi lý thuyết và số liệu xem [BAO_VE_DO_AN.md](BAO_VE_DO_AN.md).
@@ -168,7 +169,7 @@ Câu hỏi lý thuyết và số liệu xem [BAO_VE_DO_AN.md](BAO_VE_DO_AN.md).
 | Thấy gì | Làm gì |
 |---|---|
 | Web không mở được | `docker compose ps`, thiếu dịch vụ nào thì chạy lại `docker compose up -d` |
-| Báo mô hình ngôn ngữ chưa chạy | Mở Ollama, tải lại trang |
+| Báo mô hình ngôn ngữ chưa chạy | Chạy `brew services restart ollama`, tải lại trang |
 | Trả lời quá lâu | Cứ nói tiếp về các bước đang chạy; câu cấp cứu, liều thuốc và lịch tập gần như không phải chờ |
 | Hỏng hẳn | Mở báo cáo, Chương 5 có ảnh từng trang và bảy kịch bản đã chạy |
 
@@ -178,4 +179,4 @@ Câu hỏi lý thuyết và số liệu xem [BAO_VE_DO_AN.md](BAO_VE_DO_AN.md).
 docker compose stop
 ```
 
-Rồi thoát Docker Desktop và Ollama cho máy nghỉ.
+Rồi thoát Docker Desktop cho máy nghỉ. Ollama để nguyên, không ai hỏi thì vài phút sau nó tự nhả mô hình khỏi bộ nhớ.

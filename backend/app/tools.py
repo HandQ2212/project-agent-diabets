@@ -215,8 +215,26 @@ _KNOWN = re.compile(_WHO + r' (da |dang )?(bi|mac) (benh )?(tieu duong|dai thao 
                     r'|dang dieu tri|dang uong thuoc|da duoc chan doan|dang tiem')
 
 
-def known_patient(question: str) -> bool:
+# "Tôi 52 tuổi, đường huyết 118, mẹ tôi bị tiểu đường": người mắc bệnh là mẹ, số đo là của người hỏi.
+_KIN = (r'\b(?:me|bo|ba|ong|vo|chong|bac|nguoi nha|(?:anh|chi|em) (?:trai|gai|ruot|ho|toi|minh)|con (?:trai|gai))'
+        r'(?: (?:cua|noi|ngoai|ruot|vo|chong|toi|minh|em)\b)*')
+_KIN_KNOWN = re.compile(_KIN + r' (?:da |dang |cung )*(?:(?:bi|mac) (?:benh )?(?:tieu duong|dai thao duong)|dieu tri|uong thuoc|duoc chan doan|tiem)\b')
+_OWN_BODY = re.compile(r'\b\d{1,3} ?tuoi\b|\bcao (?:\d|1 ?m)|\bnang \d|\bbmi\b')
+_OWN_WORDS = re.compile(r'\b(?:toi|minh|em) (?:(?:nam nay|hien|hien tai|thi|gio|cung|moi|vua|co) )*(?:\d{1,3} ?tuoi|cao \d|nang \d|bmi|hba1c|duong huyet|xet nghiem|di kham|(?:hay )?(?:khat|met))\b'
+                        r'|\bcua (?:toi|minh|em)\b')
+
+
+def _about_self(q: str) -> bool:
+    """Người hỏi kể số đo, tuổi, triệu chứng của chính mình (câu đã bỏ dấu)."""
+    kin = re.search(_KIN, q)
+    return bool(_OWN_BODY.search(q[:kin.start()] if kin else q) or _OWN_WORDS.search(re.sub(_KIN, ' nguoi than ', q)))
+
+
+def known_patient(question: str, also: str = '') -> bool:
+    """Người được hỏi về đã mắc bệnh chưa. `also`: các câu khác trong phiên, để biết số đo là của người hỏi hay của người nhà."""
     q = _fold(question)
+    if _KIN_KNOWN.search(q) and (_about_self(q) or also and _about_self(_fold(also))):
+        q = _KIN_KNOWN.sub(' nguoi than ', q)
     return bool(_KNOWN.search(q)) and not re.search(r'\b(co phai|phai chang|lieu|so|lo) .{0,12}\b(bi|mac)\b', q)
 
 
@@ -332,7 +350,7 @@ def read_levels(question: str, m: Measurements, before: str = '') -> Reading | N
         return _low_sugar(m.low, m)
     if PREGNANT.search(f'{_fold(before)} {q}'):
         return _pregnancy_reading(m.values['glucose'], m) if 'glucose' in m.values else None
-    known = known_patient(question) or known_patient(before)
+    known = known_patient(question, before) or known_patient(before, question)
     if m.after_meal is not None:
         return _after_meal_reading(m.after_meal, known)
     if known:

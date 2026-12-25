@@ -2,7 +2,7 @@
 
 Đây là dữ liệu [NHANES của CDC Hoa Kỳ](https://www.cdc.gov/nchs/nhanes/index.html), **không phải WHO STEPS và không phải dữ liệu Việt Nam**. Nhãn DIQ010 là câu trả lời đã từng được nhân viên y tế thông báo mắc đái tháo đường; không phải nhãn mắc mới. Hệ thống website hiện không sử dụng mô hình do notebook này tạo.
 
-- Notebook có mã đọc, xử lý, huấn luyện và đánh giá: `notebooks/NHANES_15_Chi_So.ipynb`.
+- Notebook có mã đọc, xử lý, huấn luyện và đánh giá: `notebooks/training/04_CNN_15_Chi_So.ipynb`.
 - Tệp gốc: `data/raw/nhanes/`, gồm 10 loại DEMO, DIQ, BMX, BPX, GLU, GHB, TCHOL, HDL, TRIGLY, BIOPRO cho hai chu kỳ 2015–2016 (`_I`) và 2017–2018 (`_J`). Không sửa dữ liệu XPT gốc.
 - Dữ liệu dẫn xuất đã chia: `data/raw/nhanes15_derived/{train,validation,test}.csv`; chứa mã SEQN công khai, PSU/tầng, 15 biến và nhãn. Các thư mục `data/raw` bị Git bỏ qua; không gửi lại microdata khi chưa xem điều kiện nguồn.
 - Artifact: `artifacts/nhanes15_notebook/` gồm trọng số CNN, scaler, Logistic Regression và `report.json`. Artifact bị Git bỏ qua, không được web nạp.

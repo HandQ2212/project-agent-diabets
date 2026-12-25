@@ -55,7 +55,7 @@ def make_plan(question: str, parsed: Measurements, values: dict[str, float], bef
     stated = [k for k in MODEL_INPUTS if k in parsed.values] + (['bmi'] if needs_bmi else [])
     asks_about_own_values = any(w in q for w in RISK_WORDS)
     # Mô hình học trên người lớn không phân biệt thai kỳ, và so "đã mắc bệnh chưa" với người đã mắc thì vô nghĩa.
-    fits_model = not PREGNANT.search(f'{_fold(before)} {q}') and not known_patient(question) and not known_patient(before)
+    fits_model = not PREGNANT.search(f'{_fold(before)} {q}') and not known_patient(question, before) and not known_patient(before, question)
     if fits_model and stated and {'glucose', 'hba1c'} & values.keys() and (asks_about_own_values or len(set(stated)) >= 3):
         steps.append('prediction')
         reasons['prediction'] = 'có chỉ số ' + ', '.join(sorted({'age': 'tuổi', 'bmi': 'BMI', 'glucose': 'glucose',

@@ -102,7 +102,7 @@ DQN học được cách chọn tốt nhất nhưng không hơn một luật đ�
 
 ## Huấn luyện lại
 
-11 notebook trong [notebooks/training](../notebooks/training/README.md) giữ nguyên kết quả đã chạy. Mô hình trên web được tạo bằng:
+13 notebook trong [notebooks/training](../notebooks/training/README.md) giữ nguyên kết quả đã chạy. Mô hình trên web được tạo bằng:
 
 ```sh
 python -m ml.train_nhanes_v3 --cross-cycles   # so bản mới với bản cũ trên từng đợt

@@ -20,3 +20,10 @@ def no_live_dqn(monkeypatch, request):
         return
     from backend.app import learning
     monkeypatch.setattr(learning, 'suggest', lambda covered, path, level='': (None, LEARNING_TRACE))
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limit():
+    """Các bài kiểm thử dùng chung một địa chỉ; chạy nhanh thì vượt 60 câu mỗi phút và nhận lỗi 429."""
+    from backend.app.limiter import limiter
+    limiter.requests.clear()

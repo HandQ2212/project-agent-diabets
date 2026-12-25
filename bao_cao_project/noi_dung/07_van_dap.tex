@@ -118,6 +118,15 @@ POST /api/predict
 \vdhoi{43}{Trình bày kiến trúc tổng thể của đồ án hệ đa Agent cho tiểu đường. Giải thích các thành phần chính và quan hệ giữa chúng. Vì sao em chọn hệ đa Agent thay vì kiến trúc một Agent?}
 \begin{vdtraloi}
 Có bốn tầng:
+\hinhvd{Bốn tầng của Project Diabetes}{%
+\begin{tikzpicture}[t/.style={vdo,minimum width=11.4cm,minimum height=1.15cm},n/.style={vdc,anchor=east}]
+\node[t] (1) at (0,0) {Trang người dùng (hỏi đáp) \quad|\quad Trang quản lý (tri thức, đồ thị, đánh giá)};
+\node[t,fill=nlXam] (2) at (0,-1.75) {FastAPI: nhận câu hỏi, gửi câu trả lời về từng câu một};
+\node[t,fill=nlNhat] (3) at (0,-3.5) {Coordinator điều phối: Rule, Conversation, Planner, Prediction, Knowledge,\\Knowledge Graph, Learning, Response Agent};
+\node[t,fill=nlVang] (4) at (0,-5.25) {Neo4j (tài liệu, đồ thị) \quad|\quad Ollama (LLM, embedding) \quad|\quad mô hình tự huấn luyện};
+\foreach \so/\ten in {1/{\bfseries Giao diện},2/{\bfseries API},3/{\bfseries Các Agent},4/{\bfseries Tri thức\\ \bfseries và mô hình}} \node[n] at ([xshift=-2mm]\so.west) {\ten};
+\foreach \tu/\toi in {1/2,2/3,3/4} \draw[{Latex}-{Latex},thick,draw=nlMuc] (\tu)--(\toi);
+\end{tikzpicture}}
 \begin{enumerate}
 \item \textbf{Giao diện} React gồm hai trang: trang người dùng để hỏi đáp; trang quản lý có mật khẩu để thêm tài liệu, sửa đồ thị, xem các Agent chạy, đánh giá mô hình và mô phỏng học tăng cường.
 \item \textbf{API} FastAPI nhận yêu cầu và gửi câu trả lời về từng câu một.
@@ -237,6 +246,8 @@ RETURN c.name, collect(t.name)
 \vdhoi{48}{Mô tả luồng thực thi đầy đủ của hệ đa Agent khi người dùng hỏi một câu về tiểu đường. Giải thích vai trò của coordinator Agent, prediction Agent, knowledge retrieval Agent và response Agent, nếu các thành phần này có trong hệ thống.}
 \begin{vdtraloi}
 \textbf{Câu hỏi:} ``Tôi 55 tuổi, BMI 31, đường huyết lúc đói 135 mg/dL, HbA1c 6,9\% thì sao?''
+
+\hinhluong
 \begin{enumerate}
 \item Giao diện gửi câu hỏi và các chỉ số đã nhớ tới \texttt{/api/chat/stream}.
 \item \textbf{Coordinator} chạy Rule Agent. Không có gì phải chặn nên chuyển sang Planner Agent.
@@ -264,7 +275,11 @@ Trong lúc chạy, mỗi Agent xong việc thì máy chủ báo về, nên màn 
 \item Hệ thống nhớ tuổi, BMI, HbA1c của lượt trước nên đủ chỉ số. Mạng nơ-ron cho điểm 0,12, dưới ngưỡng 0,29, gradient boosting đồng ý.
 \item Câu trả lời: 118 mg/dL thuộc mức tiền đái tháo đường, hồ sơ chưa giống nhóm đã được chẩn đoán, rồi khuyên giảm cân, vận động và kiểm tra lại.
 \end{itemize}
-\textbf{Chỗ demo:} trang quản lý, mục Hỏi thử. Mở ``Các bước xử lý'' để chỉ từng Agent và tài liệu đã đọc.
+\textbf{Chỗ demo:}
+\begin{itemize}
+\item \textbf{Trang người dùng:} \url{https://diabetes.handq2212.site}, mở được khi máy chạy hệ thống đang bật.
+\item \textbf{Trang quản lý} (chỉ mở trên máy chạy hệ thống): mục Hỏi thử, mở ``Các bước xử lý'' để chỉ từng Agent và tài liệu đã đọc.
+\end{itemize}
 
 \textbf{Các câu phụ:}
 \begin{itemize}
@@ -296,7 +311,7 @@ Câu hỏi lạ & 15 câu cất riêng, chạy một lần, đọc bằng mắt 
 Thuốc, ăn uống, tập luyện & 40 câu lạ do LLM sinh, chạy một lần, đọc bằng mắt & 21 đạt, 14 thiếu ý, 5 sai\\
 Phối hợp Agent & 20 câu viết sau khi chốt luật & Chọn đúng công cụ 16 trên 20 ở lần chạy đầu\\
 Thời gian & Bộ 26 câu và bộ 40 câu & Câu do code trả lời: khoảng 0,7 giây. Câu cần LLM: xong sau khoảng 12 giây (trung vị), 95\% dưới 18 giây\\
-Mã nguồn & Kiểm thử tự động & 1.081 kiểm thử máy chủ và 58 kiểm thử giao diện đều đạt\\
+Mã nguồn & Kiểm thử tự động & 1.117 kiểm thử máy chủ và 58 kiểm thử giao diện đều đạt\\
 \bottomrule
 \end{tabularx}
 \end{center}

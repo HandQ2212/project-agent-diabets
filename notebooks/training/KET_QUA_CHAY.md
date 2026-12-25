@@ -8,8 +8,8 @@ Sáu notebook đã chạy đầy đủ trong container Python 3.11; đầu ra v�
 | --- | --- | --- | --- |
 | [UCI triệu chứng](01_UCI_Trieu_Chung.ipynb) | neural_network | ROC-AUC 0.9232; precision 1.0000; recall 0.7143; n=51 | [report.json](../../artifacts/notebook_runs/symptoms/20261105T080707_170181Z/report.json) |
 | [BRFSS khảo sát](02_BRFSS_Khao_Sat.ipynb) | neural_network | ROC-AUC 0.7644; precision 0.2556; recall 0.7567; n=418492 | [report.json](../../artifacts/notebook_runs/brfss/20261105T080820_391496Z/report.json) |
-| [NHANES 4 chỉ số](03_NHANES_4_Chi_So.ipynb) | neural_network | ROC-AUC 0.9475; precision 0.6248; recall 0.8840; n=2408 | [report.json](../../artifacts/notebook_runs/nhanes4/20261105T080727_380462Z/report.json) |
-| [NHANES 15 chỉ số](04_NHANES_15_Chi_So.ipynb) | logistic_regression | ROC-AUC 0.9359; precision 0.5363; recall 0.8623; n=2038 | [report.json](../../artifacts/notebook_runs/nhanes15/20261105T080734_600184Z/report.json) |
+| NHANES 4 chỉ số (notebook cũ) | neural_network | ROC-AUC 0.9475; precision 0.6248; recall 0.8840; n=2408 | [report.json](../../artifacts/notebook_runs/nhanes4/20261105T080727_380462Z/report.json) |
+| NHANES 15 chỉ số (notebook cũ) | logistic_regression | ROC-AUC 0.9359; precision 0.5363; recall 0.8623; n=2038 | [report.json](../../artifacts/notebook_runs/nhanes15/20261105T080734_600184Z/report.json) |
 | [Assignment 02](05_Assignment02_HbA1c_Gia_Lap.ipynb) | logistic_regression | ROC-AUC 0.9002; precision 0.6471; recall 0.8462; n=77 | [report.json](../../artifacts/notebook_runs/assignment02/20261105T080743_154326Z/report.json) |
 | [DQN giáo dục](06_DQN_Giao_Duc.ipynb) | greedy | Reward trung bình 2.0260; 200 episode/seed | [report.json](../../artifacts/notebook_runs/rl_education/20261105T080750_006650Z/report.json) |
 

@@ -1,0 +1,16 @@
+{
+  "folders": [{ "name": "Project Diabetes", "path": "." }],
+  "settings": {
+    "editor.fontSize": 16,
+    "editor.minimap.enabled": false,
+    "editor.stickyScroll.enabled": true,
+    "workbench.startupEditor": "none",
+    "files.exclude": {
+      "**/.env": true,
+      "**/.cloudflared": true,
+      "**/__pycache__": true,
+      "**/.pytest_cache": true,
+      "**/.DS_Store": true
+    }
+  }
+}
