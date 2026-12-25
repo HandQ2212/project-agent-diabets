@@ -12,9 +12,6 @@ artifacts/*
 !artifacts/.gitkeep
 !artifacts/symptoms/
 !artifacts/brfss/
-!artifacts/nhanes_research/
-!artifacts/nhanes15_web/
-!artifacts/nhanes4_v2/
 !artifacts/nhanes4_v3/
 !artifacts/nhanes15_v2/
 !artifacts/agent_eval/

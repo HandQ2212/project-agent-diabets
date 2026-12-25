@@ -9,7 +9,6 @@ Bản mới nhất: `projectThi_CT_04_hainn.pdf`. Các file `v2`, `v3` và `proj
 | `noi_dung/` | Mỗi mục của báo cáo một file |
 | `noi_dung/07_van_dap.tex` | Câu hỏi vấn đáp 39–51, cùng nội dung với Chương 9 tiểu luận |
 | `hinh_anh/` | Ảnh chụp từ bản đang chạy |
-| `notebook/` | Notebook tổng hợp đời đầu |
 
 Tạo lại PDF, chạy ba lần trong thư mục này:
 
