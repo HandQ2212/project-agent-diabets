@@ -1,0 +1,76 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry,graphicx,booktabs,tabularx,longtable,array,float,amsmath,xcolor,xurl,hyperref,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\geometry{left=25mm,right=20mm,top=25mm,bottom=25mm}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!65!black}
+\setlength{\headheight}{15pt}\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Học viện Công nghệ Bưu chính Viễn thông}\fancyhead[R]{\small Đồ án hệ multi agent -- DCIS}\fancyfoot[C]{\thepage}
+\setlength{\parskip}{5pt}\setlength{\parindent}{1em}\linespread{1.2}
+\graphicspath{{hinh_anh/}}
+% Cho phép ngắt dòng sau dấu gạch dưới trong tên file/hàm dài (\texttt) và giãn chữ khi cần, tránh tràn lề.
+\renewcommand{\_}{\textunderscore\allowbreak}\setlength{\emergencystretch}{3em}
+\newcommand{\fig}[3]{\begin{figure}[H]\centering\includegraphics[width=#2\linewidth]{#1}\caption{#3}\end{figure}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\draw[line width=1.2pt] ([xshift=1.8cm,yshift=-1.8cm]current page.north west) rectangle ([xshift=-1.8cm,yshift=1.8cm]current page.south east);
+\draw[line width=0.35pt] ([xshift=2.05cm,yshift=-2.05cm]current page.north west) rectangle ([xshift=-2.05cm,yshift=2.05cm]current page.south east);
+\end{tikzpicture}
+\centering
+\vspace*{0.35cm}
+{\large\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG\par}
+\vspace{0.2cm}
+{\large\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1\par}
+\vspace{0.35cm}
+\rule{4.5cm}{0.5pt}\par
+\vspace{0.55cm}
+\includegraphics[width=2.2cm]{logo_ptit.png}\par
+\vspace{0.7cm}
+{\LARGE BÁO CÁO DỰ ÁN 01\par}
+\vspace{0.35cm}
+{\large\bfseries Project: Hệ thống thông minh lâm sàng hỗ trợ đái tháo đường (DCIS)\par}
+\vspace{0.2cm}
+{\large\bfseries Môn học: Phát triển các hệ thống thông minh\par}
+\vspace{1.3cm}
+\begin{tabular}{p{5.2cm}p{0.5cm}p{5cm}}
+\textbf{Giảng viên hướng dẫn} & : & PGS.TS. Trần Đình Quế \\
+\textbf{Lớp} & : & D23CPTPM01 \\
+\textbf{Nhóm học phần} & : & CT01 \\
+\textbf{Sinh viên thực hiện} & : & Nguyễn Nam Hải \\
+\textbf{Mã sinh viên} & : & B23DCCN277 \\
+\end{tabular}
+\vfill
+{\large\bfseries Hà Nội -- Năm 2026\par}
+\end{titlepage}
+\pagenumbering{roman}\setcounter{tocdepth}{2}\tableofcontents\newpage\listoffigures\newpage
+\section*{Phạm vi và lưu ý}\addcontentsline{toc}{section}{Phạm vi và lưu ý}
+DCIS (Diabetes Clinical Intelligence System) là nguyên mẫu học thuật minh họa kiến trúc lai giữa hệ đa tác tử (LLM + LangGraph), phân tích sống còn (survival analysis), học sâu dự báo chuỗi thời gian CGM, phát hiện bất thường và tầng an toàn/tri thức y khoa kiểm soát. Kết quả của hệ thống không phải chẩn đoán y khoa, không dùng để kê đơn, chỉnh liều thuốc hoặc thay thế bác sĩ. Mọi hồ sơ và chuỗi đường huyết sử dụng khi thử nghiệm đều là dữ liệu giả lập/demo.
+
+Báo cáo này được cập nhật toàn diện theo nhánh phát triển \texttt{feature/dcis-rebuild} (tháng 11/2026). Các số liệu thực nghiệm được trích xuất trực tiếp từ các tệp \texttt{artifacts/*/metrics.json}, tài liệu kỹ thuật trong \texttt{ml/}, \texttt{backend/clinical/}, \texttt{eval/README.md} và kết quả chạy thực tế lệnh \texttt{python -m eval.report} cùng bộ kiểm thử tự động (\texttt{pytest}, \texttt{npm test}).
+\newpage\pagenumbering{arabic}
+
+\input{noi_dung/01_bai_toan.tex}
+\input{noi_dung/02_agent.tex}
+\input{noi_dung/03_thiet_ke.tex}
+\input{noi_dung/04_ml_nguy_co.tex}
+\input{noi_dung/04_dl_cgm.tex}
+\input{noi_dung/04_kb_rag.tex}
+\input{noi_dung/04_an_toan_giam_sat.tex}
+\input{noi_dung/05_code_demo_eval.tex}
+\input{noi_dung/06_gioi_han_ket_luan.tex}
+
+\section*{Tài liệu tham khảo}\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{enumerate}
+\item Chen Y. và cộng sự, \emph{Association of body mass index and age with incident diabetes in Chinese adults: a population-based cohort study} (Rich Healthcare cohort), BMJ Open 2018;8:e021768; Dryad doi:10.5061/dryad.ft8750v.
+\item Okamura T. và cộng sự, \emph{Ectopic fat obesity presents the greatest risk for incident type 2 diabetes: a population-based longitudinal study} (NAGALA cohort), Int J Obes 2019;43:139--148; Dryad doi:10.5061/dryad.8q0p192.
+\item Zhao Q. và cộng sự, \emph{Chinese diabetes datasets for continuous glucose monitoring} (ShanghaiT1DM / ShanghaiT2DM), Scientific Data 2023; Figshare doi:10.6084/m9.figshare.c.6310860.
+\item American Diabetes Association, \emph{Standards of Care in Diabetes--2025 / 2026}, Diabetes Care (Mục 2: Chẩn đoán \& phân loại; Mục 6: Mục tiêu đường huyết \& hạ đường huyết; Mục 12: Biến chứng bàn chân).
+\item Bộ Y tế Việt Nam, \emph{Quyết định 5481/QĐ-BYT (30/12/2020): Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2}.
+\item Umpierrez G.E. và cộng sự, \emph{Hyperglycemic Crises in Adults With Diabetes: A Consensus Report}, Diabetes Care 2024;47(8):1257--1275.
+\item CDC, NIDDK, WHO PCPNC, AHA/ASA, AAO: các tài liệu hướng dẫn sàng lọc, phòng ngừa ĐTĐ típ 2, dấu hiệu đột quỵ/tim mạch, biến chứng võng mạc và xử trí ngày ốm.
+\item Mã nguồn, artifact và bộ đánh giá dự án DCIS: \texttt{backend/clinical/}, \texttt{ml/risk/}, \texttt{ml/forecast/}, \texttt{artifacts/*/metrics.json}, \texttt{eval/report.py} (nhánh \texttt{feature/dcis-rebuild}, 11/2026).
+\end{enumerate}
+\end{document}

@@ -1,0 +1,30 @@
+\section{Các thành phần của hệ thống}
+\subsection{Mô hình sống còn dự báo nguy cơ mắc ĐTĐ típ 2 (\texttt{ml/risk})}
+\subsubsection{Chuyển đổi từ phân loại nhị phân sang phân tích sống còn}
+Trong các bộ dữ liệu theo dõi dọc (cohort), nhãn 0 với thời gian theo dõi ngắn là dữ liệu \emph{bị kiểm duyệt (censored)}, không phải âm tính chắc chắn. Việc loại bỏ các mẫu bị kiểm duyệt để chạy phân loại nhị phân gây lệch chọn mẫu nghiêm trọng. Do đó, DCIS sử dụng bài toán \textbf{phân tích sống còn (survival analysis)}, so sánh hai họ mô hình: \textbf{Cox Proportional Hazards (Cox PH)} và \textbf{XGBoost \texttt{survival:cox}} kết hợp ước lượng hazard nền Breslow để tính xác suất mắc mới tại mốc 3 năm hoặc 5 năm. Tiêu chí chọn mô hình là \textbf{IPA (Index of Prediction Accuracy)} trên cross-validation 5-fold theo từng cá thể (chỉ chọn XGBoost khi IPA out-of-fold cao hơn Cox ít nhất 0,01).
+
+Hệ thống cung cấp hai mô hình với cùng một pipeline huấn luyện (\texttt{ml/risk/train.py}), được điều phối tự động bởi \texttt{PredictionAgent}:
+\begin{itemize}
+\item \textbf{\texttt{t2d\_risk\_3y\_cn} (mốc 3 năm, mặc định):} Huấn luyện trên cohort \textbf{Rich Healthcare (Trung Quốc)} gồm khoảng 204 nghìn người (4.063 ca mắc mới), thực hiện trên Kaggle (kernel \texttt{dcis-risk-models}). Dùng khi người dùng không có HbA1c hoặc có FPG trong khoảng 110--125 mg/dL. Biến thể \texttt{core} gồm 4 biến (tuổi, giới, BMI, FPG); biến thể \texttt{full} bổ sung huyết áp, cholesterol toàn phần, triglycerid và ALT.
+\item \textbf{\texttt{t2d\_risk\_5y} (mốc 5 năm):} Huấn luyện trên cohort \textbf{NAGALA (Nhật Bản)} gồm 15.464 người (373 ca mắc mới, FPG nền 51--109 mg/dL, HbA1c 3,7--6,4\%). Dùng khi người dùng có cả HbA1c và FPG $<$ 110 mg/dL. Biến thể \texttt{core} gồm 5 biến (tuổi, giới, BMI, FPG, HbA1c); \texttt{full} gồm 19 biến.
+\end{itemize}
+
+\subsubsection{Kết quả đánh giá nội bộ, phân nhóm và kiểm định ngoài}
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}\toprule
+\textbf{Mô hình (biến thể)} & \textbf{Tập đánh giá} & \textbf{C-index (95\% CI)} & \textbf{AUC($t$)} & \textbf{Brier} & \textbf{IPA} & \textbf{E/O}\\\midrule
+\texttt{t2d\_risk\_3y\_cn} (core, XGB) & Test TQ (40.877 người) & 0,923 (0,911--0,933) & 0,936 & 0,0103 & 0,144 & 1,00\\
+\texttt{t2d\_risk\_3y\_cn} (full, XGB) & Test TQ (40.877 người) & 0,925 (0,914--0,935) & 0,937 & -- & 0,141 & 1,00\\
+\texttt{t2d\_risk\_3y\_cn} (core, XGB) & Ngoài: NAGALA (15.434) & 0,859 (0,840--0,877) & 0,865 & -- & 0,028 & 1,02\\
+\texttt{t2d\_risk\_5y} (core, XGB) & Test NAGALA (3.090) & 0,874 (0,827--0,913) & 0,914 & 0,0134 & 0,062 & 0,94\\
+\texttt{t2d\_risk\_5y} (full, Cox) & Test NAGALA (3.090) & 0,882 (0,83--0,92) & 0,918 & -- & 0,121 & 0,92\\\bottomrule
+\end{tabular}}
+\caption{Kết quả đánh giá các mô hình sống còn dự báo nguy cơ ĐTĐ típ 2.}\end{table}
+
+\textbf{Phân tích phân nhóm và hiệu chỉnh FPG 110--125 mg/dL:} Trên tập test Trung Quốc, dù C-index tổng thể đạt 0,923, khả năng phân biệt \emph{trong} từng nhóm FPG thấp hơn rõ rệt (FPG $<$ 100 mg/dL: C = 0,832; FPG 100--109 mg/dL: C = 0,706; FPG 110--125 mg/dL: C = 0,654), cho thấy FPG là biến chi phối chính. Ngoài ra, nhóm FPG 110--125 mg/dL chiếm 202/348 ca mắc nhưng ban đầu bị dự đoán thấp hơn thực tế (17\% so với 22\%). Hệ thống đã bổ sung bước \texttt{subgroup\_calibration} trong \texttt{backend/clinical/predictive/risk.py} và artifact \texttt{t2d\_risk\_3y\_cn} để hiệu chỉnh tỷ lệ E/O của phân nhóm này về sát 1,00.
+
+\fig{calibration_3y_cn.png}{.78}{Đường cong hiệu chỉnh (calibration) của mô hình \texttt{t2d\_risk\_3y\_cn} trên tập test.}
+\fig{calibration_5y_nagala.png}{.78}{Đường cong hiệu chỉnh (calibration) của mô hình \texttt{t2d\_risk\_5y} trên tập test NAGALA.}
+
+\textbf{Suy luận Python thuần và TreeSHAP:} Để image Docker API nhẹ và không phụ thuộc vào thư viện \texttt{xgboost}/OpenMP khi triển khai, toàn bộ cây quyết định của XGBoost được trích xuất sang \texttt{model.json}; mô-đun \texttt{backend/clinical/predictive/trees.py} tự cài đặt suy luận cây và thuật toán TreeSHAP bằng Python thuần, cho sai số đối chiếu với \texttt{xgboost} ở mức $1{,}3 \times 10^{-6}$. Công cụ \texttt{T2DRiskTool} áp dụng chặt chẽ quy tắc an toàn: từ chối người đã chẩn đoán, thai phụ, chỉ số đạt ngưỡng chẩn đoán hoặc ngoài $[min, max]$ dữ liệu huấn luyện.

@@ -1,0 +1,18 @@
+\section{Giới hạn và Hướng phát triển}
+\subsection{Giới hạn hiện tại}\label{sec:gioihan}
+\begin{enumerate}
+\item \textbf{Dữ liệu và kiểm định ngoài:} Mô hình nguy cơ được huấn luyện trên cohort Trung Quốc (Rich Healthcare) và Nhật Bản (NAGALA); dù đã kiểm định chéo TQ $\rightarrow$ NAGALA ($C = 0{,}859$), hệ thống chưa được kiểm định trên dữ liệu người Việt Nam. Bộ dự báo CGM (Shanghai) chủ yếu là T2DM (chỉ 2 người T1DM trong tập test) và chưa tích hợp thông tin bữa ăn hay liều insulin.
+\item \textbf{Thẩm định chuyên môn:} Kho tri thức 66 tài liệu (54 nền + 12 thuốc) và 32 luật an toàn được tổng hợp từ hướng dẫn chuẩn (ADA, Bộ Y tế QĐ 5481) nhưng chưa có bác sĩ chuyên khoa nội tiết thẩm định độc lập.
+\item \textbf{Xác thực và bảo mật:} Hồ sơ bệnh nhân hiện lưu dạng demo với UUID ngẫu nhiên (chưa có đăng nhập, phân quyền người dùng thực).
+\item \textbf{Độ trễ khi bật Verifier LLM:} Việc hậu kiểm từng câu bằng \texttt{qwen3:4b-instruct} qua Ollama làm câu trả lời kiến thức phải sinh trọn vẹn trước khi gửi, tăng độ trễ thêm khoảng 3--5 giây.
+\end{enumerate}
+
+\subsection{Hướng phát triển}
+\begin{itemize}
+\item Bổ sung xác thực người dùng (OAuth/JWT) cho Luồng B để bảo vệ dữ liệu hồ sơ và nhật ký đường huyết.
+\item Tích hợp thêm bộ dữ liệu CGM 5 phút cho T1DM (như BrisT1D, HUPA-UCM) kèm biến bữa ăn/insulin và đánh giá lại mô hình huấn luyện bằng \texttt{AsymmetricMSELoss}.
+\item Xây dựng bộ kiểm định mù mới cho các đợt nâng cấp tiếp theo và mời chuyên gia y tế rà soát nội dung kho tri thức.
+\end{itemize}
+
+\section{Kết luận}
+Đồ án đã hoàn thành việc tái thiết kế và xây dựng toàn diện hệ thống \textbf{DCIS — Diabetes Clinical Intelligence System} theo kiến trúc lai giữa LLM/LangGraph, các mô hình ML/DL tự huấn luyện và tầng an toàn/tri thức kiểm soát. Hệ thống phục vụ rõ ràng hai nhóm người dùng: \textbf{Luồng A} (đánh giá nguy cơ mắc mới ĐTĐ típ 2 bằng mô hình sống còn 3 năm/5 năm kèm giải thích TreeSHAP và hiệu chỉnh phân nhóm FPG 110--125 mg/dL) và \textbf{Luồng B} (quản lý hồ sơ có đồng ý theo mục đích, nạp trực tiếp tệp CGM, phát hiện bất thường bằng Isolation Forest và dự báo hạ đường huyết 30--60 phút bằng LSTM). Kết quả kiểm thử (324 test backend/ML, 5 test frontend) và đánh giá đầu-cuối trên 72 ca mù đều vượt qua cổng phát hành với \textbf{0 ca bỏ sót cấp cứu} và \textbf{0 chỉ dẫn thuốc nguy hiểm}.

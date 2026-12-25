@@ -1,0 +1,25 @@
+\subsection{Học sâu dự báo đường huyết CGM (\texttt{ml/forecast})}
+\subsubsection{Dữ liệu và quy trình huấn luyện}
+Phân hệ dự báo ngắn hạn (30 và 60 phút tới) sử dụng bộ dữ liệu \textbf{ShanghaiT1DM / ShanghaiT2DM} (12 người T1DM, 100 người T2DM; 125 kỳ đo, tần suất 15 phút/điểm, tổng 128.170 lần đo từ 39,6 đến 475,2 mg/dL). Dữ liệu được chia \textbf{theo bệnh nhân} 70/15/15 (78/17/17 người) để tránh rò rỉ dữ liệu; các đoạn bị gián đoạn thời gian đều cắt tách riêng, không nội suy.
+
+Hệ thống so sánh bốn phương pháp trên cùng tập 18.285 cửa sổ test (17 bệnh nhân): (1) Giá trị cuối (baseline), (2) ARIMA(8,1,0) khớp toàn cục, (3) \textbf{LSTM} (2 lớp $\times$ 64 nút, lịch sử 4 giờ), và (4) \textbf{TCN} (tích chập nhân quả giãn 1--2--4--8, 32 kênh, lịch sử 3 giờ).
+
+\subsubsection{Đánh giá lưới sai số Clarke/Parkes và Asymmetric Loss}
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Phương pháp} & \textbf{RMSE 30$'$} & \textbf{RMSE 60$'$} & \textbf{Clarke A+B 30$'$} & \textbf{Clarke A+B 60$'$} & \textbf{Báo hạ 30$'$ (Nhạy/CX)} & \textbf{Báo hạ 60$'$ (Nhạy/CX)}\\\midrule
+Giá trị cuối & 16,84 & 27,82 & 0,9963 & 0,9880 & 0,86 / 0,31 & 0,69 / 0,20\\
+ARIMA(8,1,0) & 13,56 & 25,26 & 0,9980 & 0,9896 & 0,85 / 0,37 & 0,73 / 0,19\\
+\textbf{LSTM (được chọn)} & \textbf{12,73} & \textbf{23,06} & 0,9954 & 0,9824 & \textbf{0,88} / 0,34 & \textbf{0,78} / 0,16\\
+TCN & 12,81 & 23,10 & 0,9959 & 0,9824 & 0,87 / 0,36 & 0,78 / 0,16\\\bottomrule
+\end{tabular}}
+\caption{Kết quả dự báo CGM trên 17 bệnh nhân test (18.285 cửa sổ).}\end{table}
+
+\textbf{Phân tích kỹ thuật và cải tiến:} Khi huấn luyện bằng hàm mất mát MSE thông thường, mô hình có xu hướng kéo dự báo về trung bình, khiến ngưỡng ``dự báo $<$ 70 mg/dL'' bỏ sót tới 85\% ca hạ đường huyết ở mốc 60 phút. Hệ thống khắc phục bằng hai cơ chế:
+\begin{enumerate}
+\item Chọn ngưỡng báo động tối ưu chỉ số $F_2$ trên tập validation (đạt độ nhạy 0,88 ở 30 phút và 0,78 ở 60 phút), đồng thời hiển thị rõ cho người dùng rằng cảnh báo mang tính nhắc đo lại bằng máy để tránh chủ quan.
+\item Bổ sung hàm mất mát bất đối xứng \texttt{AsymmetricMSELoss} trong \texttt{ml/forecast/nets.py}, phạt nặng hơn khi mô hình dự báo cao hơn giá trị thực tế trong vùng hạ đường huyết ($< 70$ mg/dL).
+\end{enumerate}
+
+Trong vận hành API (\texttt{GET /api/patients/\{id\}/forecast}), trọng số LSTM được xuất sang JSON và suy luận bằng \texttt{numpy} thuần (\texttt{backend/clinical/predictive/forecast.py}), trả về điểm dự báo kèm khoảng tin cậy 80\%. Bên cạnh đó, hàm \texttt{parse\_cgm\_file} trong \texttt{backend/clinical/tools/cgm.py} hỗ trợ người dùng tải lên trực tiếp tệp CGM định dạng \texttt{.csv} và \texttt{.xlsx} (FreeStyle Libre, Dexcom, hoặc bảng tổng quát), tự động tính các chỉ số TIR, TBR, TAR, GMI, CV và tích hợp vào luồng dự báo.

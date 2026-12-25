@@ -1,0 +1,22 @@
+\section{Giới thiệu}
+\subsection{Bài toán và động lực}
+Đái tháo đường (ĐTĐ) là bệnh lý chuyển hóa mạn tính đòi hỏi cả sàng lọc sớm ở người chưa mắc lẫn theo dõi liên tục ở người đã chẩn đoán. Phiên bản nguyên mẫu ban đầu của đồ án chỉ kết hợp hỏi đáp RAG trên Neo4j, phân loại nhị phân cắt ngang (UCI, BRFSS, NHANES) và mô phỏng học tăng cường (DQN) cho 4 chủ đề giáo dục. Trong quá trình rà soát kỹ thuật, kiến trúc cũ bộc lộ nhiều hạn chế cốt lõi:
+\begin{itemize}
+\item Dữ liệu cắt ngang/tự khai (BRFSS, NHANES) không phải dữ liệu theo dõi theo thời gian, nên không phản ánh đúng bài toán \emph{dự báo nguy cơ mắc mới}.
+\item Quy tắc an toàn chỉ lọc từ khóa đơn lẻ, chưa có tầng phân loại khẩn cấp có phiên bản và nguồn y khoa, dễ bỏ sót tình huống cấp cứu hoặc lọt chỉ dẫn thuốc nguy hiểm.
+\item Chưa tách biệt hai nhóm người dùng có nhu cầu lâm sàng khác nhau: người chưa mắc/tiền ĐTĐ cần đánh giá nguy cơ, và người đã mắc cần theo dõi đường huyết, nhận diện bất thường và dự báo ngắn hạn.
+\end{itemize}
+
+Vì vậy, toàn bộ phần trí tuệ nhân tạo của đồ án được thiết kế và xây dựng lại thành \textbf{DCIS — Diabetes Clinical Intelligence System} (Hệ thống thông minh lâm sàng hỗ trợ đái tháo đường), theo kiến trúc \textbf{lai (hybrid)} kết hợp ba trụ cột:
+\begin{enumerate}
+\item \textbf{LLM + LangGraph Agents:} hiểu ngôn ngữ tự nhiên, phỏng vấn lâm sàng chủ động, điều phối chuyên môn, tổng hợp và hậu kiểm câu trả lời.
+\item \textbf{ML/DL tự huấn luyện (\texttt{PredictiveTool}):} mô hình sống còn (survival analysis) dự báo nguy cơ mắc ĐTĐ típ 2 (3 năm và 5 năm), mạng học sâu LSTM/TCN dự báo đường huyết CGM 30--60 phút, và Isolation Forest phát hiện bất thường chuỗi đo.
+\item \textbf{Knowledge Engine + Rules:} luật an toàn YAML có phiên bản và nguồn tham chiếu, công cụ tính toán lâm sàng tất định, kho tri thức kiểm soát lưu trên PostgreSQL/pgvector kết hợp Knowledge Graph.
+\end{enumerate}
+
+\subsection{Hai luồng người dùng và mục tiêu hệ thống}
+Hệ thống phục vụ đồng thời hai luồng lâm sàng dựa trên trạng thái bệnh (\texttt{diabetes\_status} kèm \texttt{status\_source} phân biệt \texttt{confirmed}, \texttt{self\_reported}, \texttt{inferred}):
+\begin{itemize}
+\item \textbf{Luồng A (Đánh giá nguy cơ):} dành cho người chưa mắc, tiền ĐTĐ hoặc chưa rõ trạng thái. Hỗ trợ hỏi đáp, phỏng vấn lâm sàng thu thập chỉ số, đánh giá nguy cơ mắc mới qua trang \emph{Đánh giá nguy cơ} với biểu đồ giải thích SHAP (TreeSHAP), và tự động chặn ước tính nếu chỉ số đã đạt ngưỡng chẩn đoán (FPG $\geq$ 126 mg/dL hoặc HbA1c $\geq$ 6,5\%) để khuyên đi xét nghiệm xác nhận.
+\item \textbf{Luồng B (Theo dõi và hỗ trợ):} dành cho người đã chẩn đoán ĐTĐ típ 1, típ 2 hoặc ĐTĐ thai kỳ. Hỗ trợ quản lý hồ sơ, ghi nhận đường huyết/thuốc có cơ chế đồng ý theo mục đích (\texttt{consent}), nạp trực tiếp tệp CGM (\texttt{.csv}, \texttt{.xlsx}), thống kê phân bố theo chuẩn ADA, phát hiện bất thường và dự báo hạ đường huyết 30--60 phút.
+\end{itemize}

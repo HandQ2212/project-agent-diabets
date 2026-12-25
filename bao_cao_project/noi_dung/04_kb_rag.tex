@@ -1,0 +1,22 @@
+\subsection{Knowledge Engine: RAG lai và Knowledge Graph (\texttt{backend/clinical/knowledge})}
+\subsubsection{Kho tri thức kiểm soát và đồ thị thực thể}
+Khác với phiên bản cũ thu thập nguồn web tự động chưa kiểm duyệt, kho tri thức DCIS được chuẩn hóa và kiểm soát chặt chẽ trong \texttt{corpus.yaml} (54 tài liệu nền) và \texttt{corpus\_medications.yaml} (12 tài liệu nhóm thuốc điều trị). Mỗi tài liệu đều gắn metadata bắt buộc: \texttt{specialty}, \texttt{audience} (phân nhóm theo \texttt{diabetes\_status}), \texttt{version}, \texttt{valid\_from}, \texttt{reviewer} và \texttt{source} (tổng hợp từ ADA Standards of Care, Bộ Y tế QĐ 5481/QĐ-BYT, CDC, NIDDK, WHO). Tài liệu được chia đoạn $\leq 550$ ký tự (lặp 1 câu gối đầu) và lập chỉ mục song song cả bản có dấu và bản bỏ dấu.
+
+Đồ thị tri thức (\texttt{graph.yaml}, \texttt{graph.py}) lưu trữ 48 thực thể và 53 quan hệ y khoa, mỗi quan hệ gắn liền với tài liệu nguồn gốc để phục vụ kiểm chứng và truy vết nội bộ (\texttt{ClinicalState.evidence}).
+
+\subsubsection{Truy xuất lai BM25 + pgvector (RRF) và kết quả đánh giá}
+Hệ thống kết hợp tìm kiếm từ khóa \textbf{BM25} (hỗ trợ bỏ dấu và từ đồng nghĩa tiếng Việt) với tìm kiếm ngữ nghĩa \textbf{vector} trên PostgreSQL/pgvector (hoặc tệp \texttt{.npz} khi chạy độc lập), hợp nhất xếp hạng bằng \textbf{Reciprocal Rank Fusion (RRF)} và lọc theo trạng thái bệnh của người dùng (ví dụ: không đưa mục tiêu HbA1c điều trị của người đã mắc cho người chưa mắc bệnh).
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}\toprule
+\textbf{Tập đánh giá} & \textbf{Cấu hình truy xuất} & \textbf{recall@3} & \textbf{recall@5} & \textbf{hit@1} & \textbf{hit@3} & \textbf{MRR}\\\midrule
+Dev (60 câu) & BM25 (tất định) & 0,698 & 0,796 & 0,72 & 0,94 & 0,840\\
+Dev (60 câu) & Lai BM25 + \texttt{bge-m3} & 0,800 & 0,883 & 0,90 & 0,98 & 0,940\\
+Dev (60 câu) & Lai BM25 + \texttt{snowflake-arctic-embed2} & 0,785 & 0,876 & \textbf{0,96} & \textbf{0,98} & \textbf{0,970}\\
+Bộ mù (80 câu) & BM25 (tất định) & 0,671 & 0,769 & 0,73 & 0,90 & 0,820\\
+Bộ mù (80 câu) & Lai BM25 + \texttt{snowflake} + lọc nhóm & \textbf{0,769} & \textbf{0,845} & \textbf{0,86} & \textbf{0,986} & \textbf{0,923}\\\bottomrule
+\end{tabular}}
+\caption{Kết quả đánh giá truy xuất tri thức trên tập dev và bộ mù (lần chạy đầu).}\end{table}
+
+Mô hình \texttt{snowflake-arctic-embed2} được chọn làm mô hình embedding chính vì khả năng tách biệt câu trong phạm vi ($\text{cosine} \geq 0{,}479$) và câu ngoài phạm vi ($\leq 0{,}323$) rõ nét nhất.

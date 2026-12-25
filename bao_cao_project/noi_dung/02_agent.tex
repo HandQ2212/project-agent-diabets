@@ -1,0 +1,17 @@
+\section{Hệ đa agent trong DCIS}
+\subsection{Khái niệm và phân công trong kiến trúc lai}
+Trong DCIS, hệ đa agent không đồng nghĩa với việc mọi tác tử đều là một mô hình ngôn ngữ lớn (LLM) tự chủ hoàn toàn. Các tác vụ đòi hỏi độ chính xác số học, tính tất định và khả năng kiểm toán (như tính đơn vị, phân loại cấp cứu, chạy mô hình ML/DL, kiểm tra ngưỡng) được giao cho mã tất định; LLM (\texttt{qwen3:4b-instruct} qua Ollama) đảm nhận hiểu ngữ cảnh, trích xuất dữ kiện, diễn đạt tiếng Việt và lớp kiểm tra ngữ nghĩa thứ hai.
+
+\subsection{Vai trò của các agent}
+\begin{longtable}{p{3.6cm}p{10.4cm}}\toprule
+\textbf{Thành phần / Agent} & \textbf{Chức năng và biểu hiện trong mã nguồn}\\\midrule\endhead
+Safety Gate (\texttt{SafetyGateEngine}) & Chạy \emph{trước mọi bước khác}, hoàn toàn tất định trên 32 luật YAML (\texttt{triage.yaml}). Có quyền dừng luồng ngay lập tức và phát sự kiện \texttt{emergency} khi phát hiện dấu hiệu nguy hiểm tính mạng. Kết hợp lớp LLM thứ hai (\texttt{understand.py}) chỉ được phép nâng mức cảnh báo, không được hạ mức của luật.\\
+Intent \& Extractor (\texttt{extract/parser.py}, \texttt{understand.py}) & Trích xuất chỉ số lâm sàng (đường huyết kèm đơn vị/thời điểm đo, HbA1c, tuổi, giới, BMI, huyết áp, mỡ máu\dots) qua nhiều lượt hội thoại, nhận diện ý định và phát hiện câu ngoài phạm vi.\\
+Orchestrator (\texttt{orchestrator.py}) & Chính sách định tuyến tất định dựa trên \texttt{ClinicalState}: quyết định khi nào chuyển sang phỏng vấn lâm sàng, khi nào gọi mô hình dự đoán, hoặc kích hoạt các agent chuyên môn.\\
+Clinical Interview (\texttt{interview.py}) & Quản lý bảng biến (\texttt{SLOTS}), tính giá trị thông tin để hỏi câu thiếu quan trọng nhất (như FPG trước các biến phụ), ghi nhớ biến đã hỏi hoặc người dùng không biết để tránh hỏi lặp.\\
+Prediction Agent (\texttt{predictive/router.py}) & Đóng vai trò Smart Model Router: kiểm tra dữ liệu hiện có (bảng chỉ số, HbA1c, chuỗi CGM) và miền hợp lệ $[min, max]$ để tự động chọn \texttt{glucose\_forecast}, \texttt{t2d\_risk\_5y} hoặc \texttt{t2d\_risk\_3y\_cn}, kèm gợi ý nâng cấp dữ liệu khi thiếu biến.\\
+4 Agent chuyên môn (\texttt{agents.py}) & Gồm \textbf{Triage} (xử trí ban đầu theo mức khẩn cấp), \textbf{Knowledge} (tra cứu kiến thức chung/dinh dưỡng/vận động), \textbf{Data} (tóm tắt lịch sử đường huyết 14 ngày từ hồ sơ), và \textbf{Treatment} (giải thích nhóm thuốc, từ chối mọi yêu cầu kê đơn hoặc chỉnh liều qua \texttt{dose\_request}).\\
+Knowledge Engine (\texttt{knowledge/search.py}, \texttt{graph.py}) & Truy xuất lai BM25 + vector (\texttt{snowflake-arctic-embed2}) hợp nhất bằng RRF trên kho kiểm soát và đồ thị tri thức 48 thực thể / 53 quan hệ; lọc theo nhóm bệnh nhân và chuyên khoa.\\
+Composer \& Guard (\texttt{composer.py}, \texttt{guard.py}) & Tổng hợp câu trả lời theo mẫu tất định (cho kết quả nguy cơ/phỏng vấn) hoặc qua LLM (cho kiến thức/chuyên môn), hậu kiểm số (\texttt{guard.py}) bảo đảm mọi con số đều có căn cứ.\\
+Clinical Verifier (\texttt{verifier.py}) & Kiểm tra từng câu trước khi phát tới người dùng theo 7 nhóm quy tắc (liều thuốc, đổi thuốc, chẩn đoán khẳng định, mâu thuẫn ngữ cảnh, quy kết nhân quả, trấn an vô căn cứ, số bịa) kết hợp lớp LLM (\texttt{DCIS\_VERIFIER\_LLM}).\\\bottomrule
+\end{longtable}

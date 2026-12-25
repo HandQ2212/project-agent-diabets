@@ -24,7 +24,8 @@ from backend.clinical.extract.parser import Facts
 from backend.clinical.interview import SLOTS, Memory, Questions, _fpg_pending, choose, outcome_spread
 from backend.clinical.predictive.base import Prediction, PredictionError
 from backend.clinical.safety.text import PERSONAL_WORDS, Text
-from backend.clinical.predictive.risk import get_risk_tool, pick_risk_tool
+from backend.clinical.predictive.risk import get_risk_tool
+from backend.clinical.predictive.router import get_prediction_agent
 from backend.clinical.state import MONITORING_STATUSES
 from backend.clinical.tools.glycemia import screening_category
 from backend.clinical.tools.units import glucose_to_mgdl
@@ -159,21 +160,20 @@ def plan_risk(facts: Facts, mem: Memory) -> Plan:
             return _ask('risk', q)
         return Plan('answer', 'risk_incomplete', data={'missing': ['đơn vị của đường huyết lúc đói']})
 
-    tool, errors = pick_risk_tool(inputs, ctx)
-    if tool is not None:
-        try:
-            pred = tool.predict(inputs, ctx)
-        except PredictionError as e:      # pragma: no cover - validate đã chạy
-            return Plan('answer', 'risk_refused', data={'errors': e.errors})
-        return Plan('call_model', 'risk_result', prediction=pred,
-                    trace=[f'Mô hình {pred.model} {pred.version} ({pred.variant}): {pred.value:.4f}'])
+    routing = get_prediction_agent().route_risk(inputs, ctx)
+    if routing.status == 'predicted' and routing.prediction is not None:
+        pred = routing.prediction
+        data = {'routing_reason': routing.reason}
+        if routing.upgrade_hint:
+            data['upgrade_hint'] = routing.upgrade_hint
+        return Plan('call_model', 'risk_result', prediction=pred, data=data, trace=routing.trace)
 
-    # Biến còn thiếu của mô hình SẼ gọi (cùng thứ tự ưu tiên với pick_risk_tool): có HbA1c → NAGALA 5 năm, không → TQ.
-    target = get_risk_tool('t2d_risk_5y' if facts.hba1c_pct is not None else 't2d_risk_3y_cn')
-    missing = target.missing_inputs(inputs)
-    if not missing:
-        return Plan('answer', 'risk_refused', data={'errors': [e for errs in errors.values() for e in errs]})
-    trace.append(f'Thiếu biến cho mô hình {target.name}: {", ".join(missing)}')
+    if routing.status == 'refused':
+        return Plan('answer', 'risk_refused', data={'errors': [e for errs in routing.errors.values() for e in errs]},
+                    trace=routing.trace)
+
+    missing = routing.missing
+    trace.extend(routing.trace)
     # FPG trước: có thể kết thúc phỏng vấn (ngưỡng chẩn đoán, hoặc người dùng chưa từng đo → không ước tính được).
     candidates = [(_feature_slot(f, facts, mem), 2 if f == 'fpg_mgdl' else 1) for f in missing]
     blocked = [f for f, (slot, _) in zip(missing, candidates) if slot in mem.declined]

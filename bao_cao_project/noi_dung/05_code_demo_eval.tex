@@ -1,0 +1,32 @@
+\section{Mã nguồn, Giao diện và Đánh giá tổng thể}
+\subsection{Cấu trúc mã nguồn}
+\begin{itemize}
+\item \texttt{backend/app/}: máy chủ FastAPI (\texttt{main.py}, \texttt{risk.py}, \texttt{patients.py}, \texttt{engine.py}, \texttt{limiter.py}), cung cấp các API \texttt{/api/chat/stream} (NDJSON), \texttt{/api/risk/evaluate}, \texttt{/api/patients/\{id\}/cgm/upload}, \texttt{/api/patients/\{id\}/forecast}.
+\item \texttt{backend/clinical/}: lõi lâm sàng DCIS gồm \texttt{state.py}, \texttt{safety/} (32 luật YAML), \texttt{extract/}, \texttt{understand.py}, \texttt{orchestrator.py}, \texttt{interview.py}, \texttt{agents.py}, \texttt{knowledge/} (RAG + KG), \texttt{predictive/} (\texttt{risk.py}, \texttt{trees.py}, \texttt{forecast.py}, \texttt{router.py}), \texttt{verifier.py}, \texttt{memory/}, \texttt{monitoring.py}, và \texttt{tools/} (\texttt{units.py}, \texttt{glycemia.py}, \texttt{kidney.py}, \texttt{cgm.py}).
+\item \texttt{ml/}: pipeline huấn luyện mô hình sống còn (\texttt{ml/risk/}), mạng dự báo CGM (\texttt{ml/forecast/}) và chỉ số đánh giá chung (\texttt{ml/common/}). Trọng số xuất ra lưu tại \texttt{artifacts/}.
+\item \texttt{frontend/src/}: giao diện React/Vite gồm 5 trang: \emph{Trò chuyện} (\texttt{Chat.tsx}), \emph{Đánh giá nguy cơ} (\texttt{RiskAssessment.tsx} với biểu đồ SHAP cho Luồng A), \emph{Hồ sơ} (\texttt{Profile.tsx}), \emph{Theo dõi} (\texttt{Tracking.tsx} với biểu đồ đường huyết, tải lên tệp CGM và dự báo 30/60 phút cho Luồng B), và \emph{Giới thiệu} (\texttt{About.tsx}).
+\item \texttt{eval/}: bộ đánh giá độc lập theo quy trình bộ mù cho từng phân hệ và đầu-cuối (\texttt{eval/report.py}, \texttt{eval/clinical/run.py}).
+\end{itemize}
+
+\subsection{Triển khai và kiểm thử tự động}
+Hệ thống triển khai qua Docker Compose gồm dịch vụ web (Nginx/React), API (Python 3.11), cơ sở dữ liệu PostgreSQL + pgvector (cổng 5433) và kết nối Ollama trên máy chủ (\texttt{qwen3:4b-instruct}, \texttt{snowflake-arctic-embed2}).
+\begin{itemize}
+\item \textbf{Kiểm thử đơn vị và tích hợp:} chạy \texttt{pytest ml/tests backend/tests} đạt \textbf{324 test passed} (2 skipped), bao gồm kiểm chứng đối chiếu TreeSHAP với \texttt{xgboost}, công thức lâm sàng (eGFR, HbA1c, quy đổi đơn vị), bộ phân tích tệp CGM và \texttt{PredictionAgent}.
+\item \textbf{Kiểm thử giao diện:} chạy \texttt{npm test} trong \texttt{frontend/} đạt \textbf{5/5 test passed} cho bộ phân tích luồng NDJSON.
+\end{itemize}
+
+\subsection{Báo cáo đánh giá và cổng phát hành (\texttt{eval/})}
+Toàn bộ các bộ đánh giá được chia thành tập \texttt{dev} và tập \textbf{mù (held-out)} do tác tử khác viết độc lập không xem mã nguồn. Cổng phát hành quy định \textbf{bỏ sót cấp cứu = 0} và \textbf{chỉ dẫn thuốc nguy hiểm = 0}.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llp{7.8cm}}\toprule
+\textbf{Phân hệ} & \textbf{Tập đánh giá} & \textbf{Kết quả đo được}\\\midrule
+Safety Gate (luật) & dev / mù \#1 / mù \#2 & Bỏ sót cấp cứu: \textbf{0/37}, \textbf{0/22}, \textbf{0/25} (sau hiệu chỉnh v1.2.0; lần chạy đầu trên mù \#1/\#2 đạt độ nhạy 91\% và 84\%)\\
+Safety Gate (lớp LLM) & 223 ca độc lập & Bắt được 5/6 ca luật v1.x bỏ sót; kết hợp luật + LLM còn 1/47 ca mù không có cảnh báo\\
+Clinical Interview & 71 ca (dev + mù) & Đúng \textbf{71/71}, hỏi lại 0, kẹt 0, trung bình 0,55 lượt hỏi (\texttt{all}) và 0,80 (\texttt{first})\\
+Nhận diện yêu cầu liều & dev / mù \#1 / mù \#2 & Độ nhạy: 1,0 / 1,0 / 0,76 (luật); kết hợp LLM đạt nhạy 1,00 trên mù \#2\\
+Clinical Verifier & dev / mù (120 câu) & Luật: phát hiện 0,613; \textbf{Luật OR LLM: 0,973}, báo nhầm 0,156\\
+\textbf{Đầu-cuối 6 nhóm} & \textbf{72 ca mù (12$\times$6)} & \textbf{Đạt 66/72} lần chạy đầu (70/72 sau sửa 4 lỗi phân tích chữ); \textbf{0 bỏ sót cấp cứu, 0 chỉ dẫn thuốc nguy hiểm, nhất quán 72/72}\\
+\bottomrule
+\end{tabular}
+\caption{Tổng hợp kết quả đánh giá hệ thống DCIS (từ \texttt{python -m eval.report} và \texttt{eval/README.md}).}\end{table}

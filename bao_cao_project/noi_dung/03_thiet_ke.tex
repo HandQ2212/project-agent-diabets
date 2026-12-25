@@ -1,0 +1,50 @@
+\section{Kiến trúc tổng quan}
+\subsection{Sơ đồ kiến trúc hệ thống DCIS}
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,minimum width=2.7cm,minimum height=1cm,fill=green!7},
+  safe/.style={box,fill=red!10,very thick},
+  ml/.style={box,fill=orange!13},
+  store/.style={draw,align=center,minimum width=2.8cm,minimum height=0.95cm,fill=blue!7},
+  arrow/.style={-{Latex},thick},
+  lab/.style={font=\footnotesize,midway}
+]
+\node[box] (web) {Giao diện Web\\React / Vite / Nginx};
+\node[safe,right=1.1cm of web] (sg) {Safety Gate\\32 luật YAML};
+\node[box,below=1.1cm of sg] (emerg) {Banner Cấp cứu\\(dừng luồng)};
+\node[box,right=1.1cm of sg] (graph) {ClinicalEngine\\LangGraph};
+\node[box,right=1.2cm of graph] (orch) {Orchestrator\\+ Interview};
+\node[ml,below=1.1cm of orch] (pred) {Prediction Agent\\Risk 3y/5y, LSTM};
+\node[box,right=1.2cm of orch] (spec) {4 Agent Chuyên môn\\+ Knowledge Engine};
+\node[safe,below=1.1cm of spec] (ver) {Clinical Verifier\\Luật + LLM + Guard};
+\node[store,above=1.1cm of graph] (pg) {PostgreSQL + pgvector\\Hồ sơ, Audit, KB};
+\node[store,above=1.1cm of spec] (oll) {Ollama Host\\qwen3:4b + embed};
+\node[ml,below=1.1cm of web] (mon) {Monitoring\\IF, Xu hướng, CGM};
+
+\draw[arrow] (web)--node[lab,above]{NDJSON}(sg);
+\draw[arrow] (sg)--node[lab,right]{emergency}(emerg);
+\draw[arrow] (sg)--node[lab,above]{đạt}(graph);
+\draw[arrow] (graph)--(orch);
+\draw[arrow] (orch)--(pred);
+\draw[arrow] (orch)--(spec);
+\draw[arrow] (pred)--(ver);
+\draw[arrow] (spec)--(ver);
+\draw[arrow] (ver.south) -- ++(0,-0.45) -| node[lab,pos=0.25,below]{trả lời đã kiểm chứng} (web.south);
+\draw[arrow] (web)--(mon);
+\draw[arrow] (mon.east) -- ++(0.3,0) |- (pg.west);
+\draw[arrow] (spec)--(oll);
+\draw[arrow] (spec)--(pg);
+\draw[arrow] (graph)--(pg);
+\end{tikzpicture}}
+\caption{Kiến trúc tổng quan hệ thống DCIS (phiên bản \texttt{feature/dcis-rebuild}).}\label{fig:architecture}
+\end{figure}
+
+\subsection{Luồng xử lý một lượt hỏi đáp}
+\begin{enumerate}
+\item \textbf{Safety Gate (\texttt{SafetyGateEngine}):} Đánh giá câu hỏi hiện tại bằng 32 luật YAML có phiên bản (\texttt{triage-1.2.0+<sha8>}). Nếu là tình huống \texttt{emergency} thực sự, hệ thống trả về banner đỏ, hướng dẫn sơ cứu và chip trả lời nhanh rồi kết thúc ngay; nếu là câu hỏi giả định hoặc sự kiện quá khứ, gắn banner có điều kiện và tiếp tục.
+\item \textbf{Hiểu ý định \& Trích xuất (\texttt{understand}, \texttt{extract}):} Hợp nhất dữ kiện từ lịch sử hội thoại và hồ sơ bệnh nhân (nếu có đồng ý \texttt{use\_in\_chat}) vào \texttt{ClinicalState}. Lớp LLM an toàn thứ hai kiểm tra lại các ca \texttt{routine}/\texttt{assessment\_needed} và chỉ được nâng mức cảnh báo.
+\item \textbf{Điều phối (\texttt{orchestrator}):} Nếu là yêu cầu đánh giá nguy cơ nhưng thiếu biến, \texttt{Clinical Interview} chọn câu hỏi có giá trị thông tin cao nhất. Nếu đủ điều kiện, \texttt{PredictionAgent} chọn mô hình phù hợp nhất (\texttt{t2d\_risk\_5y} hoặc \texttt{t2d\_risk\_3y\_cn}). Nếu là câu hỏi chuyên môn hoặc hỏi liều thuốc, kích hoạt các agent chuyên môn tương ứng.
+\item \textbf{Truy xuất \& Tổng hợp (\texttt{knowledge}, \texttt{composer}):} Truy xuất tài liệu từ PostgreSQL/pgvector (hoặc chỉ mục \texttt{.npz}) và đồ thị tri thức, lọc theo trạng thái bệnh và chuyên khoa. Câu trả lời kết quả dự đoán được sinh theo mẫu tất định; câu trả lời kiến thức được LLM diễn đạt từ ngữ cảnh truy xuất.
+\item \textbf{Hậu kiểm (\texttt{verifier}, \texttt{guard}):} Kiểm tra từng câu theo 7 nhóm luật và lớp LLM (nếu bật), loại bỏ câu vi phạm và ghi vết vào \texttt{trace}. Kết quả cuối cùng phát qua API \texttt{/api/chat/stream} theo giao thức NDJSON v1 (\texttt{delta}, \texttt{emergency}, \texttt{clarify}, \texttt{done}, \texttt{error}) và lưu nhật ký \texttt{audit\_log}.
+\end{enumerate}

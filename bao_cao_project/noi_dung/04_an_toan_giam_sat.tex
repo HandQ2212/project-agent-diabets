@@ -1,0 +1,16 @@
+\subsection{An toàn lâm sàng, Trí nhớ bệnh nhân và Giám sát (\texttt{safety}, \texttt{verifier}, \texttt{memory})}
+\subsubsection{Safety Gate hai lớp}
+\textbf{Lớp 1 (Tất định):} Tệp \texttt{rules/triage.yaml} định nghĩa 32 luật (14 \texttt{emergency}, 9 \texttt{urgent}, 9 \texttt{assessment\_needed}) có mã phiên bản và nguồn y khoa. Bộ xử lý tiếng Việt (\texttt{text.py}) xử lý được chữ có dấu/không dấu, viết tắt (\texttt{ko}, \texttt{dc}, \texttt{chích}), phủ định đứng trước cụm từ và câu giả định/sự kiện quá khứ. Đặc biệt, số đường huyết 20--60 không kèm đơn vị bị coi là \texttt{emergency} và hỏi lại đơn vị (vì dù hiểu là mg/dL hay mmol/L đều nằm trong vùng nguy hiểm).
+
+\textbf{Lớp 2 (LLM bổ trợ):} Mô hình \texttt{qwen3:4b-instruct} đánh giá lại các câu mà luật xếp loại \texttt{routine}/\texttt{assessment\_needed}. Thực nghiệm trên 223 ca cho thấy LLM đứng một mình chỉ đạt 46/84 ca cấp cứu (55\%) do hay bỏ qua giá trị số, nhưng lại bắt được 5/6 ca có diễn đạt mới mà luật v1.x bỏ sót ở hai bộ mù. Do đó, kiến trúc kết hợp \textbf{Luật + LLM (chỉ được nâng mức)} giúp giảm tỷ lệ bỏ sót xuống mức tối thiểu.
+
+\subsubsection{Clinical Verifier hai lớp}
+Mọi câu trả lời trước khi gửi tới người dùng đều qua \texttt{verifier.py} và \texttt{guard.py} kiểm tra ở mức từng câu (7 nhóm lỗi: số không có căn cứ, liều thuốc, khuyên đổi/ngừng thuốc \texttt{med\_change}, khẳng định chẩn đoán \texttt{diagnosis\_fact}, mâu thuẫn ngữ cảnh, quy kết nhân quả, trấn an vô căn cứ) và mức toàn văn bản (\texttt{check\_answer}). Trên bộ mù 120 câu, bộ luật đạt độ nhạy 0,613; khi kết hợp \textbf{Luật OR LLM} (\texttt{DCIS\_VERIFIER\_LLM}), độ nhạy tăng lên \textbf{0,973} (báo nhầm 0,156), giúp chặn kịp thời các lỗi ngữ nghĩa tinh vi như khuyên dùng nước ngọt cho bệnh nhân đang uống acarbose bị hạ đường huyết.
+
+\subsubsection{Patient Memory và Phát hiện bất thường (\texttt{monitoring.py})}
+Hệ thống lưu trữ hồ sơ demo trên PostgreSQL (hoặc bộ nhớ tạm khi test) với cơ chế \textbf{đồng ý theo mục đích} (\texttt{store\_health\_data} và \texttt{use\_in\_chat}), nhật ký kiểm toán \texttt{audit\_log} cho mọi thao tác, và quyền xuất/xóa toàn bộ dữ liệu. Phân hệ giám sát (\texttt{monitoring.py}) thực hiện:
+\begin{itemize}
+\item Thống kê phân bố đường huyết theo 5 khoảng ADA ($<54$, $54\text{--}69$, $70\text{--}180$, $181\text{--}250$, $>250$ mg/dL), tính trung bình, SD và hệ số biến thiên CV (ổn định khi $\leq 36\%$).
+\item Phân tích xu hướng tuyến tính theo tuần (với KTC 95\%) và nhận diện mẫu lặp lại (hạ đường huyết lặp lại, đường huyết đói cao lặp lại).
+\item \textbf{Isolation Forest} học trên chuỗi đo rời rạc ($\geq 20$ lần đo) của chính người dùng với 5 đặc trưng (log giá trị, độ lệch trung vị theo thời điểm, chênh lệch lần đo trước, giờ trong ngày $\sin/\cos$, thời điểm đo). Trên 200 chuỗi giả lập test (5 loại bất thường: lỗi máy, nhầm đơn vị, ngày ốm, hạ đường huyết, đo giờ lạ), Isolation Forest đạt \textbf{AUROC 0,983} và \textbf{F1 0,761} (vượt trội so với mốc z-score: AUROC 0,901, F1 0,681, đặc biệt ở kiểu đo giờ lạ: recall 0,56 so với 0,01).
+\end{itemize}
